@@ -11,12 +11,12 @@
  "batch2": {
   "chapters": [
    1,
-   13
+   20
   ],
-  "problems": 118,
+  "problems": 200,
   "ids": [
    1001,
-   1118
+   1200
   ]
  },
  "filters": [
@@ -311,8 +311,8 @@
    "filter": "fluids",
    "topic": "Fluid Mechanics",
    "note": "Measurement devices, orifice/venturi, and similitude (Re, Fr, dimensionless groups).",
-   "count": 0,
-   "open": false,
+   "count": 8,
+   "open": true,
    "startId": 1119,
    "pdfPageRange": "46-49"
   },
@@ -328,8 +328,8 @@
    "filter": "fluids",
    "topic": "Fluid Mechanics",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 6,
+   "open": true,
    "startId": 1127,
    "pdfPageRange": "50-51"
   },
@@ -345,8 +345,8 @@
    "filter": "fluids",
    "topic": "Fluid Mechanics",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 6,
+   "open": true,
    "startId": 1133,
    "pdfPageRange": "52-54"
   },
@@ -362,8 +362,8 @@
    "filter": "thermo",
    "topic": "Thermodynamics",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 12,
+   "open": true,
    "startId": 1139,
    "pdfPageRange": "55-59"
   },
@@ -379,8 +379,8 @@
    "filter": "thermo",
    "topic": "Thermodynamics",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 18,
+   "open": true,
    "startId": 1151,
    "pdfPageRange": "60-66"
   },
@@ -396,8 +396,8 @@
    "filter": "thermo",
    "topic": "Thermodynamics",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 16,
+   "open": true,
    "startId": 1169,
    "pdfPageRange": "67-71"
   },
@@ -413,8 +413,8 @@
    "filter": "thermo",
    "topic": "Thermodynamics",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 16,
+   "open": true,
    "startId": 1185,
    "pdfPageRange": "72-77"
   },
@@ -999,7 +999,7 @@
  ],
  "totals": {
   "problems": 558,
-  "open": 118,
+  "open": 200,
   "byFilter": {
    "math": 62,
    "stats": 24,
