@@ -5,7 +5,7 @@ FE Chemical 두 개의 문제 팩을 한 앱에서 오갑니다.
 | 팩 | 내용 | 상태 |
 |---|---|---|
 | **2020 공식 모의고사** (`fe-chemical-2020`) | NCEES *FE Chemical Practice Exam* 100문항 | 완료 |
-| **PPI Chapters 1-54** (`fe-chemical-pp`) | PPI *FE Chemical Practice Problems* — 54장·558문항 중 **Ch.1~8 57문항** | 진행 중 (Batch 1) |
+| **PPI Chapters 1-54** (`fe-chemical-pp`) | PPI *FE Chemical Practice Problems* — 54장·558문항 중 **Ch.1~13 118문항** | 진행 중 (Batch 2) |
 
 (PE Chemical 탭은 준비 중 상태로 자리만 잡아 두었습니다.)
 
@@ -43,7 +43,7 @@ cd chem-prep && python3 -m http.server 8777
               "packs": { "FE": [
                 { "id": "fe-chemical-2020", "name": "2020 NCEES Practice Exam", "short": "2020 공식 모의고사", "live": true, "count": 100 },
                 { "id": "fe-chemical-pp",   "name": "PPI Chapters 1-54", "short": "PPI Chapters 1-54", "live": true,
-                  "count": 57, "problems": 558, "openChapters": [1, 8],
+                  "count": 118, "problems": 558, "openChapters": [1, 13],
                   "chapters": [ { "ch": 1, "title": "Units", "pages": [1,1], "problems": 3,
                                   "filter": "math", "topic": "Mathematics", "open": true, "count": 3, "startId": 1001 }, …54개 ] }
               ] } },
@@ -79,7 +79,7 @@ cd chem-prep && python3 -m http.server 8777
 
 ```bash
 python3 data/build_data.py     # 2020 NCEES 100문항 → questions.json
-python3 data/pp_build.py       # PPI Ch.1~8 57문항 병합 + 54장 맵(meta.packs) → questions.js/json, data/pp_chapters_map.json
+python3 data/pp_build.py       # PPI Ch.1~13 118문항 병합 + 54장 맵(meta.packs) → questions.js/json, data/pp_chapters_map.json
 python3 verify_extract.py      # 두 팩 스키마·이미지·LaTeX·정답 대조(+PP는 PDF 정답키와 대조)
 python3 test_app.py            # Playwright 360×640 / 390×844 / 1280×800 E2E (+팩 전환·장 필터)
 ```
@@ -95,7 +95,8 @@ python3 test_app.py            # Playwright 360×640 / 390×844 / 1280×800 E2E 
 * `data/pp_chapters_map.json` — 54장의 제목·PDF 페이지 범위·문항 수·14개 영역 매핑·열림 여부.
 * `data/pp_meta.py` — 같은 표의 원본(빌드 입력). 문항 수는 각 장 마지막 SOLUTIONS 면의 최대 문항 번호로 확인했습니다.
 * Batch 1 = **Ch.1~8 (57문항)**: Units / Algebra / Vectors / Analytic Geometry / Trigonometry / Linear Algebra / Calculus / Differential Equations.
-* 남은 501문항은 Ch.9(수치해석)부터 Batch 2 이후에 이어 붙입니다.
+* Batch 2 = **Ch.9~13 (61문항)**: Numerical Methods / Probability and Statistics / Fluid Properties / Fluid Statics / Fluid Dynamics (id 1058~1118).
+* 남은 440문항은 Ch.14(유체 계측·상사성)부터 Batch 3 이후에 이어 붙입니다.
 
 ## 데이터 출처
 

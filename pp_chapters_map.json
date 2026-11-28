@@ -8,15 +8,15 @@
   "totalProblems": 558,
   "note": "Chapter 28 (Transport Phenomena) is an editorial note page: PPI states that transport-phenomena problems are folded into the representative chapters, so it carries no problems."
  },
- "batch1": {
+ "batch2": {
   "chapters": [
    1,
-   8
+   13
   ],
-  "problems": 57,
+  "problems": 118,
   "ids": [
    1001,
-   1057
+   1118
   ]
  },
  "filters": [
@@ -226,8 +226,8 @@
    "filter": "math",
    "topic": "Mathematics",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 5,
+   "open": true,
    "startId": 1058,
    "pdfPageRange": "23-25"
   },
@@ -243,8 +243,8 @@
    "filter": "stats",
    "topic": "Probability and Statistics",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 24,
+   "open": true,
    "startId": 1063,
    "pdfPageRange": "26-32"
   },
@@ -260,8 +260,8 @@
    "filter": "fluids",
    "topic": "Fluid Mechanics",
    "note": "Fluid properties (density, viscosity, surface tension, vapor pressure) — FE Fluid Mechanics.",
-   "count": 0,
-   "open": false,
+   "count": 7,
+   "open": true,
    "startId": 1087,
    "pdfPageRange": "33-34"
   },
@@ -277,8 +277,8 @@
    "filter": "fluids",
    "topic": "Fluid Mechanics",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 7,
+   "open": true,
    "startId": 1094,
    "pdfPageRange": "35-38"
   },
@@ -294,8 +294,8 @@
    "filter": "fluids",
    "topic": "Fluid Mechanics",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 18,
+   "open": true,
    "startId": 1101,
    "pdfPageRange": "39-45"
   },
@@ -999,7 +999,7 @@
  ],
  "totals": {
   "problems": 558,
-  "open": 57,
+  "open": 118,
   "byFilter": {
    "math": 62,
    "stats": 24,
