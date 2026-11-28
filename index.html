@@ -420,9 +420,26 @@ body.kb main{padding-bottom:20px}
 const DATA = window.CHEM_DATA || {topics: [], filters: [], questions: []};
 const TOPICS = DATA.topics || [];
 const FILTERS = DATA.filters || [];
-const QS = (DATA.questions || []).slice().sort((a, b) => a.id - b.id);
-const BYID = {}; QS.forEach(q => BYID[q.id] = q);
+const QS_ALL = (DATA.questions || []).slice().sort((a, b) => a.id - b.id);
+const BYID = {}; QS_ALL.forEach(q => BYID[q.id] = q);
 const LETTERS = 'ABCDEFGHIJ';
+
+/* ---------------------------------------------------------------- packs */
+const BASE_PACK = 'fe-chemical-2020';
+const PP_PACK   = 'fe-chemical-pp';
+const PACKS = (((DATA.meta || {}).packs || {}).FE || []).filter(p => p.live);
+const packOf = q => q.pack || BASE_PACK;
+const qsOfPack = pid => QS_ALL.filter(q => packOf(q) === pid);
+let packId = BASE_PACK;
+let QS = [];                       // questions of the active pack (set after S loads)
+let EQ = [];                       // exam pool: always the 100-question 2020 official exam
+const packInfo = pid => PACKS.find(p => p.id === pid) || PACKS[0] || {id: BASE_PACK, name: '2020 NCEES'};
+const qLabel = q => q.label || ('Q' + q.id);
+function qBadges(q){
+  let h = `<span class="badge">${esc(qLabel(q))}</span><span class="badge t">${esc(q.topic)}</span>`;
+  if (packOf(q) === PP_PACK && q.ch) h += `<span class="badge">Ch.${q.ch} ${esc((q.chTitle || '').slice(0, 18))}</span>`;
+  return h;
+}
 
 /* ------------------------------------------------------------------ utils */
 const $  = (s, r = document) => r.querySelector(s);
@@ -446,6 +463,22 @@ const KEY = 'chemp-v2';
 const fresh = () => ({answers: {}, memo: {}, flags: {}, bookmarks: {}, sm2: {}, tags: {},
                       exams: [], exam: null, pos: {filter: null, idx: 0}});
 let S = load();
+
+/* active pack: remembered across sessions, defaults to the 2020 official exam */
+packId = (S.pack && PACKS.some(p => p.id === S.pack)) ? S.pack : BASE_PACK;
+QS = qsOfPack(packId);
+EQ = qsOfPack(BASE_PACK);
+function setPack(pid){
+  if (!PACKS.some(p => p.id === pid)) return;
+  packId = pid; S.pack = pid; QS = qsOfPack(pid);
+  S.pos = {pack: pid, filter: 'all', idx: 0};
+  save();
+  study = {filterId: null, idx: 0};
+  $('#studyRun').classList.add('hidden');
+  showTab('study');
+  $('#studyHome').classList.remove('hidden');
+  renderStudyHome();
+}
 function load(){
   try{
     const raw = localStorage.getItem(KEY);
@@ -710,10 +743,20 @@ let study = {filterId: null, idx: 0};
 let draft = null;
 
 function filterById(id){
+  if (typeof id === 'string' && id.startsWith('ch:')){
+    const ch = +id.slice(3), c = ((packInfo(PP_PACK).chapters) || []).find(x => x.ch === ch) || {};
+    return {id, name: `Ch.${ch} ${c.title || ''}`.trim(), topics: TOPICS.map(t => t.name), chapter: ch};
+  }
   if (id === 'all') return {id: 'all', name: '전체 문제', topics: TOPICS.map(t => t.name)};
   return FILTERS.find(f => f.id === id) || FILTERS[FILTERS.length - 1];
 }
-function questionsOf(filter){ const f = filterById(filter); return QS.filter(q => f.topics.includes(q.topic)); }
+function questionsOf(filter){
+  if (typeof filter === 'string' && filter.startsWith('ch:')){
+    const ch = +filter.slice(3);
+    return QS.filter(q => q.ch === ch);
+  }
+  const f = filterById(filter); return QS.filter(q => f.topics.includes(q.topic));
+}
 function statsOf(list){
   let solved = 0, ok = 0;
   list.forEach(q => { const a = S.answers[q.id]; if (a){ solved++; if (a.ok) ok++; } });
@@ -723,6 +766,11 @@ function statsOf(list){
 function renderStudyHome(){
   const st = statsOf(QS);
   const {due, all} = updateBadges();
+  const pk = packInfo(packId);
+  const ppOpen = packId === PP_PACK;
+  const chs = (pk.chapters || []).filter(c => c.open);
+  const closedFrom = Math.max(...chs.map(c => c.ch), 0) + 1;
+  const resumeFilter = (S.pos && (S.pos.pack || BASE_PACK) === packId && S.pos.filter) ? S.pos.filter : 'all';
   $('#studyHome').innerHTML = `
     <div class="card">
       <div class="row" style="justify-content:space-between">
@@ -737,10 +785,52 @@ function renderStudyHome(){
       </div>
       <div class="sp"></div>
       <div class="row">
-        <button class="btn pri grow" id="btnResume">${S.pos.filter ? '이어서 풀기' : '전체 문제 풀기'}</button>
+        <button class="btn pri grow" id="btnResume">${S.pos && S.pos.filter ? '이어서 풀기' : '전체 문제 풀기'}</button>
         <button class="btn" id="btnWrong">오답 ${all}개</button>
       </div>
     </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h2 style="font-size:14.5px">문제 팩</h2><span class="tiny muted">${PACKS.length}개</span>
+      </div>
+      <div class="topicgrid">
+        ${PACKS.map(p => {
+          const list = qsOfPack(p.id), s = statsOf(list), on = p.id === packId;
+          const oc = p.openChapters || null;
+          const sub = (p.id === PP_PACK && oc)
+            ? `Ch.${oc[0]}~${oc[1]} 진행 중 · ${list.length} / ${p.problems}문항`
+            : `${list.length}문항`;
+          const pr = list.length ? Math.round(s.solved / list.length * 100) : 0;
+          return `<button class="topic" data-pack="${p.id}" style="${on ? 'border-color:var(--acc);' : 'opacity:.78'}">
+            <div style="flex:1;min-width:0">
+              <div class="nm">${on ? '✓ ' : ''}${esc(p.short || p.name)}</div>
+              <div class="meta">${sub} · ${s.solved} 풀이</div>
+              <div class="bar"><i style="width:${pr}%"></i></div>
+            </div>
+            <span class="badge ${on ? 't' : ''}">${on ? '사용 중' : '선택'}</span></button>`;
+        }).join('')}
+      </div>
+      ${ppOpen
+        ? `<p class="tiny muted" style="margin:8px 0 0">PPI 책은 Ch.1~${closedFrom - 1}이 열려 있어요. Ch.${closedFrom}~54는 다음 배치에서 추가됩니다. (푼 기록·오답·복습 카드는 팩을 바꿔도 그대로 남습니다.)</p>`
+        : `<p class="tiny muted" style="margin:8px 0 0">PPI 문제집을 고르면 장(Chapter)별로도 풀 수 있어요.</p>`}
+    </div>
+    ${ppOpen ? `<div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h2 style="font-size:14.5px">장(Chapter) 필터</h2><span class="tiny muted">Ch.1~${closedFrom - 1} · ${QS.length}문항</span>
+      </div>
+      <div class="topicgrid">
+        ${chs.map(c => {
+          const list = questionsOf('ch:' + c.ch), s = statsOf(list);
+          const p = s.total ? Math.round(s.solved / s.total * 100) : 0;
+          return `<button class="topic" data-chapter="${c.ch}">
+            <div style="flex:1;min-width:0">
+              <div class="nm">Ch.${c.ch} ${esc(c.title)}</div>
+              <div class="meta">${list.length}문항 · ${s.solved} 풀이 · 정답 ${s.solved ? fmtPct(s.ok, s.solved) : '–'}</div>
+              <div class="bar"><i style="width:${p}%"></i></div>
+            </div><span style="color:var(--mut);font-size:17px">›</span></button>`;
+        }).join('')}
+      </div>
+    </div>` : ''}
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
         <h2 style="font-size:14.5px">과목 필터</h2><span class="tiny muted">14개 · NCEES 지식영역</span>
@@ -758,15 +848,17 @@ function renderStudyHome(){
         }).join('')}
       </div>
     </div>`;
+  $$('#studyHome [data-pack]').forEach(b => b.onclick = () => setPack(b.dataset.pack));
+  $$('#studyHome [data-chapter]').forEach(b => b.onclick = () => startStudy('ch:' + b.dataset.chapter, 0));
   $$('#studyHome [data-filter]').forEach(b => b.onclick = () => startStudy(b.dataset.filter, 0));
-  $('#btnResume').onclick = () => startStudy(S.pos.filter || 'all', S.pos.idx || 0);
+  $('#btnResume').onclick = () => startStudy(resumeFilter, (S.pos && (S.pos.pack || BASE_PACK) === packId) ? (S.pos.idx || 0) : 0);
   $('#btnWrong').onclick = () => { showTab('review'); };
 }
 
 function startStudy(filterId, idx){
   const list = questionsOf(filterId);
   study = {filterId, idx: Math.max(0, Math.min(idx, list.length - 1))};
-  S.pos = {filter: filterId, idx: study.idx}; save();
+  S.pos = {pack: packId, filter: filterId, idx: study.idx}; save();
   $('#studyHome').classList.add('hidden');
   $('#studyRun').classList.remove('hidden');
   renderStudyQ();
@@ -789,7 +881,8 @@ function renderStudyQ(){
     </div>
     <div class="card">
       <div class="qtop">
-        <span class="badge">Q${q.id}</span><span class="badge t">${esc(q.topic)}</span>
+        <span class="badge">${esc(qLabel(q))}</span><span class="badge t">${esc(q.topic)}</span>
+        ${q.ch ? `<span class="badge">Ch.${q.ch}</span>` : ''}
         ${q.type !== 'mcq' ? `<span class="badge w">${({multi: '복수선택', numeric: '단답형', match: '연결형', plot: '그래프'})[q.type] || ''}</span>` : ''}
         ${solved ? `<span class="badge ${rec.ok ? '' : 'w'}">${rec.ok ? '정답' : '오답'}</span>` : ''}
       </div>
@@ -899,6 +992,7 @@ function renderExamHome(){
     <div class="card">
       <h2 style="font-size:15.5px">모의고사</h2>
       <p class="small muted" style="margin:5px 0 11px">실제 FE처럼 타이머·번호판·플래그로 진행합니다. 시험 중에는 핸드북 힌트가 나오지 않아요.</p>
+      ${packId !== BASE_PACK ? `<p class="tiny muted" style="margin:-4px 0 11px">모의고사는 <b>2020 공식 100문항</b>으로 진행됩니다. (지금 과목별 풀기는 ${esc(packInfo(packId).short || packInfo(packId).name)})</p>` : ''}
       ${PLANS.map(p => `<button class="topic" data-plan="${p.id}" style="margin-bottom:7px">
         <div style="flex:1"><div class="nm">${p.name}</div><div class="meta">${p.desc}</div></div>
         <span class="badge t">${p.n}문항</span></button>`).join('')}
@@ -912,15 +1006,15 @@ function renderExamHome(){
 }
 
 function pickQuestions(n){
-  if (n >= QS.length) return QS.map(q => q.id);
+  if (n >= EQ.length) return EQ.map(q => q.id);
   const byTopic = {};
-  QS.forEach(q => (byTopic[q.topic] = byTopic[q.topic] || []).push(q));
+  EQ.forEach(q => (byTopic[q.topic] = byTopic[q.topic] || []).push(q));
   const picked = [];
   Object.keys(byTopic).forEach(t => {
-    const share = Math.round(n * byTopic[t].length / QS.length);
+    const share = Math.round(n * byTopic[t].length / EQ.length);
     picked.push(...shuffle(byTopic[t].slice()).slice(0, share));
   });
-  let rest = shuffle(QS.filter(q => !picked.includes(q)));
+  let rest = shuffle(EQ.filter(q => !picked.includes(q)));
   while (picked.length < n && rest.length) picked.push(rest.pop());
   return shuffle(picked).slice(0, n).map(q => q.id);
 }
@@ -980,7 +1074,7 @@ function renderExamQ(){
       </div>
     </div>
     <div class="card">
-      <div class="qtop"><span class="badge">Q${q.id}</span><span class="badge t">${esc(q.topic)}</span>
+      <div class="qtop"><span class="badge">${esc(qLabel(q))}</span><span class="badge t">${esc(q.topic)}</span>
         ${M.flags[q.id] ? '<span class="badge w">⚑ 복습 표시</span>' : ''}</div>
       <div class="qtext">${q.q}</div>
       ${figureHTML(q)}
@@ -1211,7 +1305,7 @@ function renderReview(){
     </div>
     <div id="rvTagHost"></div>
     <div class="card">
-      <div class="qtop"><span class="badge">Q${q.id}</span><span class="badge t">${esc(q.topic)}</span></div>
+      <div class="qtop"><span class="badge">${esc(qLabel(q))}</span><span class="badge t">${esc(q.topic)}</span>${q.ch ? `<span class="badge">Ch.${q.ch}</span>` : ''}</div>
       ${aidRowHTML(q)}
       <div class="qtext">${q.q}</div>
       ${figureHTML(q)}
@@ -1284,7 +1378,7 @@ function askReasonReview(qid){
   el.className = 'card'; el.style.marginTop = '10px';
   el.className = 'card';
   el.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <div class="small" style="font-weight:800">Q${qid}${qq ? ' · ' + esc(qq.topic) : ''} — 틀린 이유 남기기</div>
+      <div class="small" style="font-weight:800">${esc(qq ? qLabel(qq) : 'Q' + qid)}${qq ? ' · ' + esc(qq.topic) : ''} — 틀린 이유 남기기</div>
       <button class="iconbtn" id="tagSkip">✕</button></div>
     <div class="row wrap">${TAGS.map(t => `<button class="chip${cur.includes(t) ? ' on' : ''}" data-tag="${t}">${t}</button>`).join('')}</div>`;
   box.innerHTML = ''; box.appendChild(el);

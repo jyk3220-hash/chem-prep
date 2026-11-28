@@ -1,0 +1,1020 @@
+{
+ "book": {
+  "id": "fe-chemical-pp",
+  "publisher": "PPI (Professional Publications, Inc.)",
+  "title": "FE Chemical Practice Problems, Chapters 1-54",
+  "pdf": "attachments/2026-11-28/FE Chemical PP Chapters 1-54-48f0611092fa436995890cf02e69c55f.pdf",
+  "pdfPages": 228,
+  "totalProblems": 558,
+  "note": "Chapter 28 (Transport Phenomena) is an editorial note page: PPI states that transport-phenomena problems are folded into the representative chapters, so it carries no problems."
+ },
+ "batch1": {
+  "chapters": [
+   1,
+   8
+  ],
+  "problems": 57,
+  "ids": [
+   1001,
+   1057
+  ]
+ },
+ "filters": [
+  {
+   "id": "math",
+   "topic": "Mathematics"
+  },
+  {
+   "id": "stats",
+   "topic": "Probability and Statistics"
+  },
+  {
+   "id": "engsci",
+   "topic": "Engineering Sciences"
+  },
+  {
+   "id": "materials",
+   "topic": "Materials Science"
+  },
+  {
+   "id": "chem",
+   "topic": "Chemistry and Biology"
+  },
+  {
+   "id": "fluids",
+   "topic": "Fluid Mechanics"
+  },
+  {
+   "id": "thermo",
+   "topic": "Thermodynamics"
+  },
+  {
+   "id": "balances",
+   "topic": "Material and Energy Balances"
+  },
+  {
+   "id": "heat",
+   "topic": "Heat Transfer"
+  },
+  {
+   "id": "mass",
+   "topic": "Mass Transfer and Separation"
+  },
+  {
+   "id": "solids",
+   "topic": "Solids Handling"
+  },
+  {
+   "id": "reaction",
+   "topic": "Chemical Reaction Engineering"
+  },
+  {
+   "id": "design",
+   "topic": "Economics and Process Design"
+  },
+  {
+   "id": "control",
+   "topic": "Process Control, Safety and Ethics"
+  }
+ ],
+ "chapters": [
+  {
+   "ch": 1,
+   "title": "Units",
+   "pages": [
+    1,
+    1
+   ],
+   "pageCount": 1,
+   "problems": 3,
+   "filter": "math",
+   "topic": "Mathematics",
+   "note": "",
+   "count": 3,
+   "open": true,
+   "startId": 1001,
+   "pdfPageRange": "1-1"
+  },
+  {
+   "ch": 2,
+   "title": "Algebra",
+   "pages": [
+    2,
+    3
+   ],
+   "pageCount": 2,
+   "problems": 5,
+   "filter": "math",
+   "topic": "Mathematics",
+   "note": "",
+   "count": 5,
+   "open": true,
+   "startId": 1004,
+   "pdfPageRange": "2-3"
+  },
+  {
+   "ch": 3,
+   "title": "Vectors",
+   "pages": [
+    4,
+    5
+   ],
+   "pageCount": 2,
+   "problems": 6,
+   "filter": "math",
+   "topic": "Mathematics",
+   "note": "",
+   "count": 6,
+   "open": true,
+   "startId": 1009,
+   "pdfPageRange": "4-5"
+  },
+  {
+   "ch": 4,
+   "title": "Analytic Geometry",
+   "pages": [
+    6,
+    8
+   ],
+   "pageCount": 3,
+   "problems": 11,
+   "filter": "math",
+   "topic": "Mathematics",
+   "note": "",
+   "count": 11,
+   "open": true,
+   "startId": 1015,
+   "pdfPageRange": "6-8"
+  },
+  {
+   "ch": 5,
+   "title": "Trigonometry",
+   "pages": [
+    9,
+    10
+   ],
+   "pageCount": 2,
+   "problems": 5,
+   "filter": "math",
+   "topic": "Mathematics",
+   "note": "",
+   "count": 5,
+   "open": true,
+   "startId": 1026,
+   "pdfPageRange": "9-10"
+  },
+  {
+   "ch": 6,
+   "title": "Linear Algebra",
+   "pages": [
+    11,
+    12
+   ],
+   "pageCount": 2,
+   "problems": 3,
+   "filter": "math",
+   "topic": "Mathematics",
+   "note": "",
+   "count": 3,
+   "open": true,
+   "startId": 1031,
+   "pdfPageRange": "11-12"
+  },
+  {
+   "ch": 7,
+   "title": "Calculus",
+   "pages": [
+    13,
+    17
+   ],
+   "pageCount": 5,
+   "problems": 13,
+   "filter": "math",
+   "topic": "Mathematics",
+   "note": "",
+   "count": 13,
+   "open": true,
+   "startId": 1034,
+   "pdfPageRange": "13-17"
+  },
+  {
+   "ch": 8,
+   "title": "Differential Equations",
+   "pages": [
+    18,
+    22
+   ],
+   "pageCount": 5,
+   "problems": 11,
+   "filter": "math",
+   "topic": "Mathematics",
+   "note": "",
+   "count": 11,
+   "open": true,
+   "startId": 1047,
+   "pdfPageRange": "18-22"
+  },
+  {
+   "ch": 9,
+   "title": "Numerical Methods",
+   "pages": [
+    23,
+    25
+   ],
+   "pageCount": 3,
+   "problems": 5,
+   "filter": "math",
+   "topic": "Mathematics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1058,
+   "pdfPageRange": "23-25"
+  },
+  {
+   "ch": 10,
+   "title": "Probability and Statistics",
+   "pages": [
+    26,
+    32
+   ],
+   "pageCount": 7,
+   "problems": 24,
+   "filter": "stats",
+   "topic": "Probability and Statistics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1063,
+   "pdfPageRange": "26-32"
+  },
+  {
+   "ch": 11,
+   "title": "Fluid Properties",
+   "pages": [
+    33,
+    34
+   ],
+   "pageCount": 2,
+   "problems": 7,
+   "filter": "fluids",
+   "topic": "Fluid Mechanics",
+   "note": "Fluid properties (density, viscosity, surface tension, vapor pressure) — FE Fluid Mechanics.",
+   "count": 0,
+   "open": false,
+   "startId": 1087,
+   "pdfPageRange": "33-34"
+  },
+  {
+   "ch": 12,
+   "title": "Fluid Statics",
+   "pages": [
+    35,
+    38
+   ],
+   "pageCount": 4,
+   "problems": 7,
+   "filter": "fluids",
+   "topic": "Fluid Mechanics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1094,
+   "pdfPageRange": "35-38"
+  },
+  {
+   "ch": 13,
+   "title": "Fluid Dynamics",
+   "pages": [
+    39,
+    45
+   ],
+   "pageCount": 7,
+   "problems": 18,
+   "filter": "fluids",
+   "topic": "Fluid Mechanics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1101,
+   "pdfPageRange": "39-45"
+  },
+  {
+   "ch": 14,
+   "title": "Fluid Measurement and Similitude",
+   "pages": [
+    46,
+    49
+   ],
+   "pageCount": 4,
+   "problems": 8,
+   "filter": "fluids",
+   "topic": "Fluid Mechanics",
+   "note": "Measurement devices, orifice/venturi, and similitude (Re, Fr, dimensionless groups).",
+   "count": 0,
+   "open": false,
+   "startId": 1119,
+   "pdfPageRange": "46-49"
+  },
+  {
+   "ch": 15,
+   "title": "Compressible Fluid Dynamics",
+   "pages": [
+    50,
+    51
+   ],
+   "pageCount": 2,
+   "problems": 6,
+   "filter": "fluids",
+   "topic": "Fluid Mechanics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1127,
+   "pdfPageRange": "50-51"
+  },
+  {
+   "ch": 16,
+   "title": "Fluid Machines",
+   "pages": [
+    52,
+    54
+   ],
+   "pageCount": 3,
+   "problems": 6,
+   "filter": "fluids",
+   "topic": "Fluid Mechanics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1133,
+   "pdfPageRange": "52-54"
+  },
+  {
+   "ch": 17,
+   "title": "Properties of Substances",
+   "pages": [
+    55,
+    59
+   ],
+   "pageCount": 5,
+   "problems": 12,
+   "filter": "thermo",
+   "topic": "Thermodynamics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1139,
+   "pdfPageRange": "55-59"
+  },
+  {
+   "ch": 18,
+   "title": "Laws of Thermodynamics",
+   "pages": [
+    60,
+    66
+   ],
+   "pageCount": 7,
+   "problems": 18,
+   "filter": "thermo",
+   "topic": "Thermodynamics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1151,
+   "pdfPageRange": "60-66"
+  },
+  {
+   "ch": 19,
+   "title": "Power Cycles and Entropy",
+   "pages": [
+    67,
+    71
+   ],
+   "pageCount": 5,
+   "problems": 16,
+   "filter": "thermo",
+   "topic": "Thermodynamics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1169,
+   "pdfPageRange": "67-71"
+  },
+  {
+   "ch": 20,
+   "title": "Mixtures of Gases, Vapors, and Liquids",
+   "pages": [
+    72,
+    77
+   ],
+   "pageCount": 6,
+   "problems": 16,
+   "filter": "thermo",
+   "topic": "Thermodynamics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1185,
+   "pdfPageRange": "72-77"
+  },
+  {
+   "ch": 21,
+   "title": "Inorganic Chemistry",
+   "pages": [
+    78,
+    82
+   ],
+   "pageCount": 5,
+   "problems": 18,
+   "filter": "chem",
+   "topic": "Chemistry and Biology",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1201,
+   "pdfPageRange": "78-82"
+  },
+  {
+   "ch": 22,
+   "title": "Combustion",
+   "pages": [
+    83,
+    88
+   ],
+   "pageCount": 6,
+   "problems": 15,
+   "filter": "thermo",
+   "topic": "Thermodynamics",
+   "note": "Combustion stoichiometry, heating values, and adiabatic flame temperature — mapped to Thermodynamics because the FE tests it as an energy balance.",
+   "count": 0,
+   "open": false,
+   "startId": 1219,
+   "pdfPageRange": "83-88"
+  },
+  {
+   "ch": 23,
+   "title": "Organic Chemistry",
+   "pages": [
+    89,
+    90
+   ],
+   "pageCount": 2,
+   "problems": 5,
+   "filter": "chem",
+   "topic": "Chemistry and Biology",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1234,
+   "pdfPageRange": "89-90"
+  },
+  {
+   "ch": 24,
+   "title": "Biochemistry",
+   "pages": [
+    91,
+    92
+   ],
+   "pageCount": 2,
+   "problems": 9,
+   "filter": "chem",
+   "topic": "Chemistry and Biology",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1239,
+   "pdfPageRange": "91-92"
+  },
+  {
+   "ch": 25,
+   "title": "Conduction",
+   "pages": [
+    93,
+    98
+   ],
+   "pageCount": 6,
+   "problems": 13,
+   "filter": "heat",
+   "topic": "Heat Transfer",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1248,
+   "pdfPageRange": "93-98"
+  },
+  {
+   "ch": 26,
+   "title": "Convection",
+   "pages": [
+    99,
+    103
+   ],
+   "pageCount": 5,
+   "problems": 12,
+   "filter": "heat",
+   "topic": "Heat Transfer",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1261,
+   "pdfPageRange": "99-103"
+  },
+  {
+   "ch": 27,
+   "title": "Radiation",
+   "pages": [
+    104,
+    106
+   ],
+   "pageCount": 3,
+   "problems": 10,
+   "filter": "heat",
+   "topic": "Heat Transfer",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1273,
+   "pdfPageRange": "104-106"
+  },
+  {
+   "ch": 28,
+   "title": "Transport Phenomena",
+   "pages": [
+    107,
+    107
+   ],
+   "pageCount": 1,
+   "problems": 0,
+   "filter": "mass",
+   "topic": "Mass Transfer and Separation",
+   "note": "Editorial note page only: PPI states the transport-phenomena problems are folded into the representative chapters (fluid mechanics, heat, mass transfer). No problems here.",
+   "count": 0,
+   "open": false,
+   "startId": null,
+   "pdfPageRange": "107-107"
+  },
+  {
+   "ch": 29,
+   "title": "Trusses",
+   "pages": [
+    108,
+    111
+   ],
+   "pageCount": 4,
+   "problems": 6,
+   "filter": "engsci",
+   "topic": "Engineering Sciences",
+   "note": "Trusses and frames — FE Engineering Sciences (statics).",
+   "count": 0,
+   "open": false,
+   "startId": 1283,
+   "pdfPageRange": "108-111"
+  },
+  {
+   "ch": 30,
+   "title": "Pulleys, Cables, and Friction",
+   "pages": [
+    112,
+    114
+   ],
+   "pageCount": 3,
+   "problems": 6,
+   "filter": "engsci",
+   "topic": "Engineering Sciences",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1289,
+   "pdfPageRange": "112-114"
+  },
+  {
+   "ch": 31,
+   "title": "Centroids and Moments of Inertia",
+   "pages": [
+    115,
+    122
+   ],
+   "pageCount": 8,
+   "problems": 13,
+   "filter": "engsci",
+   "topic": "Engineering Sciences",
+   "note": "Centroids, moments of inertia, radius of gyration — FE Engineering Sciences (statics).",
+   "count": 0,
+   "open": false,
+   "startId": 1295,
+   "pdfPageRange": "115-122"
+  },
+  {
+   "ch": 32,
+   "title": "Indeterminate Statics",
+   "pages": [
+    123,
+    124
+   ],
+   "pageCount": 2,
+   "problems": 4,
+   "filter": "engsci",
+   "topic": "Engineering Sciences",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1308,
+   "pdfPageRange": "123-124"
+  },
+  {
+   "ch": 33,
+   "title": "Kinematics",
+   "pages": [
+    125,
+    129
+   ],
+   "pageCount": 5,
+   "problems": 15,
+   "filter": "engsci",
+   "topic": "Engineering Sciences",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1312,
+   "pdfPageRange": "125-129"
+  },
+  {
+   "ch": 34,
+   "title": "Kinetics",
+   "pages": [
+    130,
+    134
+   ],
+   "pageCount": 5,
+   "problems": 10,
+   "filter": "engsci",
+   "topic": "Engineering Sciences",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1327,
+   "pdfPageRange": "130-134"
+  },
+  {
+   "ch": 35,
+   "title": "Kinetics of Rotational Motion",
+   "pages": [
+    135,
+    138
+   ],
+   "pageCount": 4,
+   "problems": 10,
+   "filter": "engsci",
+   "topic": "Engineering Sciences",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1337,
+   "pdfPageRange": "135-138"
+  },
+  {
+   "ch": 36,
+   "title": "Energy and Work",
+   "pages": [
+    139,
+    143
+   ],
+   "pageCount": 5,
+   "problems": 12,
+   "filter": "engsci",
+   "topic": "Engineering Sciences",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1347,
+   "pdfPageRange": "139-143"
+  },
+  {
+   "ch": 37,
+   "title": "Electrostatics",
+   "pages": [
+    144,
+    147
+   ],
+   "pageCount": 4,
+   "problems": 10,
+   "filter": "engsci",
+   "topic": "Engineering Sciences",
+   "note": "Electrostatics (field, potential, capacitance) — FE Engineering Sciences (electrical fundamentals).",
+   "count": 0,
+   "open": false,
+   "startId": 1359,
+   "pdfPageRange": "144-147"
+  },
+  {
+   "ch": 38,
+   "title": "Direct-Current Circuits",
+   "pages": [
+    148,
+    153
+   ],
+   "pageCount": 6,
+   "problems": 11,
+   "filter": "engsci",
+   "topic": "Engineering Sciences",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1369,
+   "pdfPageRange": "148-153"
+  },
+  {
+   "ch": 39,
+   "title": "Alternating-Current Circuits",
+   "pages": [
+    154,
+    159
+   ],
+   "pageCount": 6,
+   "problems": 13,
+   "filter": "engsci",
+   "topic": "Engineering Sciences",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1380,
+   "pdfPageRange": "154-159"
+  },
+  {
+   "ch": 40,
+   "title": "Rotating Machines",
+   "pages": [
+    160,
+    161
+   ],
+   "pageCount": 2,
+   "problems": 5,
+   "filter": "engsci",
+   "topic": "Engineering Sciences",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1393,
+   "pdfPageRange": "160-161"
+  },
+  {
+   "ch": 41,
+   "title": "Material Properties and Testing",
+   "pages": [
+    162,
+    166
+   ],
+   "pageCount": 5,
+   "problems": 14,
+   "filter": "materials",
+   "topic": "Materials Science",
+   "note": "Stress-strain, hardness, fatigue, fracture toughness — FE Materials Science.",
+   "count": 0,
+   "open": false,
+   "startId": 1398,
+   "pdfPageRange": "162-166"
+  },
+  {
+   "ch": 42,
+   "title": "Engineering Materials",
+   "pages": [
+    167,
+    170
+   ],
+   "pageCount": 4,
+   "problems": 11,
+   "filter": "materials",
+   "topic": "Materials Science",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1412,
+   "pdfPageRange": "167-170"
+  },
+  {
+   "ch": 43,
+   "title": "Reaction Kinetics",
+   "pages": [
+    171,
+    178
+   ],
+   "pageCount": 8,
+   "problems": 16,
+   "filter": "reaction",
+   "topic": "Chemical Reaction Engineering",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1423,
+   "pdfPageRange": "171-178"
+  },
+  {
+   "ch": 44,
+   "title": "Diffusion",
+   "pages": [
+    179,
+    183
+   ],
+   "pageCount": 5,
+   "problems": 11,
+   "filter": "mass",
+   "topic": "Mass Transfer and Separation",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1439,
+   "pdfPageRange": "179-183"
+  },
+  {
+   "ch": 45,
+   "title": "Vapor-Liquid and Gas-Liquid Separation Processes",
+   "pages": [
+    184,
+    190
+   ],
+   "pageCount": 7,
+   "problems": 16,
+   "filter": "mass",
+   "topic": "Mass Transfer and Separation",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1450,
+   "pdfPageRange": "184-190"
+  },
+  {
+   "ch": 46,
+   "title": "Solid-Liquid Processes",
+   "pages": [
+    191,
+    192
+   ],
+   "pageCount": 2,
+   "problems": 2,
+   "filter": "mass",
+   "topic": "Mass Transfer and Separation",
+   "note": "Drying and leaching (solid-liquid) — FE Mass Transfer and Separation.",
+   "count": 0,
+   "open": false,
+   "startId": 1466,
+   "pdfPageRange": "191-192"
+  },
+  {
+   "ch": 47,
+   "title": "Control Loops and Control Systems",
+   "pages": [
+    193,
+    203
+   ],
+   "pageCount": 11,
+   "problems": 23,
+   "filter": "control",
+   "topic": "Process Control, Safety and Ethics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1468,
+   "pdfPageRange": "193-203"
+  },
+  {
+   "ch": 48,
+   "title": "Instrumentation and Control System Hardware",
+   "pages": [
+    204,
+    206
+   ],
+   "pageCount": 3,
+   "problems": 6,
+   "filter": "control",
+   "topic": "Process Control, Safety and Ethics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1491,
+   "pdfPageRange": "204-206"
+  },
+  {
+   "ch": 49,
+   "title": "Plant and Process Design",
+   "pages": [
+    207,
+    209
+   ],
+   "pageCount": 3,
+   "problems": 7,
+   "filter": "design",
+   "topic": "Economics and Process Design",
+   "note": "Plant and process design, cost indices, equipment selection — FE Economics and Process Design.",
+   "count": 0,
+   "open": false,
+   "startId": 1497,
+   "pdfPageRange": "207-209"
+  },
+  {
+   "ch": 50,
+   "title": "Engineering Economics",
+   "pages": [
+    210,
+    217
+   ],
+   "pageCount": 8,
+   "problems": 20,
+   "filter": "design",
+   "topic": "Economics and Process Design",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1504,
+   "pdfPageRange": "210-217"
+  },
+  {
+   "ch": 51,
+   "title": "Toxicology",
+   "pages": [
+    218,
+    220
+   ],
+   "pageCount": 3,
+   "problems": 10,
+   "filter": "control",
+   "topic": "Process Control, Safety and Ethics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1524,
+   "pdfPageRange": "218-220"
+  },
+  {
+   "ch": 52,
+   "title": "Industrial Hygiene",
+   "pages": [
+    221,
+    222
+   ],
+   "pageCount": 2,
+   "problems": 3,
+   "filter": "control",
+   "topic": "Process Control, Safety and Ethics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1534,
+   "pdfPageRange": "221-222"
+  },
+  {
+   "ch": 53,
+   "title": "Discharge Water Quality",
+   "pages": [
+    223,
+    226
+   ],
+   "pageCount": 4,
+   "problems": 15,
+   "filter": "control",
+   "topic": "Process Control, Safety and Ethics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1537,
+   "pdfPageRange": "223-226"
+  },
+  {
+   "ch": 54,
+   "title": "Air Quality",
+   "pages": [
+    227,
+    228
+   ],
+   "pageCount": 2,
+   "problems": 7,
+   "filter": "control",
+   "topic": "Process Control, Safety and Ethics",
+   "note": "",
+   "count": 0,
+   "open": false,
+   "startId": 1552,
+   "pdfPageRange": "227-228"
+  }
+ ],
+ "totals": {
+  "problems": 558,
+  "open": 57,
+  "byFilter": {
+   "math": 62,
+   "stats": 24,
+   "engsci": 115,
+   "materials": 25,
+   "chem": 32,
+   "fluids": 52,
+   "thermo": 77,
+   "balances": 0,
+   "heat": 35,
+   "mass": 29,
+   "solids": 0,
+   "reaction": 16,
+   "design": 27,
+   "control": 64
+  }
+ }
+}
