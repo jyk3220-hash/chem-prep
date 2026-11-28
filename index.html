@@ -785,7 +785,7 @@ function renderStudyHome(){
       </div>
       <div class="sp"></div>
       <div class="row">
-        <button class="btn pri grow" id="btnResume">${S.pos && S.pos.filter ? '이어서 풀기' : '전체 문제 풀기'}</button>
+        <button class="btn pri grow" id="btnResume">${resumeFilter !== 'all' ? '이어서 풀기' : '전체 문제 풀기'}</button>
         <button class="btn" id="btnWrong">오답 ${all}개</button>
       </div>
     </div>
@@ -857,6 +857,7 @@ function renderStudyHome(){
 
 function startStudy(filterId, idx){
   const list = questionsOf(filterId);
+  if (!list.length){ snack('이 팩에는 아직 이 영역 문제가 없어요'); return; }
   study = {filterId, idx: Math.max(0, Math.min(idx, list.length - 1))};
   S.pos = {pack: packId, filter: filterId, idx: study.idx}; save();
   $('#studyHome').classList.add('hidden');
