@@ -1038,7 +1038,7 @@ function renderStudyHome(){
         ? (ppAllOpen
             ? `<p class="tiny muted" style="margin:8px 0 0">PPI 책 Ch.1~${lastCh} 전권(${QS.length}문항)이 모두 열려 있어요. (푼 기록·오답·복습 카드는 팩을 바꿔도 그대로 남습니다.)</p>`
             : `<p class="tiny muted" style="margin:8px 0 0">PPI 책은 Ch.1~${openTo}이 열려 있어요. Ch.${closedFrom}~${lastCh}는 다음 배치에서 추가됩니다. (푼 기록·오답·복습 카드는 팩을 바꿔도 그대로 남습니다.)</p>`)
-        : `<p class="tiny muted" style="margin:8px 0 0">PPI 문제집을 고르면 장(Chapter)별로도 풀 수 있어요.</p>`}
+        : (EXAM === 'FE' ? `<p class="tiny muted" style="margin:8px 0 0">PPI 문제집을 고르면 장(Chapter)별로도 풀 수 있어요.</p>` : '')}
     </div>
     ${ppOpen ? `<div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
