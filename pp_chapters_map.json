@@ -11,12 +11,12 @@
  "batch2": {
   "chapters": [
    1,
-   20
+   27
   ],
-  "problems": 200,
+  "problems": 282,
   "ids": [
    1001,
-   1200
+   1282
   ]
  },
  "filters": [
@@ -430,8 +430,8 @@
    "filter": "chem",
    "topic": "Chemistry and Biology",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 18,
+   "open": true,
    "startId": 1201,
    "pdfPageRange": "78-82"
   },
@@ -447,8 +447,8 @@
    "filter": "thermo",
    "topic": "Thermodynamics",
    "note": "Combustion stoichiometry, heating values, and adiabatic flame temperature — mapped to Thermodynamics because the FE tests it as an energy balance.",
-   "count": 0,
-   "open": false,
+   "count": 15,
+   "open": true,
    "startId": 1219,
    "pdfPageRange": "83-88"
   },
@@ -464,8 +464,8 @@
    "filter": "chem",
    "topic": "Chemistry and Biology",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 5,
+   "open": true,
    "startId": 1234,
    "pdfPageRange": "89-90"
   },
@@ -481,8 +481,8 @@
    "filter": "chem",
    "topic": "Chemistry and Biology",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 9,
+   "open": true,
    "startId": 1239,
    "pdfPageRange": "91-92"
   },
@@ -498,8 +498,8 @@
    "filter": "heat",
    "topic": "Heat Transfer",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 13,
+   "open": true,
    "startId": 1248,
    "pdfPageRange": "93-98"
   },
@@ -515,8 +515,8 @@
    "filter": "heat",
    "topic": "Heat Transfer",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 12,
+   "open": true,
    "startId": 1261,
    "pdfPageRange": "99-103"
   },
@@ -532,8 +532,8 @@
    "filter": "heat",
    "topic": "Heat Transfer",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 10,
+   "open": true,
    "startId": 1273,
    "pdfPageRange": "104-106"
   },
@@ -999,7 +999,7 @@
  ],
  "totals": {
   "problems": 558,
-  "open": 200,
+  "open": 282,
   "byFilter": {
    "math": 62,
    "stats": 24,
