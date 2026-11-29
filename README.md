@@ -1,13 +1,22 @@
 # ChemPrep — FE / PE Chemical 문제은행
 
-FE Chemical 두 개의 문제 팩을 한 앱에서 오갑니다.
+FE Chemical 두 개의 문제 팩을 한 앱에서 오갑니다. **662문항**(2020 공식 모의고사 100 + PPI Ch.1~54 전권 562)이 14개 학습 영역에 걸쳐 들어 있고, 도표 172개를 문항에 붙였습니다.
 
 | 팩 | 내용 | 상태 |
 |---|---|---|
 | **2020 공식 모의고사** (`fe-chemical-2020`) | NCEES *FE Chemical Practice Exam* 100문항 | 완료 |
-| **PPI Chapters 1-54** (`fe-chemical-pp`) | PPI *FE Chemical Practice Problems* — 54장·558문항 중 **Ch.1~27 282문항** | 진행 중 (Batch 4) |
+| **PPI Chapters 1-54** (`fe-chemical-pp`) | PPI *FE Chemical Practice Problems* — 54장·**562문항 전권** (Ch.28은 편집 안내면, 문제 0) | **완료 (전권)** |
 
 (PE Chemical 탭은 준비 중 상태로 자리만 잡아 두었습니다.)
+
+## 현재 상태 (2026-11-29)
+
+* **662문항** = 2020 모의고사 100 + PPI Ch.1~54 562. id 662개 고유, PPI label(`C1-1`~`C54-7`) 562개 고유·중복 0, 장별 번호 1..n 연속.
+* **14개 학습 영역 전부 열림** — Mathematics / Probability and Statistics / Engineering Sciences / Materials Science / Chemistry and Biology / Fluid Mechanics / Thermodynamics / Material and Energy Balances / Heat Transfer / Mass Transfer and Separation / Solids Handling / Chemical Reaction Engineering / Economics+Process Design / Process Control+Safety, Health, and Environment+Ethics.
+* 문항마다 영문 지문 + 4지선다(`mcq` 651 / `multi` 4 / `match` 5 / `numeric` 1 / `plot` 1) + 4파트 해설(접근 전략·풀이 단계·함정 포인트·계산기 팁) + FE Handbook 10.6 참조 + 한글 해석 + 용어 + `detail` 전체 풀이.
+* 도표 **`assets/` 172개**(7.4 MB) — 문항이 참조하는 167개는 모두 존재하고, 나머지 5개는 원문 해설면 크롭입니다.
+* 정답키 대조 **2020 100/100 · PPI 562/562** (PDF SOLUTIONS의 `The answer is (X)`와 1:1).
+* **전수 스크리닝 완료(2026-11-29)**: 데이터 검사(662 id·필수 필드 누락 0·이미지 참조) + 브라우저 렌더 662문항 × 3 뷰포트(360×640 / 390×844 / 1280×800) = **1,986회**에서 KaTeX 오류 0, 마크다운 `**`·표 파이프 잔여 0, 렌더 안 된 `$$` 0, 가로 넘침 0, 이미지 로드 실패 0, 콘솔 오류 0. 이 과정에서 Q19 채점 불가 정답 표기, 수식으로 먹히던 금액 표시, HTML 표 안에 남은 `**` 등을 고쳤습니다.
 
 ## 실행
 
@@ -26,14 +35,18 @@ cd chem-prep && python3 -m http.server 8777
 # 브라우저에서 http://127.0.0.1:8777/index.html
 ```
 
+배포: `main` 브랜치에 push하면 GitHub Pages(`https://jyk3220-hash.github.io/chem-prep/`)에 그대로 올라갑니다(`.nojekyll` 포함).
+
 ## 탭 구성
 
 | 탭 | 내용 |
 |---|---|
-| **📘 과목별 풀기** (`study`) | **문제 팩 선택**(2020 / PPI) · PPI는 **장(Chapter) 필터**(Ch.1~27) · 14개 영역 필터 · 진행률/정답률 · 즉시 채점 · ①접근 전략 ②핸드북 참조 ③풀이 단계 ④함정 포인트(+계산기 팁) · 문제별 메모 자동 저장 |
+| **📘 과목별 풀기** (`study`) | **문제 팩 선택**(2020 / PPI) · PPI는 **장(Chapter) 필터**(Ch.1~54, 53개 — 문제 0인 Ch.28 제외) · 14개 영역 필터 · 진행률/정답률 · 즉시 채점 · ①접근 전략 ②핸드북 참조 ③풀이 단계 ④함정 포인트(+계산기 팁) · 문제별 메모 자동 저장 |
 | **⏱ 모의고사** (`exam`) | 25/50/100문항, 100문항은 **1부–휴식–2부**(상태 저장) · 미니 타이머 · 번호판 바텀시트(전체/미응답/응답/깃발) · 플래그 · 14영역 점수표 |
 | **🔁 오답·복습** (`review`) | 오답·깃발·북마크 자동 수집 · SM-2 간격반복(`❌ 모름` 10분 뒤 / `⭕ 앎` 1→6→×EF) · 틀린 이유 1탭 태그 · 되돌리기 스낵바 1회 |
 | **📐 공식·단위** (`ref`) | `[단위변환]` psia/psig·atm·bar, Btu/kJ/kcal, 유량·점도·온도 · `[공식·개념 요약]` 14개 영역 1분 요약 카드 + 영문 용어 사전(검색) |
+
+문제 카드의 지문·한글 해석·접근 전략·풀이 단계 note·함정 포인트·`전체 풀이 자세히 보기`(`q.detail`)는 모두 `mdHTML()`을 거칩니다. 굵게(`**…**`), 기울임, 인라인 코드, `*`·`-`·`1.` 목록, 파이프 표(`| … |`), 빈 줄 문단을 지원하고, `$…$`/`$$…$$` 수식·손으로 쓴 HTML 표·`<img>`·`&#36;` 엔티티는 그대로 보존합니다(문장 속 달러 금액이 수식으로 짝지어지지 않도록 `mny` 처리).
 
 ## 데이터 스키마 (`questions.js`)
 
@@ -43,12 +56,13 @@ cd chem-prep && python3 -m http.server 8777
               "packs": { "FE": [
                 { "id": "fe-chemical-2020", "name": "2020 NCEES Practice Exam", "short": "2020 공식 모의고사", "live": true, "count": 100 },
                 { "id": "fe-chemical-pp",   "name": "PPI Chapters 1-54", "short": "PPI Chapters 1-54", "live": true,
-                  "count": 282, "problems": 558, "openChapters": [1, 27],
+                  "count": 562, "problems": 562, "openChapters": [1, 54],
+                  "note": "Chapter 28 (Transport Phenomena) is an editorial note page: PPI states that transport-phenomena problems are folded into the representative chapters, so it carries no problems.",
                   "chapters": [ { "ch": 1, "title": "Units", "pages": [1,1], "problems": 3,
                                   "filter": "math", "topic": "Mathematics", "open": true, "count": 3, "startId": 1001 }, …54개 ] }
               ] } },
   "questions": [{
-    "id": 1001, "label": "C1-1",            // PPI 문항: 1001~ / 2020 문항: 1~100
+    "id": 1001, "label": "C1-1",            // PPI 문항: 1001~1562 / 2020 문항: 1~100 (label 없음)
     "pack": "fe-chemical-pp", "ch": 1, "n": 1, "chTitle": "Units",
     "exam": "FE", "source": "PPI PP Ch.1", "topic": "Mathematics",
     "type": "mcq",                  // mcq | multi | numeric | match | plot
@@ -70,6 +84,7 @@ cd chem-prep && python3 -m http.server 8777
 * `pack` 필드가 없는 문항은 `fe-chemical-2020`으로 간주합니다(기존 진행 기록 호환).
 * 진행 기록은 문항 `id`로만 저장되므로 **팩을 바꿔도 그대로 남습니다**(`localStorage` 키 `chemp-v2`, 활성 팩은 `S.pack`).
 * 모의고사 탭은 항상 2020 공식 100문항으로 출제됩니다.
+* `meta.topics` 17개는 FE Chemical 시험 명세(NCEES 지식영역·문항 범위)이고, 학습 필터 14개(`meta.filters`)는 이를 묶은 단위입니다.
 
 * `numeric` 정답은 `{ "value": 714.5, "tolerance": 0.0028, "display": "714–715 lb" }` (허용오차 = 상대비).
 * `match` 정답은 `{ "행 라벨": ["보기 라벨", …] }`, `plot`은 `plot.frame` 안의 정규화 좌표로 클릭 채점.
@@ -79,26 +94,48 @@ cd chem-prep && python3 -m http.server 8777
 
 ```bash
 python3 data/build_data.py     # 2020 NCEES 100문항 → questions.json
-python3 data/pp_build.py       # PPI Ch.1~27 282문항 병합 + 54장 맵(meta.packs) → questions.js/json, data/pp_chapters_map.json
-python3 verify_extract.py      # 두 팩 스키마·이미지·LaTeX·정답 대조(+PP는 PDF 정답키와 대조)
+python3 data/pp_build.py       # PPI Ch.1~54 562문항 병합 + 54장 맵(meta.packs) → questions.js/json, data/pp_chapters_map.json
+python3 verify_extract.py      # 662문항 스키마·이미지·LaTeX·정답 대조(2020 100/100 · PPI 562/562)
 python3 test_app.py            # Playwright 360×640 / 390×844 / 1280×800 E2E (+팩 전환·장 필터)
+python3 screen_data.py         # 데이터 전수 스크리닝(고유 id·label·필수 필드·정답키·이미지 참조)
+python3 screen_browser.py --viewports 390x844   # 662문항 렌더 전수(뷰포트당 ~4분, 3개 뷰포트 = 1,986회)
+python3 probe_money.py         # 금액이 수식으로 먹히는 곳 탐지
+python3 check_live_md.py       # 라이브 바이트 일치 + 상세 풀이 스모크
 ```
 
 반드시 `build_data.py` 다음에 `pp_build.py`를 실행합니다(뒤가 앞의 결과에 병합).
 
 * `verify_extract.py`는 2020 팩은 PDF 60쪽의 **공식 정답표를 직접 파싱**해 대조하고,
-  PPI 팩은 `data/pp_answer_key.json`(장별 `The answer is (X)`)과 대조하며 54장 맵의 페이지·문항 수 합(558)도 검사합니다.
+  PPI 팩은 `data/pp_answer_key.json`(장별 `The answer is (X)`)과 대조하며 54장 맵의 페이지·문항 수 합(562)도 검사합니다.
 * `test_app.py`는 `LD_LIBRARY_PATH`용 라이브러리를 `../_browser_libs`에서 찾습니다(이 컨테이너의 chromium 의존성).
 
 ## PPI 54장 맵
 
 * `data/pp_chapters_map.json` — 54장의 제목·PDF 페이지 범위·문항 수·14개 영역 매핑·열림 여부.
-* `data/pp_meta.py` — 같은 표의 원본(빌드 입력). 문항 수는 각 장 마지막 SOLUTIONS 면의 최대 문항 번호로 확인했습니다.
-* Batch 1 = **Ch.1~8 (57문항)**: Units / Algebra / Vectors / Analytic Geometry / Trigonometry / Linear Algebra / Calculus / Differential Equations.
-* Batch 2 = **Ch.9~13 (61문항)**: Numerical Methods / Probability and Statistics / Fluid Properties / Fluid Statics / Fluid Dynamics (id 1058~1118).
-* Batch 3 = **Ch.14~20 (82문항)**: Fluid Measurement and Similitude / Compressible Fluid Dynamics / Fluid Machines / Properties of Substances / Laws of Thermodynamics / Power Cycles and Entropy / Mixtures of Gases, Vapors, and Liquids (id 1119~1200).
-* Batch 4 = **Ch.21~27 (82문항)**: Inorganic Chemistry / Combustion / Organic Chemistry / Biochemistry / Conduction / Convection / Radiation (id 1201~1282).
-* 남은 276문항은 Ch.28(Transport Phenomena, 안내면 0문항)을 건너뛰고 Ch.29(Trusses)부터 Batch 5로 이어 붙입니다.
+* `data/pp_meta.py` — 같은 표의 원본(빌드 입력). 문항 수는 각 장 **SOLUTIONS 면의 최대 문항 번호**로 확인했습니다.
+* Batch 1 = **Ch.1~8 (57문항, id 1001~1057)**: Units / Algebra / Vectors / Analytic Geometry / Trigonometry / Linear Algebra / Calculus / Differential Equations.
+* Batch 2 = **Ch.9~13 (61문항, id 1058~1118)**: Numerical Methods / Probability and Statistics / Fluid Properties / Fluid Statics / Fluid Dynamics.
+* Batch 3 = **Ch.14~20 (82문항, id 1119~1200)**: Fluid Measurement and Similitude / Compressible Fluid Dynamics / Fluid Machines / Properties of Substances / Laws of Thermodynamics / Power Cycles and Entropy / Mixtures of Gases, Vapors, and Liquids.
+* Batch 4 = **Ch.21~27 (82문항, id 1201~1282)**: Inorganic Chemistry / Combustion / Organic Chemistry / Biochemistry / Conduction / Convection / Radiation.
+* Batch 5 = **Ch.29~35 (64문항, id 1283~1346)**: Trusses / Pulleys, Cables, and Friction / Centroids and Moments of Inertia / Indeterminate Statics / Kinematics / Kinetics / Kinetics of Rotational Motion.
+* Batch 6 = **Ch.36~40 (55문항, id 1347~1401)**: Energy and Work / Electrostatics / Direct-Current Circuits / Alternating-Current Circuits / Rotating Machines.
+* Batch 7 = **Ch.41~42 (25문항, id 1402~1426)**: Material Properties and Testing / Engineering Materials.
+* Batch 8 = **Ch.43~44 (27문항, id 1427~1453)**: Reaction Kinetics / Diffusion.
+* Batch 9 = **Ch.45~46 (18문항, id 1454~1471)**: Vapor-Liquid and Gas-Liquid Separation Processes / Solid-Liquid Processes.
+* Batch 10 = **Ch.47~48 (29문항, id 1472~1500)**: Control Loops and Control Systems / Instrumentation and Control System Hardware.
+* Batch 11 = **Ch.49~50 (27문항, id 1501~1527)**: Plant and Process Design / Engineering Economics — **design 영역이 열려 14개 영역 전부 완료**.
+* Batch 12 = **Ch.51~54 (35문항, id 1528~1562)**: Toxicology / Industrial Hygiene / Discharge Water Quality / Air Quality — **전권 완료(562/562)**.
+* Ch.28(Transport Phenomena, p.107)은 편집자 안내면이라 열린 장에서 빠집니다(54장 − 1 = **53개 장 필터**).
+* Batch 6에서 Ch.38·Ch.39의 문항 수를 12·16으로 정정(+4)해 전체가 558 → **562**가 되었고, 그 뒤 id가 1~4 밀렸습니다(Ch.1~35 id 불변 → `chemp-v2` 기존 기록 유지).
+* 장별 제목·페이지·문항 수·id의 전체 표와 배치별 작업 메모는 `PP_PROGRESS.md`에 있습니다.
+
+## 유지보수 주의
+
+* 수식 안의 `<`·`>`는 HTML로 해석되어 뒤가 잘립니다. `\lt`·`\gt`를 쓰세요(`$-1\lt K\lt 3$`).
+* `trapNote`에는 `**굵게**`가 적용되지 않으므로 강조 표시를 넣지 마세요.
+* 문제 지문(`q.q`)은 블록 마크다운을 렌더하지 않으므로 표는 HTML `<table class="tbl">`로 씁니다.
+* 360 px 화면에서 긴 수식이 넘치지 않도록 등호 단위로 2~3줄로 나누고, `check_b*.py`·`check_wide*.py`의 폭 검사를 돌립니다.
+* 원서 오식·판독이 갈린 문항(Ch.8 Q11, Ch.36 Q11, Ch.43 Q7, Ch.45 Q11, Ch.46 Q1, Ch.50 Q18 등)은 지문·보기·정답을 원서대로 두고 해설·trapNote에 근거를 밝혔습니다. 전체 목록은 `PP_PROGRESS.md`의 '알려진 특이사항'.
 
 ## 데이터 출처
 
