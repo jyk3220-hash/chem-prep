@@ -11,12 +11,12 @@
  "batch2": {
   "chapters": [
    1,
-   46
+   48
   ],
-  "problems": 471,
+  "problems": 500,
   "ids": [
    1001,
-   1471
+   1500
   ]
  },
  "filters": [
@@ -872,8 +872,8 @@
    "filter": "control",
    "topic": "Process Control, Safety and Ethics",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 23,
+   "open": true,
    "startId": 1472,
    "pdfPageRange": "193-203"
   },
@@ -889,8 +889,8 @@
    "filter": "control",
    "topic": "Process Control, Safety and Ethics",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 6,
+   "open": true,
    "startId": 1495,
    "pdfPageRange": "204-206"
   },
@@ -999,7 +999,7 @@
  ],
  "totals": {
   "problems": 562,
-  "open": 471,
+  "open": 500,
   "byFilter": {
    "math": 62,
    "stats": 24,

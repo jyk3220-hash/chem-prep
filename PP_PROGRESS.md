@@ -203,22 +203,49 @@ assets/ 총 153개.
 * Ch.45 Q13은 지문의 물성 3줄을 HTML `<table class="tbl">`로 옮겼습니다.
 * 360 px 폭 검사(`check_wide_b9.py`)에서 긴 수식 13개를 2줄로 나눠 **넘친 수식 0개**로 맞췄습니다.
 
+## 완료: Batch 10 = Ch.47~48 (29문항, id 1472~1500, label C47-1~C48-6)
+
+| 장 | 제목 | PDF | 문항 | id | 영역 |
+|---|---|---|---|---|---|
+| 47 | Control Loops and Control Systems | p.193–203 | 23 | 1472–1494 | control |
+| 48 | Instrumentation and Control System Hardware | p.204–206 | 6 | 1495–1500 | control |
+
+지도의 장별 문항 수(23·6)가 SOLUTIONS 열의 마지막 번호와 일치해 정정이 필요 없었습니다.
+정답은 PDF SOLUTIONS와 100% 일치 — **500/500**. 10개 배치 누적 **500문항**(562문항 중). 열린 장 47개(Ch.1~27 + Ch.29~48).
+도표 18개 크롭(Batch 10): C47 17개(`q01` 주파수응답 곡선 4개, `q02`·`q04`·`q05`·`q06`·`q07`·`q08`·`q09`·`q11`·`q14`·`q15`·`q18`·`q21` 블록선도,
+`q03` 극좌표 선도, `q13` 캐스케이드 P&ID, `q17` 열교환기 루프, `q20` 계단응답 그래프), C48 1개(`q02` 스트레인 게이지 브리지). assets/ 총 171개.
+
+### Batch 10 작업 메모
+* Ch.47 Q4·Q6·Q7은 같은 토폴로지(내부루프 + 병렬 + 바깥루프)입니다. Q4는 $G_4$가 **더해지는** 귀환이라 분모가 $1+G_1G_2-G_1G_4-G_3G_4-G_1G_2G_3G_4$가 됩니다.
+* Ch.47 Q5는 $D$와 $E$가 모두 $B$·$C$ 사이의 같은 신호를 감지합니다(그림 확인). 그래서 분모에 $C$가 없고 $r=Cy$로 마지막에 한 번만 곱해집니다.
+* Ch.47 Q7은 dB 값을 PPI 관례대로 그냥 수로 계산합니다($G=41/9$, $GH=41/3$, $S=1/(1+GH)=3/44$).
+* Ch.47 Q9는 "time-domain transfer function"이라는 원서 표현대로 **시간영역 응답**(임펄스 응답 $e^{-3t}\cos t$)을 묻습니다.
+* Ch.47 Q12는 Routh 1열($\frac{3-K}{2}$, $1+K$)에서 $-1<K<3$. Q11은 폐루프 극점 $s_1=-3-5K$에서 $K>-3/5$.
+* Ch.47 Q13은 캐스케이드의 2차(내부) 제어기 = $FIC$($LIC$의 출력이 $FIC$의 설정값). handbook에 캐스케이드 항목이 없어 p.231(고전적 부귀환 모델)을 참조로 두었습니다.
+* Ch.47 Q14는 보기에 $H(s)$가 들어 있으나 그림의 귀환은 단위귀환입니다. 보기·정답은 원서 그대로 두고 해설은 $1+G_1G_2H$ 형태로 유도했습니다.
+* Ch.47 Q20은 그래프에서 최종값 2·첫 피크 3.5를 읽어 75% 오버슈트 → $\zeta=0.091$입니다.
+* Ch.47 Q23은 60 gpm에서 $\Delta p$를 보간(18.8)해 $C_v=13.84$, 2 in 행에서 53%입니다.
+  $C_v$ 표는 휴대폰에서 8열이 잘려 **세로형(percent open × 1.5/2/3 in)** 으로 옮겼습니다.
+* Ch.48 Q3은 지문의 $-0.150$ V 부호를 확대해 확인했습니다(0 V가 범위의 1/3 지점 → 온도범위도 1:2로 분할).
+* 긴 수식은 360 px에서 넘치지 않도록 등호 단위로 2~3줄로 나눴습니다. `check_b10.py`가 표시수식·보기 KaTeX 폭까지 검사해 **넘친 수식 0개**입니다.
+
 ## 다음 배치
 
-**Batch 10 = Ch.47~48 (PDF p.193~206, 지도 기준 29문항)** — Control Loops and Control Systems / Instrumentation and Control System Hardware
+**Batch 11 = Ch.49~50 (PDF p.207~217, 지도 기준 7+20 = 27문항)** — Plant and Process Design / Engineering Economics
 
 | 장 | 제목 | PDF | 문항 | 영역 |
 |---|---|---|---|---|
-| 47 | Control Loops and Control Systems | p.193–203 | 23 | control |
-| 48 | Instrumentation and Control System Hardware | p.204–206 | 6 | control |
+| 49 | Plant and Process Design | p.207–209 | 7 | design |
+| 50 | Engineering Economics | p.210–217 | 20 | design |
 
 작업 순서:
-1. `data/pp_c47.py`, `pp_c48.py` 추가 (pp_c45.py와 같은 형식: Q / HB / TRAP / CALC / KO)
+1. `data/pp_c49.py`, `pp_c50.py` 추가 (pp_c47.py와 같은 형식: Q / HB / TRAP / CALC / KO)
 2. `data/pp_build.py`의 import·CHAPTER_MODULES에 추가
 3. `data/pp_answer_key.json`에 장별 정답 추가
 4. `python3 data/build_data.py && python3 data/pp_build.py && python3 verify_extract.py && python3 test_app.py`
-   (`test_app.py`의 열린 장 수 검사는 Batch 9에서 `nch != 45`로 올려 두었습니다. Batch 10 후엔 `nch != 47`.)
-   `test_app.py`의 빈 영역 검사는 `data-filter="design"`(Ch.49~50)을 씁니다 — 그 장이 열리면 다른 미개장 필터로 바꾸세요.
+   (`test_app.py`의 열린 장 수 검사는 Batch 10에서 `nch != 47`로 올려 두었습니다. Batch 11 후엔 `nch != 49`.)
+   `test_app.py`의 빈 영역 검사(현재 `data-filter="design"`)는 design 영역이 모두 열리므로
+   그때 **다른 미개장 필터**로 바꿔야 합니다 — Ch.51~54는 control 필터라 이미 열려 있으니, 빈 영역이 없어지면 이 검사는 삭제하거나 `#studyHome [data-chapter]` 기준으로 바꾸세요.
    책 전체 문항 수는 562 그대로입니다 — 장별 문항 수를 고치면 함께 갱신하세요.
    `python3 check_b9.py`(장 번호만 바꿔 재사용)와 `python3 check_wide_b9.py`로 새 배치를 눈으로 확인할 수 있습니다.
 5. index.html·questions.js·assets를 `../chem-prep-repo`로 복사 → commit → push → Pages 200 확인
@@ -269,3 +296,7 @@ assets/ 총 153개.
 * Ch.45 Q12: 지문에 없는 충전물 계면적 $a=262$ m²/m³를 PPI 해설이 사용합니다($K_Ga=69.4\times262$). 해설에 이 점을 명시했습니다.
 * Ch.45 Q16: Kremser형 탈거식에 유입 공기의 5 ppm은 들어가지 않습니다(순수 공기 가정). 정답 16 m.
 * Ch.46 Q1: 원서 물질수지의 $(0.5)(947.4)$는 $(0.05)(947.4)=47.37$의 오식입니다. $R=20.9\approx21$ kg(건조공기 기준).
+* Ch.47 Q9: 원서의 "time-domain transfer function"은 시간영역 응답(임펄스 응답)을 뜻합니다. 정답 $e^{-3t}\cos t$.
+* Ch.47 Q14: 보기에 $H(s)$가 있으나 그림의 귀환은 단위귀환입니다. 보기·정답은 원서 그대로 두었습니다.
+* Ch.47 Q23: handbook에 $C_v$ 식이 없어 Fluid Mechanics p.187(`valve`)을 가장 가까운 참조로 두었습니다.
+* Ch.48 Q3: 지문의 하한 전압은 $-0.150$ V(부호 확인). 0 V가 범위의 1/3 지점이라 온도범위도 1:2로 나뉩니다.
