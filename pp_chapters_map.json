@@ -5,18 +5,18 @@
   "title": "FE Chemical Practice Problems, Chapters 1-54",
   "pdf": "attachments/2026-11-28/FE Chemical PP Chapters 1-54-48f0611092fa436995890cf02e69c55f.pdf",
   "pdfPages": 228,
-  "totalProblems": 558,
+  "totalProblems": 562,
   "note": "Chapter 28 (Transport Phenomena) is an editorial note page: PPI states that transport-phenomena problems are folded into the representative chapters, so it carries no problems."
  },
  "batch2": {
   "chapters": [
    1,
-   35
+   40
   ],
-  "problems": 346,
+  "problems": 401,
   "ids": [
    1001,
-   1346
+   1401
   ]
  },
  "filters": [
@@ -685,8 +685,8 @@
    "filter": "engsci",
    "topic": "Engineering Sciences",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 12,
+   "open": true,
    "startId": 1347,
    "pdfPageRange": "139-143"
   },
@@ -702,8 +702,8 @@
    "filter": "engsci",
    "topic": "Engineering Sciences",
    "note": "Electrostatics (field, potential, capacitance) — FE Engineering Sciences (electrical fundamentals).",
-   "count": 0,
-   "open": false,
+   "count": 10,
+   "open": true,
    "startId": 1359,
    "pdfPageRange": "144-147"
   },
@@ -715,12 +715,12 @@
     153
    ],
    "pageCount": 6,
-   "problems": 11,
+   "problems": 12,
    "filter": "engsci",
    "topic": "Engineering Sciences",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 12,
+   "open": true,
    "startId": 1369,
    "pdfPageRange": "148-153"
   },
@@ -732,13 +732,13 @@
     159
    ],
    "pageCount": 6,
-   "problems": 13,
+   "problems": 16,
    "filter": "engsci",
    "topic": "Engineering Sciences",
    "note": "",
-   "count": 0,
-   "open": false,
-   "startId": 1380,
+   "count": 16,
+   "open": true,
+   "startId": 1381,
    "pdfPageRange": "154-159"
   },
   {
@@ -753,9 +753,9 @@
    "filter": "engsci",
    "topic": "Engineering Sciences",
    "note": "",
-   "count": 0,
-   "open": false,
-   "startId": 1393,
+   "count": 5,
+   "open": true,
+   "startId": 1397,
    "pdfPageRange": "160-161"
   },
   {
@@ -772,7 +772,7 @@
    "note": "Stress-strain, hardness, fatigue, fracture toughness — FE Materials Science.",
    "count": 0,
    "open": false,
-   "startId": 1398,
+   "startId": 1402,
    "pdfPageRange": "162-166"
   },
   {
@@ -789,7 +789,7 @@
    "note": "",
    "count": 0,
    "open": false,
-   "startId": 1412,
+   "startId": 1416,
    "pdfPageRange": "167-170"
   },
   {
@@ -806,7 +806,7 @@
    "note": "",
    "count": 0,
    "open": false,
-   "startId": 1423,
+   "startId": 1427,
    "pdfPageRange": "171-178"
   },
   {
@@ -823,7 +823,7 @@
    "note": "",
    "count": 0,
    "open": false,
-   "startId": 1439,
+   "startId": 1443,
    "pdfPageRange": "179-183"
   },
   {
@@ -840,7 +840,7 @@
    "note": "",
    "count": 0,
    "open": false,
-   "startId": 1450,
+   "startId": 1454,
    "pdfPageRange": "184-190"
   },
   {
@@ -857,7 +857,7 @@
    "note": "Drying and leaching (solid-liquid) — FE Mass Transfer and Separation.",
    "count": 0,
    "open": false,
-   "startId": 1466,
+   "startId": 1470,
    "pdfPageRange": "191-192"
   },
   {
@@ -874,7 +874,7 @@
    "note": "",
    "count": 0,
    "open": false,
-   "startId": 1468,
+   "startId": 1472,
    "pdfPageRange": "193-203"
   },
   {
@@ -891,7 +891,7 @@
    "note": "",
    "count": 0,
    "open": false,
-   "startId": 1491,
+   "startId": 1495,
    "pdfPageRange": "204-206"
   },
   {
@@ -908,7 +908,7 @@
    "note": "Plant and process design, cost indices, equipment selection — FE Economics and Process Design.",
    "count": 0,
    "open": false,
-   "startId": 1497,
+   "startId": 1501,
    "pdfPageRange": "207-209"
   },
   {
@@ -925,7 +925,7 @@
    "note": "",
    "count": 0,
    "open": false,
-   "startId": 1504,
+   "startId": 1508,
    "pdfPageRange": "210-217"
   },
   {
@@ -942,7 +942,7 @@
    "note": "",
    "count": 0,
    "open": false,
-   "startId": 1524,
+   "startId": 1528,
    "pdfPageRange": "218-220"
   },
   {
@@ -959,7 +959,7 @@
    "note": "",
    "count": 0,
    "open": false,
-   "startId": 1534,
+   "startId": 1538,
    "pdfPageRange": "221-222"
   },
   {
@@ -976,7 +976,7 @@
    "note": "",
    "count": 0,
    "open": false,
-   "startId": 1537,
+   "startId": 1541,
    "pdfPageRange": "223-226"
   },
   {
@@ -993,17 +993,17 @@
    "note": "",
    "count": 0,
    "open": false,
-   "startId": 1552,
+   "startId": 1556,
    "pdfPageRange": "227-228"
   }
  ],
  "totals": {
-  "problems": 558,
-  "open": 346,
+  "problems": 562,
+  "open": 401,
   "byFilter": {
    "math": 62,
    "stats": 24,
-   "engsci": 115,
+   "engsci": 119,
    "materials": 25,
    "chem": 32,
    "fluids": 52,

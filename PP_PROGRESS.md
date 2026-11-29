@@ -84,26 +84,61 @@ C35 4개(링크기구·슬라이더·핀 막대 2개). assets/ 총 105개.
 * C25-10·C25-12는 해설에 자기정정 문장이 들어가지 않도록 계산을 한 번에 정리(최종 24.8 min, 27.4 W).
 * C26-11은 C25-13과 같은 데이터(원봉 직교유동)로, 두 장의 반복 출제를 그대로 유지.
 
+## 완료: Batch 6 = Ch.36~40 (55문항, id 1347~1401, label C36-1~C40-5)
+
+| 장 | 제목 | PDF | 문항 | id | 영역 |
+|---|---|---|---|---|---|
+| 36 | Energy and Work | p.139–143 | 12 | 1347–1358 | engsci |
+| 37 | Electrostatics | p.144–147 | 10 | 1359–1368 | engsci |
+| 38 | Direct-Current Circuits | p.148–153 | 12 | 1369–1380 | engsci |
+| 39 | Alternating-Current Circuits | p.154–159 | 16 | 1381–1396 | engsci |
+| 40 | Rotating Machines | p.160–161 | 5 | 1397–1401 | engsci |
+
+**문항 수 정정**: 지도(map)의 Ch.38=11·Ch.39=13은 '문제 지면의 마지막 번호'로 센 값이었습니다.
+실제로는 Ch.38 Q12가 p.150 왼쪽 단 상단(해설면 첫 장)에, Ch.39 Q14~16이 p.156(해설면 39-3)에 있어
+각각 12문항·16문항입니다. 이에 `pp_meta.CH`의 두 장을 12·16으로 고치고 책 전체 문항 수를 558 → **562**로 정정했습니다.
+(Ch.38 이후 id가 1~4 밀리지만 Ch.1~35의 id는 그대로여서 `chemp-v2` 기존 기록은 영향 없음.)
+
+정답은 PDF SOLUTIONS와 100% 일치 — **401/401**. 6개 배치 누적 **401문항**(562문항 중). 열린 장 39개(Ch.1~27 + Ch.29~40).
+도표 28개 크롭(Batch 6): C36 4개(Q1·Q5·Q10·Q12 스프링/레일·상자 견인), C37 5개(Q1 두 전하, Q2 좌표축, Q6 전하 배치,
+Q8 평행판 T1~T4, Q10 대전 평판), C38 10개(Q1 인덕터, Q3 축전기, Q4 접합점, Q5 두 전원, Q6 전지 2개,
+Q7 노턴, Q8 단자 A-B, Q9 전류원, Q11 저항 3개, Q12 노드 A-B), C39 9개(Q4·Q5·Q6·Q7·Q8 회로, Q10 유전체 단면,
+Q14 정상상태 회로, Q15 파형, Q16 스위치 회로). C40은 도표 없음. assets/ 총 133개.
+
+### Batch 6 작업 메모
+* Ch.36 Q11: PPI 해설은 단위질량당 운동에너지를 구하면서 총 운동에너지 0.141 J의 수치를 0.14 J/kg으로 표기했습니다.
+  보기 (B) 0.14가 정답이므로 해설에서 "수치상 총 운동에너지"임을 명시했습니다.
+* Ch.37 Q6: $Q_1$은 (0,5), $Q_3$은 원점, $Q_2$는 (6,1). $Q_2$–$Q_3$ 거리는 $\sqrt{6^2+1^2}=6.08$ m(5 m 아님)이고
+  성분 합이 $3.0\times10^{-5}$ N입니다.
+* Ch.37 Q8: 세로 7 mm만 일에 기여(가로 4 mm는 등전위) — 4.6 aJ. 4 mm를 더하면 7.2 aJ.
+* Ch.38 Q7: 지문은 "Norton equivalent voltage"라고 하지만 보기 (C)는 $I_N=1$ A·$R_N=5\ \Omega$ 형태입니다.
+  $V_N=5$ V, $R_N=5\ \Omega$, $I_N=1$ A가 모두 같은 등가회로이므로 (C)가 정답입니다.
+* Ch.38 Q6: 두 메시가 $R_3$를 공유 — $i_2=-1.91$ A. 중첩으로 풀어도 0.82+1.09=1.91 A로 같습니다.
+* Ch.39 Q10: 두 유전체는 나란히 놓인 **병렬** 축전기(30.1 pF + 0.67 pF = 30.8 pF). 직렬로 보면 9.9 pF.
+* Ch.39 Q14: 직류 정상상태에서 $L$은 단락, $C$는 개방 — 4 A가 5 Ω 두 갈래로 2 A씩, $V_C=4$ V.
+* Ch.40 Q3: 지문은 "1000 rpm·0.05 Wb에서의 새 전압"을 묻고(정답 50 V), 속도를 묻는 문제가 아닙니다.
+
 ## 다음 배치
 
-**Batch 6 = Ch.36~40 (PDF p.139~161, 51문항)** — Engineering Sciences (Energy and Work ~ Rotating Machines)
+**Batch 7 = Ch.41~42 (PDF p.162~170, 25문항)** — Materials Science
 
 | 장 | 제목 | PDF | 문항 | 영역 |
 |---|---|---|---|---|
-| 36 | Energy and Work | p.139–143 | 12 | engsci |
-| 37 | Electrostatics | p.144–147 | 10 | engsci |
-| 38 | Direct-Current Circuits | p.148–153 | 11 | engsci |
-| 39 | Alternating-Current Circuits | p.154–159 | 13 | engsci |
-| 40 | Rotating Machines | p.160–161 | 5 | engsci |
+| 41 | Material Properties and Testing | p.162–166 | 14 | materials |
+| 42 | Engineering Materials | p.167–170 | 11 | materials |
 
 작업 순서:
-1. `data/pp_c36.py` … 모듈 추가 (pp_c35.py와 같은 형식: Q / HB / TRAP / CALC / KO)
+1. `data/pp_c41.py`, `pp_c42.py` 추가 (pp_c40.py와 같은 형식: Q / HB / TRAP / CALC / KO)
 2. `data/pp_build.py`의 import·CHAPTER_MODULES에 추가
 3. `data/pp_answer_key.json`에 장별 정답 추가
 4. `python3 data/build_data.py && python3 data/pp_build.py && python3 verify_extract.py && python3 test_app.py`
-   (verify는 "부분 추출 금지" 규칙을 검사하므로 장 경계에서 끊어야 통과)
-   (`test_app.py`의 열린 장 수 검사는 Batch 5에서 `nch != 34`로 올려 두었습니다. Batch 6 후엔 `nch != 39`.)
+   (`test_app.py`의 열린 장 수 검사는 Batch 6에서 `nch != 39`로 올려 두었습니다. Batch 7 후엔 `nch != 41`.)
+   책 전체 문항 수는 현재 562로 `verify_extract.py`에 들어 있습니다 — 장별 문항 수를 고치면 함께 갱신하세요.
 5. index.html·questions.js·assets를 `../chem-prep-repo`로 복사 → commit → push → Pages 200 확인
+
+**주의**: 지도의 장별 문항 수는 '문제 지면의 마지막 번호' 기준이라, 문제 번호가 해설면으로 넘어간 장은
+1~4문항 적게 적혀 있을 수 있습니다. 배치를 시작할 때 각 장 **SOLUTIONS 열의 마지막 번호**까지 확인하세요
+(Ch.38 +1, Ch.39 +3이 이 때문에 정정되었습니다).
 
 ## 알려진 특이사항
 
@@ -131,3 +166,7 @@ C35 4개(링크기구·슬라이더·핀 막대 2개). assets/ 총 105개.
   정답 (A) 31 km/h는 "25 s 감속 후 속도"로만 성립하므로 해설에 그 점을 명시했습니다.
 * Ch.34 Q7: 수평력 383 N의 수직성분($F\sin\phi$)이 수직항력을 키워 마찰을 크게 만듭니다. 이 항을 빼면 감속이 작아져 거리가 짧아집니다.
 * Ch.35 Q4: 순간중심까지 거리 $OB=4$ m(링크 길이 5 m가 아님)를 써야 12.5 rad/s가 됩니다.
+* Ch.36 Q11: PPI 해설의 "0.14 J/kg"은 수치상 총 운동에너지 0.141 J입니다(단위질량당은 0.018 J/kg). 보기 (B)가 정답.
+* Ch.38 Q7: 지문의 "Norton equivalent voltage"와 달리 보기 (C)는 $I_N$으로 표기되어 있습니다. 같은 등가회로($V_N=5$ V, $R_N=5\ \Omega$).
+* Ch.39 Q9(열전자 방출)는 FE Handbook에 해당 항목이 없어 가장 가까운 "Current"(p.362)를 참조로 두었습니다.
+* Ch.38 이후 id는 Batch 6의 문항 수 정정(+4)으로 1~4 밀렸습니다(Ch.41부터는 1402~). Ch.1~35는 불변.
