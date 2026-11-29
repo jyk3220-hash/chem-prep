@@ -173,24 +173,54 @@ assets/ 총 146개.
 * Ch.44 Q10은 mol/L→mol/m³, cm²→m², mm→m 단위 환산이 전부 필요합니다.
 * `test_app.py`의 "빈 영역" 검사는 reaction 필터가 열리면서 design 필터(Ch.49~50)로 바꿨습니다.
 
+## 완료: Batch 9 = Ch.45~46 (18문항, id 1454~1471, label C45-1~C46-2)
+
+| 장 | 제목 | PDF | 문항 | id | 영역 |
+|---|---|---|---|---|---|
+| 45 | Vapor-Liquid and Gas-Liquid Separation Processes | p.184–190 | 16 | 1454–1469 | mass |
+| 46 | Solid-Liquid Processes | p.191–192 | 2 | 1470–1471 | mass |
+
+지도의 장별 문항 수(16·2)가 SOLUTIONS 열의 마지막 번호와 일치해 정정이 필요 없었습니다.
+정답은 PDF SOLUTIONS와 100% 일치 — **471/471**. 9개 배치 누적 **471문항**(562문항 중). 열린 장 46개(Ch.1~27 + Ch.29~46).
+도표 5개 크롭(Batch 9): `pp_c45_q04`(평형곡선·기울기 점선), `pp_c45_q06`(시클로헥산-톨루엔 VLE 곡선),
+`pp_c45_q10`(아세톤 조작선·평형선 그래프), `pp_c45_q15`(전응축기·부분 재비기 증류탑), `pp_c46_q01`(재순환 건조기 흐름도).
+assets/ 총 153개.
+
+### Batch 9 작업 메모
+* Ch.45 Q6은 그림에서 읽은 평형곡선 값($x\approx0.75$→$y=0.9$, 0.61→0.78, 0.46→0.67)으로 계단을 그려
+  피드선($y=0.6$)을 지나는 3번째 단을 찾습니다. 해설 그림(답이 표시된 정답면)은 넣지 않았습니다.
+* Ch.45 Q9는 지문의 전체 조성(0.5)이 기상 조성(0.5)과 같아, 두 조성만으로는 엄밀히 모순입니다.
+  PPI 해설대로 $Fz_F=yV+xL$에 인쇄값을 그대로 넣어 68 mol/min(보기 70)을 얻습니다.
+* Ch.45 Q11은 원서 정답이 (C)인데 PPI 해설 본문은 "outlet mole fraction of A will decrease"라고 씁니다.
+  평형선 기울기가 1.9→1.2로 작아지면 추진력이 커져 액상 출구는 진해지고 기상 출구는 묽어지는 것이 물리적으로 맞습니다.
+  지문·보기·정답은 원서 그대로 두고, 해설에서 두 서술의 차이를 밝혔습니다.
+* Ch.45 Q12는 지문에 충전물의 단위부피당 계면적 $a$가 인쇄되어 있지 않습니다. PPI 해설은 $a=262$ m²/m³를
+  써서 $K_Ga=69.4\times262$로 계산하므로(정답 5.8 m), 해설·trapNote에 이 값이 지문에 없는 값임을 명시했습니다.
+* Ch.45 Q16은 Kremser형 탈거식($R_s=H'Q_A/Q_W=100$, $NTU=5.3$)을 씁니다. 유입 공기의 5 ppm은 이 식에 들어가지 않습니다.
+  지문의 "1 atm, 25°C"와 부피유량은 묽은 용액이라 부피비=몰비로 처리.
+* Ch.46 Q1은 원서 물질수지의 $(0.5)(947.4)$가 $(0.05)(947.4)=47.37$의 오식입니다(결과값은 47.37로 인쇄).
+  지문·해설은 5% 기준으로 정리하고 trapNote에 오식을 밝혔습니다. $R$은 건조공기 기준 질량(21 kg).
+* Ch.45 Q13은 지문의 물성 3줄을 HTML `<table class="tbl">`로 옮겼습니다.
+* 360 px 폭 검사(`check_wide_b9.py`)에서 긴 수식 13개를 2줄로 나눠 **넘친 수식 0개**로 맞췄습니다.
+
 ## 다음 배치
 
-**Batch 9 = Ch.45~46 (PDF p.184~192, 18문항)** — Vapor-Liquid/Gas-Liquid Separation / Solid-Liquid Processes
+**Batch 10 = Ch.47~48 (PDF p.193~206, 지도 기준 29문항)** — Control Loops and Control Systems / Instrumentation and Control System Hardware
 
 | 장 | 제목 | PDF | 문항 | 영역 |
 |---|---|---|---|---|
-| 45 | Vapor-Liquid and Gas-Liquid Separation Processes | p.184–190 | 16 | mass |
-| 46 | Solid-Liquid Processes | p.191–192 | 2 | mass |
+| 47 | Control Loops and Control Systems | p.193–203 | 23 | control |
+| 48 | Instrumentation and Control System Hardware | p.204–206 | 6 | control |
 
 작업 순서:
-1. `data/pp_c45.py`, `pp_c46.py` 추가 (pp_c43.py와 같은 형식: Q / HB / TRAP / CALC / KO)
+1. `data/pp_c47.py`, `pp_c48.py` 추가 (pp_c45.py와 같은 형식: Q / HB / TRAP / CALC / KO)
 2. `data/pp_build.py`의 import·CHAPTER_MODULES에 추가
 3. `data/pp_answer_key.json`에 장별 정답 추가
 4. `python3 data/build_data.py && python3 data/pp_build.py && python3 verify_extract.py && python3 test_app.py`
-   (`test_app.py`의 열린 장 수 검사는 Batch 8에서 `nch != 43`으로 올려 두었습니다. Batch 9 후엔 `nch != 45`.)
+   (`test_app.py`의 열린 장 수 검사는 Batch 9에서 `nch != 45`로 올려 두었습니다. Batch 10 후엔 `nch != 47`.)
    `test_app.py`의 빈 영역 검사는 `data-filter="design"`(Ch.49~50)을 씁니다 — 그 장이 열리면 다른 미개장 필터로 바꾸세요.
    책 전체 문항 수는 562 그대로입니다 — 장별 문항 수를 고치면 함께 갱신하세요.
-   `python3 check_b8.py`(장 번호만 바꿔 재사용)와 `python3 check_wide.py`로 새 배치를 눈으로 확인할 수 있습니다.
+   `python3 check_b9.py`(장 번호만 바꿔 재사용)와 `python3 check_wide_b9.py`로 새 배치를 눈으로 확인할 수 있습니다.
 5. index.html·questions.js·assets를 `../chem-prep-repo`로 복사 → commit → push → Pages 200 확인
 
 **주의**: 지도의 장별 문항 수는 '문제 지면의 마지막 번호' 기준이라, 문제 번호가 해설면으로 넘어간 장은
@@ -233,3 +263,9 @@ assets/ 총 146개.
 * Ch.43 Q13: 지면의 농도 데이터는 구간별 $k$가 0.024~0.043 min⁻¹로 흔들립니다(완전한 1차 데이터가 아님).
   PPI처럼 $\ln(C_0/C)$ 기울기(0.026~0.031)로 0.03 min⁻¹을 택했습니다.
 * Ch.44 Q3은 평균 압력(124 kPa)을 써야 11 mg/L가 됩니다. 표면압만 쓰면 8, 저면압만 쓰면 11.6 mg/L입니다.
+* Ch.45 Q9: 지문의 전체 조성 0.5가 기상 조성 0.5와 같아 두 조성만으로는 모순입니다. 원서 해설대로 $Fz_F=yV+xL$에 넣어 68 mol/min(보기 70)입니다.
+* Ch.45 Q11: 원서 정답은 (C)이나 PPI 해설 본문은 "the outlet molar fraction of substance A will decrease"라고 서술합니다.
+  평형선 기울기가 작아지면 추진력이 커지므로 액상 출구는 진해지고 기상 출구는 묽어집니다. 보기 문구는 원서 그대로 두었습니다.
+* Ch.45 Q12: 지문에 없는 충전물 계면적 $a=262$ m²/m³를 PPI 해설이 사용합니다($K_Ga=69.4\times262$). 해설에 이 점을 명시했습니다.
+* Ch.45 Q16: Kremser형 탈거식에 유입 공기의 5 ppm은 들어가지 않습니다(순수 공기 가정). 정답 16 m.
+* Ch.46 Q1: 원서 물질수지의 $(0.5)(947.4)$는 $(0.05)(947.4)=47.37$의 오식입니다. $R=20.9\approx21$ kg(건조공기 기준).

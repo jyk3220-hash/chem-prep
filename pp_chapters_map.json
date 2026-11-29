@@ -11,12 +11,12 @@
  "batch2": {
   "chapters": [
    1,
-   44
+   46
   ],
-  "problems": 453,
+  "problems": 471,
   "ids": [
    1001,
-   1453
+   1471
   ]
  },
  "filters": [
@@ -838,8 +838,8 @@
    "filter": "mass",
    "topic": "Mass Transfer and Separation",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 16,
+   "open": true,
    "startId": 1454,
    "pdfPageRange": "184-190"
   },
@@ -855,8 +855,8 @@
    "filter": "mass",
    "topic": "Mass Transfer and Separation",
    "note": "Drying and leaching (solid-liquid) — FE Mass Transfer and Separation.",
-   "count": 0,
-   "open": false,
+   "count": 2,
+   "open": true,
    "startId": 1470,
    "pdfPageRange": "191-192"
   },
@@ -999,7 +999,7 @@
  ],
  "totals": {
   "problems": 562,
-  "open": 453,
+  "open": 471,
   "byFilter": {
    "math": 62,
    "stats": 24,
