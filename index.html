@@ -1073,6 +1073,7 @@ function renderStudyHome(){
             </div><span style="color:var(--mut);font-size:17px">›</span></button>`;
         }).join('')}
       </div>
+      ${EXAM === 'PE' ? `<p class="tiny muted" style="margin:8px 0 0">NCEES 출제기준(2020)은 영역별 6~23문항으로 배분합니다(예: Plant Design 15–23, Mass/Energy 12–18). 이 공식 모의고사는 80문항을 그대로 담았기 때문에 영역별 문항 수는 실제 시험 비율과 조금 다를 수 있어요.</p>` : ''}
     </div>`;
   $$('#studyHome [data-pack]').forEach(b => b.onclick = () => setPack(b.dataset.pack));
   $$('#studyHome [data-chapter]').forEach(b => b.onclick = () => startStudy('ch:' + b.dataset.chapter, 0));
