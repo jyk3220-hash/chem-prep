@@ -176,6 +176,13 @@ details.more{margin-top:10px}
 details.more summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--pri-ink);list-style:none}
 details.more summary::-webkit-details-marker{display:none}
 details.more .sol{font-size:13.5px;line-height:1.7;margin-top:8px}
+details.more .sol p{margin:5px 0}
+details.more .sol ul,details.more .sol ol{margin:5px 0;padding-left:20px}
+details.more .sol li{margin:2px 0}
+details.more .sol strong{font-weight:800}
+details.more .sol table.mdt{white-space:normal;display:table;table-layout:auto;word-break:break-word}
+details.more .sol table.mdt td,details.more .sol table.mdt th{white-space:normal}
+details.more .sol code{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px}
 .fb{margin-top:11px;border-radius:12px;padding:11px;border:1px solid var(--line)}
 .fb.ok{background:var(--ok-soft);border-color:var(--ok)}
 .fb.no{background:var(--bad-soft);border-color:var(--bad)}
@@ -458,6 +465,154 @@ function tex(el){
   }catch(e){ console.warn('katex', e); }
 }
 
+/* -------------------------------------------------------------- markdown */
+/* Solution text (`detail`) is authored as lightweight markdown. Only the
+   subset we actually write is converted — **bold**, * / - bullets, 1. lists,
+   | pipe tables, blank-line paragraphs — while math ($…$, $$…$$), entities
+   (&#36;) and hand-written HTML (<table class="tbl"> …) are passed through
+   untouched, so KaTeX still sees exactly what it saw before. */
+const MD_BULLET = /^[*+\-]\s+/;
+const MD_ORDER  = /^\d{1,2}[.)]\s+/;
+/* Two money signs in one text node make KaTeX render the prose between them as
+   math ("$90,000) and again ... $150,000"). Wrapping each in its own <span>
+   splits the text node so the $ stays literal. Pairs whose content is really
+   math ($2{,}100<Re<10{,}000$, $x$) are left untouched. */
+const MD_MNY = '<span class="mny">&#36;</span>';
+const mdIsMath = inner => /[\\^_=<>]|\{\s*,/.test(inner);
+function mdMoneySpans(s, keep){
+  /* &#36; and a raw $ are the same character once the browser parses it, so work
+     on one form: then a prose pair like "at $2.50/hr, and maintenance is $400"
+     can be caught whichever way the pipeline encoded the two signs. */
+  const mny = keep(MD_MNY);
+  return s.replace(/&#36;/g, '$').replace(/(?<![\\$])\$([^$\n]{1,400}?)\$(?!\$)/g, (m, inner) => {
+    if (mdIsMath(inner)) return m;
+    const plain = inner.replace(/\u0001\d+\u0002/g, ' ');     // ignore protected-tag tokens
+    const prose = /\s/.test(plain) && (/[A-Za-z]{3,}/.test(plain) || /[\uac00-\ud7a3]/.test(plain));
+    if (!prose) return m;
+    return mny + inner + mny;
+  });
+}
+function mdProtect(src){
+  const store = [];
+  const keep = m => { store.push(m); return '\u0001' + (store.length - 1) + '\u0002'; };
+  /* math is restored verbatim, so a bare < or > inside it would be parsed as an
+     HTML tag and eat the formula: escape it here (the text node still gives
+     KaTeX the original character). */
+  const keepMath = m => keep(m.replace(/&(?!(?:#?\w+);)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
+  const keepTable = m => keep(m.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '<strong>$1</strong>'));
+  let s = String(src ?? '');
+  s = s.replace(/<table[\s\S]*?<\/table>/gi, keepTable);
+  s = s.replace(/<img\b[^>]*>/gi, keep);
+  s = s.replace(/<\/?(?:b|i|em|strong|span|sub|sup|br|div|p|ul|ol|li|h[1-6]|small|code|font)\b[^>]*>/gi, keep);
+  s = s.replace(/\$\$[\s\S]*?\$\$/g, keepMath);  // display math (before the money pass)
+  s = mdMoneySpans(s, keep);                      // prose dollar amounts
+  s = s.replace(/\$[^$\n]+?\$/g, keepMath);      // inline math
+  s = s.replace(/&#?\w+;/g, keep);                // entities (&#36; &amp; …)
+  return {s, store};
+}
+const mdRestore = (s, store) => {
+  for (let k = 0; k < 5 && s.indexOf('\u0001') >= 0; k++)
+    s = s.replace(/\u0001(\d+)\u0002/g, (m, i) => store[+i] ?? '');
+  return s;
+};
+function mdInlineText(s){
+  s = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  s = s.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[\s(])\*(?=\S)([^*\s][^*\n]*?\S?)\*(?=$|[\s).,;:!?])/gm, '$1<em>$2</em>');
+  s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  return s;
+}
+/* inline only: same text, no block restructure (stems, translation, notes) */
+function mdInline(src){
+  if (src == null || src === '') return '';
+  const {s, store} = mdProtect(src);
+  return mdRestore(mdInlineText(s), store);
+}
+function mdTok(t){ return /^\u0001\d+\u0002$/.test(t); }
+function mdTokBody(t, store){ return store[+t.slice(1, -1)] || ''; }
+function mdHTML(src){
+  if (src == null || src === '') return '';
+  const {s, store} = mdProtect(src);
+  const lines = mdInlineText(s).split(/\r?\n/);
+  const out = [];
+  const isBlockTok = t => mdTok(t) && /^<(table|img|div|ul|ol)\b/i.test(mdTokBody(t, store));
+  let i = 0;
+  while (i < lines.length){
+    const t = lines[i].trim();
+    if (!t){ i++; continue; }
+    /* ---- pipe table ---- */
+    if (t.startsWith('|')){
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')){
+        rows.push(lines[i].trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim()));
+        i++;
+      }
+      const sepAt = rows.findIndex(r => r.length && r.every(c => /^:?-{2,}:?$/.test(c)));
+      let html = '<table class="tbl mdt">';
+      if (sepAt === 1 && rows.length > 2){
+        html += '<thead><tr>' + rows[0].map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>';
+        rows.slice(2).forEach(r => { html += '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>'; });
+        html += '</tbody>';
+      }else{
+        html += '<tbody>' + rows.filter(r => !(r.length && r.every(c => /^:?-{2,}:?$/.test(c))))
+          .map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody>';
+      }
+      out.push(html + '</table>');
+      continue;
+    }
+    /* ---- bullet / numbered list ---- */
+    if (MD_BULLET.test(t) || MD_ORDER.test(t)){
+      const ordered = MD_ORDER.test(t);
+      const items = [];
+      while (i < lines.length){
+        const lt = lines[i].trim();
+        if (!lt){
+          let j = i + 1;
+          while (j < lines.length && !lines[j].trim()) j++;
+          const nx = j < lines.length ? lines[j].trim() : '';
+          if (nx && (MD_BULLET.test(nx) || MD_ORDER.test(nx)) && MD_ORDER.test(nx) === ordered){ i = j; continue; }
+          break;
+        }
+        if (MD_BULLET.test(lt) || MD_ORDER.test(lt)){
+          if (MD_ORDER.test(lt) !== ordered) break;          // switch 1. ↔ *
+          items.push(lt.replace(ordered ? MD_ORDER : MD_BULLET, ''));
+          i++;
+          continue;
+        }
+        if (lt.startsWith('|')) break;
+        items[items.length - 1] += ' ' + lt;                  // continuation of the item
+        i++;
+      }
+      out.push(`<${ordered ? 'ol' : 'ul'}>` + items.map(x => `<li>${x}</li>`).join('') + `</${ordered ? 'ol' : 'ul'}>`);
+      continue;
+    }
+    /* ---- paragraph ---- */
+    const buf = [];
+    const flush = () => {
+      if (!buf.length) return;
+      let html = '';
+      buf.forEach((l, k) => {
+        if (k === 0){ html = l; return; }
+        const display = mdTok(l) && mdTokBody(l, store).startsWith('$$');
+        const prevDisplay = mdTok(buf[k - 1]) && mdTokBody(buf[k - 1], store).startsWith('$$');
+        html += (display || prevDisplay ? '' : '<br>') + l;
+      });
+      out.push('<p>' + html + '</p>');
+      buf.length = 0;
+    };
+    while (i < lines.length){
+      const lt = lines[i].trim();
+      if (!lt) break;
+      if (MD_BULLET.test(lt) || MD_ORDER.test(lt) || lt.startsWith('|')) break;
+      if (isBlockTok(lt)){ flush(); out.push(lt); i++; continue; }
+      buf.push(lt.replace(/^#{1,6}\s+/, ''));
+      i++;
+    }
+    flush();
+  }
+  return mdRestore(out.join(''), store);
+}
+
 /* ---------------------------------------------------------------- storage */
 const KEY = 'chemp-v2';
 const fresh = () => ({answers: {}, memo: {}, flags: {}, bookmarks: {}, sm2: {}, tags: {},
@@ -712,19 +867,19 @@ function explainHTML(q){
   const e = q.explanation || {};
   const steps = (e.steps || []).map((s, i) => `
     <div class="step"><span class="n">${i + 1}</span><div class="b">
-      ${s.title ? `<div class="t">${s.title}</div>` : ''}
+      ${s.title ? `<div class="t">${mdInline(s.title)}</div>` : ''}
       ${s.formula ? `<div>${s.formula}</div>` : ''}
-      ${s.note ? `<div class="nm">${s.note}</div>` : ''}
+      ${s.note ? `<div class="nm">${mdHTML(s.note)}</div>` : ''}
     </div></div>`).join('');
   const hb = q.handbookRef || {};
   return `<div class="explain">
-    ${e.approach ? `<div class="part approach"><h4>① 접근 전략</h4><div class="small">${e.approach}</div></div>` : ''}
+    ${e.approach ? `<div class="part approach"><h4>① 접근 전략</h4><div class="small">${mdInline(e.approach)}</div></div>` : ''}
     ${hb.section ? `<div class="part hb"><h4>② 핸드북 참조 · FE Handbook 10.6</h4>
       <div class="small"><b>${esc(hb.section)}</b>${hb.keyword ? ' · ' + esc(hb.keyword) : ''}${hb.page ? ` · p.${hb.page}` : ''}</div></div>` : ''}
     <div class="part"><h4>③ 풀이 단계</h4>${steps || '<div class="small muted">—</div>'}</div>
-    ${e.trapNote ? `<div class="part trap"><h4>④ 함정 포인트</h4><div class="small">${e.trapNote}</div></div>` : ''}
+    ${e.trapNote ? `<div class="part trap"><h4>④ 함정 포인트</h4><div class="small">${mdInline(e.trapNote)}</div></div>` : ''}
     ${e.calcTip ? `<div class="part"><h4>🧮 계산기 팁</h4><div class="small">${e.calcTip}</div></div>` : ''}
-    ${q.detail ? `<details class="more"><summary>전체 풀이 자세히 보기 ▾</summary><div class="sol">${q.detail}</div></details>` : ''}
+    ${q.detail ? `<details class="more"><summary>전체 풀이 자세히 보기 ▾</summary><div class="sol">${mdHTML(q.detail)}</div></details>` : ''}
     ${q.solImg ? `<div class="figwrap" style="margin-top:8px"><img src="${q.solImg}" alt="solution figure" style="max-width:100%;border:1px solid var(--line);border-radius:10px;background:#fff"></div>` : ''}
     ${conceptBlockHTML(q)}
   </div>`;
@@ -888,7 +1043,7 @@ function renderStudyQ(){
         ${solved ? `<span class="badge ${rec.ok ? '' : 'w'}">${rec.ok ? '정답' : '오답'}</span>` : ''}
       </div>
       ${aidRowHTML(q)}
-      <div class="qtext">${q.q}</div>
+      <div class="qtext">${mdInline(q.q)}</div>
       ${figureHTML(q)}
       ${renderOptions(q, draft, solved)}
       <div class="row wrap" style="margin-top:11px">
@@ -1077,7 +1232,7 @@ function renderExamQ(){
     <div class="card">
       <div class="qtop"><span class="badge">${esc(qLabel(q))}</span><span class="badge t">${esc(q.topic)}</span>
         ${M.flags[q.id] ? '<span class="badge w">⚑ 복습 표시</span>' : ''}</div>
-      <div class="qtext">${q.q}</div>
+      <div class="qtext">${mdInline(q.q)}</div>
       ${figureHTML(q)}
       ${renderOptions(q, mine ?? (q.type === 'multi' ? [] : q.type === 'match' ? {} : null), false)}
       <div class="row" style="margin-top:11px">
@@ -1308,7 +1463,7 @@ function renderReview(){
     <div class="card">
       <div class="qtop"><span class="badge">${esc(qLabel(q))}</span><span class="badge t">${esc(q.topic)}</span>${q.ch ? `<span class="badge">Ch.${q.ch}</span>` : ''}</div>
       ${aidRowHTML(q)}
-      <div class="qtext">${q.q}</div>
+      <div class="qtext">${mdInline(q.q)}</div>
       ${figureHTML(q)}
       ${renderOptions(q, rec ? rec.pick : null, true)}
       <div class="row wrap" style="margin-top:10px">
@@ -1666,7 +1821,7 @@ function aidRowHTML(q){
 function aidPanelHTML(q, which){
   if (which === 'ko'){
     const gf = q.givenFind || {};
-    return `<div class="aidbox" data-panel="ko"><h5>한글 해석</h5><div class="ko">${q.stemKo}</div>
+    return `<div class="aidbox" data-panel="ko"><h5>한글 해석</h5><div class="ko">${mdInline(q.stemKo)}</div>
       ${gf.given ? `<div class="sp"></div><div class="gf"><div><span>주어진</span><span>${gf.given}</span></div>
       <div><span>구하는</span><span>${gf.find || ''}</span></div></div>` : ''}</div>`;
   }
