@@ -11,12 +11,12 @@
  "batch2": {
   "chapters": [
    1,
-   48
+   50
   ],
-  "problems": 500,
+  "problems": 527,
   "ids": [
    1001,
-   1500
+   1527
   ]
  },
  "filters": [
@@ -906,8 +906,8 @@
    "filter": "design",
    "topic": "Economics and Process Design",
    "note": "Plant and process design, cost indices, equipment selection — FE Economics and Process Design.",
-   "count": 0,
-   "open": false,
+   "count": 7,
+   "open": true,
    "startId": 1501,
    "pdfPageRange": "207-209"
   },
@@ -923,8 +923,8 @@
    "filter": "design",
    "topic": "Economics and Process Design",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 20,
+   "open": true,
    "startId": 1508,
    "pdfPageRange": "210-217"
   },
@@ -999,7 +999,7 @@
  ],
  "totals": {
   "problems": 562,
-  "open": 500,
+  "open": 527,
   "byFilter": {
    "math": 62,
    "stats": 24,

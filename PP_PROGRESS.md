@@ -229,25 +229,67 @@ assets/ 총 153개.
 * Ch.48 Q3은 지문의 $-0.150$ V 부호를 확대해 확인했습니다(0 V가 범위의 1/3 지점 → 온도범위도 1:2로 분할).
 * 긴 수식은 360 px에서 넘치지 않도록 등호 단위로 2~3줄로 나눴습니다. `check_b10.py`가 표시수식·보기 KaTeX 폭까지 검사해 **넘친 수식 0개**입니다.
 
+## 완료: Batch 11 = Ch.49~50 (27문항, id 1501~1527, label C49-1~C50-20)
+
+| 장 | 제목 | PDF | 문항 | id | 영역 |
+|---|---|---|---|---|---|
+| 49 | Plant and Process Design | p.207–209 | 7 | 1501–1507 | design |
+| 50 | Engineering Economics | p.210–217 | 20 | 1508–1527 | design |
+
+지도의 장별 문항 수(7·20)가 SOLUTIONS 열의 마지막 번호와 일치해 정정이 필요 없었습니다.
+정답은 PDF SOLUTIONS와 100% 일치 — **527/527**. 11개 배치 누적 **527문항**(562문항 중). 열린 장 49개(Ch.1~27 + Ch.29~50, Ch.28 제외).
+**모든 14개 영역이 열렸습니다**(design 마지막).
+도표 1개 크롭(Batch 11): `pp_c49_q07`(Nelson-Farrar·Marshall and Swift·CE 지수 3곡선). assets/ 총 172개.
+표 10개를 HTML `<table class="tbl">`로 옮김: C49-5(스케일업 원가), C50-3·4·5(배관 물성·비용),
+C50-8·9(컴퓨터 비용), C50-16(플랜트 A/B), C50-18(변압기 유지·잔존), C50-19(탱크 4안), C50-20(임대/보유).
+
+### Batch 11 작업 메모
+* Ch.49는 공정설계 서술형이 많아 도표가 C49-7 하나뿐입니다. C49-5의 4열 표는 360 px에서 4번째 열이 잘려
+  `equipment / capacity(250→375 ft²) / cost` 3열로 합쳤습니다. C50-16·19·20의 표도 모바일 폭에 맞춰 열 이름을 줄였습니다.
+* C49-1: "greatest **conceptual** detail"이므로 블록선도(BFD)가 정답입니다. 가장 상세한 도면은 P&ID이지만
+  그것은 하드웨어 수준의 상세이고, 물음은 개념 수준입니다.
+* C49-2: $t_{mix}$ 일정 → $v$ 일정, 파워수 일정 → $P\propto D^{5}$ → $5^{5}=3125pprox3100$.
+* C49-5: 열교환기 $n=0.60$(100~400 ft²), 모터 $n=0.99$(20~200 hp) → $18,366+14,533=\$32,899$.
+* C49-7: 세 곡선 중 **CE 지수**(가장 아래)를 읽어 1981 $pprox300$, 2005 $pprox500$ → 1,400만 달러.
+  Nelson-Farrar 곡선을 쓰면 1,800만 달러가 넘어 (D)로 잘못 갑니다.
+* C50-3: "운전·유지" 자본화비용은 연간 $A=2.50(600)+400=1900$만 $A/i$로 자본화합니다.
+  초기비·잔존가치를 더하면 보기에 없는 값이 되므로 해설에 그 점을 명시했습니다(PPI 해설 방식).
+* C50-7: 인플레이션 조정 $d=i+f+if=0.1445$로 초기비만 현재가치화합니다. PPI 해설도 $\$5,000(1+d)^{-3}$만
+  계산하므로 $300/yr 유지비는 넣지 않았고, 물음이 "설비의 현재가치"임을 해설에 밝혔습니다.
+* C50-9: 유지비가 계단식($275 → $425)이라 $275$는 13년 전체, 차액 $150$은 5년만 $(F/A)$로 모아 연간화합니다.
+* C50-16: 자본비는 이미 현재가치이므로 연금화하지 않고, 이익만 $(P/A,8\%,15)=8.5595$로 현재가치화합니다.
+  큰 자본비를 쓴 B가 $2.55$백만 달러 더 우수합니다.
+* C50-18: EUAC가 최소인 해가 교체 시점입니다. 3년 $36,384 vs 4년 $36,413으로 29달러 차이라
+  계수 반올림에 주의해야 함을 trapNote에 적었습니다.
+* C50-19: 탱크 2($5791$)와 3($5799$)이 0.1% 차이입니다. 고장비용 $17,700$을 수명으로 나눠 연간화하는 것이 핵심.
+* 핸드북 참조: Ch.49 Q1은 핸드북에 P&ID 도면이 없어 p.481(FE Chemical 시험 세부항목 부록)의
+  "process flow diagrams and piping and instrumentation diagrams"를 참조로 두었고, Q2는 p.199 affinity laws
+  ($W\propto N^{3}D^{5}$)로 스케일업을, Q3·Q6은 p.14 Societal Considerations를 참조했습니다.
+  Ch.50은 전부 Engineering Economics p.235~237입니다.
+* `test_app.py`: 열린 장 수를 `nch != 49`로 올렸고, 빈 영역 검사는 마지막 미개장 영역(design)이 열려
+  **design 필터가 27문항(C49-1, 1/27)을 여는지 확인하는 검사로 교체**했습니다. reload 후 장 수 검사도 49로 수정.
+* `check_b11.py`(Ch.49~50 전 문항 이미지·KaTeX·넘침 검사): 360 px에서 긴 수식을 2~3줄로 나눠 **넘친 수식 0개**.
+
 ## 다음 배치
 
-**Batch 11 = Ch.49~50 (PDF p.207~217, 지도 기준 7+20 = 27문항)** — Plant and Process Design / Engineering Economics
+**Batch 12 = Ch.51~54 (PDF p.218~228, 지도 기준 10+3+15+7 = 35문항)** — Toxicology / Industrial Hygiene / Discharge Water Quality / Air Quality
 
 | 장 | 제목 | PDF | 문항 | 영역 |
 |---|---|---|---|---|
-| 49 | Plant and Process Design | p.207–209 | 7 | design |
-| 50 | Engineering Economics | p.210–217 | 20 | design |
+| 51 | Toxicology | p.218–220 | 10 | control |
+| 52 | Industrial Hygiene | p.221–222 | 3 | control |
+| 53 | Discharge Water Quality | p.223–226 | 15 | control |
+| 54 | Air Quality | p.227–228 | 7 | control |
 
 작업 순서:
-1. `data/pp_c49.py`, `pp_c50.py` 추가 (pp_c47.py와 같은 형식: Q / HB / TRAP / CALC / KO)
+1. `data/pp_c51.py`~`pp_c54.py` 추가 (pp_c50.py와 같은 형식: Q / HB / TRAP / CALC / KO)
 2. `data/pp_build.py`의 import·CHAPTER_MODULES에 추가
-3. `data/pp_answer_key.json`에 장별 정답 추가
+3. `data/pp_answer_key.json`에 장별 정답 추가 (전 장 완료 후 `_note` 갱신)
 4. `python3 data/build_data.py && python3 data/pp_build.py && python3 verify_extract.py && python3 test_app.py`
-   (`test_app.py`의 열린 장 수 검사는 Batch 10에서 `nch != 47`로 올려 두었습니다. Batch 11 후엔 `nch != 49`.)
-   `test_app.py`의 빈 영역 검사(현재 `data-filter="design"`)는 design 영역이 모두 열리므로
-   그때 **다른 미개장 필터**로 바꿔야 합니다 — Ch.51~54는 control 필터라 이미 열려 있으니, 빈 영역이 없어지면 이 검사는 삭제하거나 `#studyHome [data-chapter]` 기준으로 바꾸세요.
+   (`test_app.py`의 열린 장 수 검사는 Batch 11에서 `nch != 49`로 올려 두었습니다. Batch 12 후엔 `nch != 54`.)
+   `test_app.py`의 design 필터 검사(C49-1, 1/27)는 54장 완료 후에도 그대로 쓸 수 있습니다.
    책 전체 문항 수는 562 그대로입니다 — 장별 문항 수를 고치면 함께 갱신하세요.
-   `python3 check_b9.py`(장 번호만 바꿔 재사용)와 `python3 check_wide_b9.py`로 새 배치를 눈으로 확인할 수 있습니다.
+   `python3 check_b11.py`(장 번호만 바꿔 재사용)로 새 배치를 눈으로 확인할 수 있습니다.
 5. index.html·questions.js·assets를 `../chem-prep-repo`로 복사 → commit → push → Pages 200 확인
 
 **주의 2 (Batch 10에서 확인)**: 수식 안의 `<`·`>`는 HTML로 해석되어 그 뒤가 잘립니다(`$-1<K<3$` → `-1`만 표시).
@@ -304,3 +346,12 @@ assets/ 총 153개.
 * Ch.47 Q14: 보기에 $H(s)$가 있으나 그림의 귀환은 단위귀환입니다. 보기·정답은 원서 그대로 두었습니다.
 * Ch.47 Q23: handbook에 $C_v$ 식이 없어 Fluid Mechanics p.187(`valve`)을 가장 가까운 참조로 두었습니다.
 * Ch.48 Q3: 지문의 하한 전압은 $-0.150$ V(부호 확인). 0 V가 범위의 1/3 지점이라 온도범위도 1:2로 나뉩니다.
+* Ch.49 Q1: "greatest **conceptual** detail"이라 블록선도가 정답입니다. 가장 상세한 도면인 P&ID를 고르면 함정입니다.
+* Ch.49 Q5: 지수 없는 비례($14,400\times1.5$)로 계산하면 합계가 3만6천 달러대가 되어 (D)로 잘못 갑니다.
+* Ch.49 Q7: 세 곡선 중 CE 지수(가장 아래, 1981 $\approx300$·2005 $\approx500$)를 읽어야 1,400만 달러가 됩니다.
+* Ch.50 Q3: 자본화비용은 연간 운전·유지비만 $A/i$로 자본화합니다(초기비·잔존가치 미포함, PPI 해설과 동일).
+* Ch.50 Q7: 인플레이션 조정 $d=0.1445$로 초기비만 현재가치화합니다. $300/yr 유지비는 이 계산에 들어가지 않습니다.
+* Ch.50 Q9: 유지비 $275(1~8년)·$425(9~13년)은 $275$ 전체 + 차액 $150$ 5년으로 나눠 $(F/A)$로 모읍니다.
+* Ch.50 Q16: 자본비는 현재가치이므로 연금화하지 않고 이익만 $(P/A,8\%,15)$로 환산합니다.
+* Ch.50 Q18: 3년 $36,384 vs 4년 $36,413 — 29달러 차이라 계수 반올림에 따라 답이 흔들릴 수 있습니다(정답 3년).
+* Ch.50 Q19: 탱크 2($5791$)와 3($5799$)이 0.1% 차이입니다. 고장비용을 수명으로 나눠 연간화해야 합니다.
