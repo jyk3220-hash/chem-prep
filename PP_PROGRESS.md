@@ -270,27 +270,36 @@ C50-8·9(컴퓨터 비용), C50-16(플랜트 A/B), C50-18(변압기 유지·잔�
   **design 필터가 27문항(C49-1, 1/27)을 여는지 확인하는 검사로 교체**했습니다. reload 후 장 수 검사도 49로 수정.
 * `check_b11.py`(Ch.49~50 전 문항 이미지·KaTeX·넘침 검사): 360 px에서 긴 수식을 2~3줄로 나눠 **넘친 수식 0개**.
 
+## 완료: Batch 12 = Ch.51~54 (35문항, id 1528~1562, label C51-1~C54-7) — **전권 완료!**
+
+| 장 | 제목 | PDF | 문항 | id | 영역 |
+|---|---|---|---|---|---|
+| 51 | Toxicology | p.218–220 | 10 | 1528–1537 | control |
+| 52 | Industrial Hygiene | p.221–222 | 3 | 1538–1540 | control |
+| 53 | Discharge Water Quality | p.223–226 | 15 | 1541–1555 | control |
+| 54 | Air Quality | p.227–228 | 7 | 1556–1562 | control |
+
+지도의 장별 문항 수(10·3·15·7)가 각 장 SOLUTIONS 열의 마지막 번호와 일치해 정정이 필요 없었습니다.
+정답은 PDF SOLUTIONS와 100% 일치 — **562/562 (전권)**. 열린 장 53개(Ch.1~27 + Ch.29~54, Ch.28 제외)로 **54장 전권 완료**입니다.
+도표 크롭 없음 — Ch.51~54는 그림이 전혀 없는 서술·계산 문항이라 `assets/`는 Batch 11의 172개 그대로입니다.
+표 2개를 HTML `<table class="tbl">`로 옮김: C52-3(설비별 음압·노출시간), C53-4(호소 수질 분석 10항목).
+
+### Batch 12 작업 메모
+* Ch.51 Q10: 지문의 노출은 '지난 40일'이고 EF가 40 d/yr로 인쇄되어 있습니다. 365 d/yr로 두면 $8.5\times10^{-4}$가 되어
+  보기에 없고, 인쇄값 40 d/yr로 $9.3\times10^{-5}$(B)가 됩니다.
+* Ch.51 Q8: 핸드북에 OSHA 19.5% 항목이 없어 p.22의 limiting oxygen concentration(연소 하한)을 가장 가까운 참조로 두었습니다.
+  본문 각주에 두 기준이 다르다는 점을 밝혔습니다.
+* Ch.52 Q1·Q3: 허용시간 식은 $T=2^{(105-\mathrm{SPL})/5}$시간으로, $8/2^{(\mathrm{SPL}-90)/5}$와 같은 식입니다(90 dB에서 8 h).
+* Ch.53 Q14: 지면의 보기 (A)가 연필 낙서로 덮여 있어 확대해 확인한 결과 10:1입니다. 보기는 10:1·12:1·16:1·18:1, 정답은 16:1(C).
+* Ch.53 Q13·Q14, Ch.54 Q3은 핸드북에 정확한 항목이 없어 각각 p.343(Water Treatment Technologies),
+  p.329(Monod 성장), p.318(Air pollution)을 참조로 두었습니다.
+* 360 px 폭 검사(`check_b12.py`·`check_b12_width.py`)에서 긴 수식을 등호 단위로 2~3줄로 나눠 **넘친 수식 0개**입니다.
+  C51-6·C51-10의 CDI·AD 정의식은 곱셈을 $\cdot$로 줄여 폭을 맞췄습니다.
+* `test_app.py`의 열린 장 수를 `nch != 53`으로 올렸습니다(54장 − 0문항인 Ch.28). design 필터 검사(C49-1, 1/27)는 그대로 통과합니다.
+
 ## 다음 배치
 
-**Batch 12 = Ch.51~54 (PDF p.218~228, 지도 기준 10+3+15+7 = 35문항)** — Toxicology / Industrial Hygiene / Discharge Water Quality / Air Quality
-
-| 장 | 제목 | PDF | 문항 | 영역 |
-|---|---|---|---|---|
-| 51 | Toxicology | p.218–220 | 10 | control |
-| 52 | Industrial Hygiene | p.221–222 | 3 | control |
-| 53 | Discharge Water Quality | p.223–226 | 15 | control |
-| 54 | Air Quality | p.227–228 | 7 | control |
-
-작업 순서:
-1. `data/pp_c51.py`~`pp_c54.py` 추가 (pp_c50.py와 같은 형식: Q / HB / TRAP / CALC / KO)
-2. `data/pp_build.py`의 import·CHAPTER_MODULES에 추가
-3. `data/pp_answer_key.json`에 장별 정답 추가 (전 장 완료 후 `_note` 갱신)
-4. `python3 data/build_data.py && python3 data/pp_build.py && python3 verify_extract.py && python3 test_app.py`
-   (`test_app.py`의 열린 장 수 검사는 Batch 11에서 `nch != 49`로 올려 두었습니다. Batch 12 후엔 `nch != 54`.)
-   `test_app.py`의 design 필터 검사(C49-1, 1/27)는 54장 완료 후에도 그대로 쓸 수 있습니다.
-   책 전체 문항 수는 562 그대로입니다 — 장별 문항 수를 고치면 함께 갱신하세요.
-   `python3 check_b11.py`(장 번호만 바꿔 재사용)로 새 배치를 눈으로 확인할 수 있습니다.
-5. index.html·questions.js·assets를 `../chem-prep-repo`로 복사 → commit → push → Pages 200 확인
+없음 — Ch.1~54 전권(562문항) 완료. 이후에는 오탈자·해설 보강 요청이 오면 해당 장 모듈만 고쳐 재빌드합니다.
 
 **주의 2 (Batch 10에서 확인)**: 수식 안의 `<`·`>`는 HTML로 해석되어 그 뒤가 잘립니다(`$-1<K<3$` → `-1`만 표시).
 수식에서는 반드시 `\lt`·`\gt`를 쓰세요(`$-1\lt K\lt 3$`). trapNote에는 `**굵게**`가 적용되지 않으니 강조 표시를 쓰지 마세요.
@@ -355,3 +364,8 @@ C50-8·9(컴퓨터 비용), C50-16(플랜트 A/B), C50-18(변압기 유지·잔�
 * Ch.50 Q16: 자본비는 현재가치이므로 연금화하지 않고 이익만 $(P/A,8\%,15)$로 환산합니다.
 * Ch.50 Q18: 3년 $36,384 vs 4년 $36,413 — 29달러 차이라 계수 반올림에 따라 답이 흔들릴 수 있습니다(정답 3년).
 * Ch.50 Q19: 탱크 2($5791$)와 3($5799$)이 0.1% 차이입니다. 고장비용을 수명으로 나눠 연간화해야 합니다.
+* Ch.51 Q8: OSHA의 19.5 vol%는 '호흡 가능 공간의 최소 산소'이고, 핸드북 p.22의 LOC(limiting oxygen concentration)는 연소 하한입니다. 두 값이 다르므로 해설에서 구분했습니다.
+* Ch.51 Q10: 지면의 EF는 365 d/yr가 아니라 40 d/yr(오염이 지속된 40일)로 인쇄되어 있습니다. 365로 두면 $8.5\times10^{-4}$가 되어 보기에 없습니다.
+* Ch.52 Q1·Q3: 허용시간 식 $T=2^{(105-\mathrm{SPL})/5}$는 $8/2^{(\mathrm{SPL}-90)/5}$와 같은 식입니다.
+* Ch.53 Q14: 보기 (A)가 연필 낙서로 덮여 있어 확대 판독 결과 10:1입니다(정답은 16:1).
+* Ch.54 Q2: ppmv→mg/m³는 $p=101.3$ kPa, $R=8.314$ kPa·m³/(kmol·K), $T=16+273$ K로 계산해 10.6 mg/m³(보기 11)입니다.
