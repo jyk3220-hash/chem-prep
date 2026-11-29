@@ -48,6 +48,23 @@ cd chem-prep && python3 -m http.server 8777
 
 문제 카드의 지문·한글 해석·접근 전략·풀이 단계 note·함정 포인트·`전체 풀이 자세히 보기`(`q.detail`)는 모두 `mdHTML()`을 거칩니다. 굵게(`**…**`), 기울임, 인라인 코드, `*`·`-`·`1.` 목록, 파이프 표(`| … |`), 빈 줄 문단을 지원하고, `$…$`/`$$…$$` 수식·손으로 쓴 HTML 표·`<img>`·`&#36;` 엔티티는 그대로 보존합니다(문장 속 달러 금액이 수식으로 짝지어지지 않도록 `mny` 처리).
 
+## ☁️ 기기 간 동기화 (비공개 GitHub Gist)
+
+1인용 진도 동기화입니다. 학습 기록을 **Secret Gist**(`public:false`) 한 곳에 두고, 다른 기기에서 같은 Gist ID로 이어서 풉니다.
+
+| 항목 | 내용 |
+|---|---|
+| 진입 | 상단 **☁️** 버튼, 또는 **⇅ 백업/복원** 모달 안의 `☁️ 기기 간 진도 동기화` 섹션 |
+| 토큰 | `https://github.com/settings/tokens/new?scopes=gist&description=ChemPrep-Sync` — classic PAT, `gist` 권한만 체크된 페이지 |
+| Gist ID | 비워 두면 `POST /gists`로 새 비공개 Gist를 만들고 ID를 저장, 두 번째 기기에서는 그 ID를 붙여 넣음 |
+| API | `POST/GET/PATCH https://api.github.com/gists[/{id}]`, 파일 `chem-prep-progress.json` |
+| 자동 | 시작 시 `GET`→병합, 학습 기록이 바뀌면 **1.5초 디바운스** 후 `PATCH`(여러 입력은 한 번으로 묶임) |
+| 상태 | 헤더 아래 `☁️ 동기화됨 (방금 전)` / `🔄 저장 중...` / `⚠️ 동기화 오류` |
+
+**저장 위치 분리** — 토큰·Gist ID는 `localStorage['chemp-sync-v1']`에만 있고, 학습 데이터(`chemp-v2`), JSON 백업, Gist 본문 어디에도 들어가지 않습니다(토큰은 `Authorization` 헤더로 api.github.com에만 전송).
+
+**충돌 병합** — 한쪽으로 덮어쓰지 않고 레코드 단위로 합칩니다. 각 레코드의 변경 시각(`chemp-sync-v1.mt`)이 있으면 그것을, 없으면 문항 기록은 `ts`·시도 횟수, SM-2는 `last`·`due`를 기준으로 최신·큰 쪽을 남깁니다. 오답/북마크는 합집합(더 새로운 삭제만 반영), 메모는 양쪽 내용을 모두 보존(`---`로 이어 붙임), 모의고사 기록은 `(시작시각, 플랜, 문항수)` 단위로 합칩니다. 기기별 값인 현재 팩·진행 위치(`pos`)와 진행 중인 모의고사(`exam`)는 동기화하지 않습니다.
+
 ## 데이터 스키마 (`questions.js`)
 
 ```jsonc
@@ -97,6 +114,7 @@ python3 data/build_data.py     # 2020 NCEES 100문항 → questions.json
 python3 data/pp_build.py       # PPI Ch.1~54 562문항 병합 + 54장 맵(meta.packs) → questions.js/json, data/pp_chapters_map.json
 python3 verify_extract.py      # 662문항 스키마·이미지·LaTeX·정답 대조(2020 100/100 · PPI 562/562)
 python3 test_app.py            # Playwright 360×640 / 390×844 / 1280×800 E2E (+팩 전환·장 필터)
+python3 test_sync.py           # 비공개 Gist 동기화 E2E (모의 api.github.com: 생성·병합·디바운스·오류·해제)
 python3 screen_data.py         # 데이터 전수 스크리닝(고유 id·label·필수 필드·정답키·이미지 참조)
 python3 screen_browser.py --viewports 390x844   # 662문항 렌더 전수(뷰포트당 ~4분, 3개 뷰포트 = 1,986회)
 python3 probe_money.py         # 금액이 수식으로 먹히는 곳 탐지

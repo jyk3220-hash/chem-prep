@@ -303,6 +303,33 @@ body.kb main{padding-bottom:20px}
 .termrow b{flex:0 0 42%;overflow-wrap:anywhere}
 .termrow span{flex:1;color:var(--mut);overflow-wrap:anywhere}
 
+/* ---------- cloud sync (private gist) ---------- */
+.syncline{display:flex;align-items:center;justify-content:center;gap:5px;max-width:1080px;margin:7px auto 0;
+  font-weight:800;font-size:11px;line-height:1.4;font-family:inherit;color:var(--mut);background:var(--bg);border:1px solid var(--line);
+  border-radius:999px;padding:4px 10px;width:max-content;max-width:100%;cursor:pointer;text-align:center}
+.syncline.busy{color:var(--blue);border-color:var(--blue);background:var(--blue-soft)}
+.syncline.err{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+.syncbox{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:14px;background:var(--bg)}
+.syncbox label{display:block;font-size:11.5px;font-weight:800;color:var(--mut);margin:10px 0 4px}
+.syncinp{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 10px;
+  font:inherit;font-size:13px;background:var(--card);color:var(--ink)}
+.syncinp:focus{outline:2px solid var(--pri-soft);border-color:var(--pri)}
+.inpwrap{display:flex;gap:6px;align-items:stretch}
+.inpwrap .syncinp{flex:1}
+.inpwrap .btn{flex:0 0 auto}
+.syncstat{font-size:10.5px;font-weight:800;color:var(--pri-ink);background:var(--pri-soft);border-radius:999px;
+  padding:3px 8px;white-space:nowrap;line-height:1.5}
+.syncstat.busy{color:var(--blue);background:var(--blue-soft)}
+.syncstat.err{color:var(--warn);background:var(--warn-soft)}
+.syncrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.syncrow .btn{flex:1 1 auto;min-width:0}
+.syncbox .toklink{display:flex;width:100%;margin-top:9px;text-decoration:none;color:var(--pri-ink);
+  background:var(--pri-soft);border-color:var(--pri-soft);font-weight:800}
+.syncbox .toklink:hover{border-color:var(--pri)}
+.syncbox > .row:first-child{flex-wrap:wrap;gap:6px}
+.syncbox > .row:first-child h3{white-space:nowrap;font-size:14px;line-height:1.5;margin:0}
+@media(min-width:900px){.syncline{max-width:840px}}
+
 </style>
 </head>
 <body>
@@ -312,8 +339,10 @@ body.kb main{padding-bottom:20px}
     <div class="brand"><span class="dot">⚗️</span><span>ChemPrep</span></div>
     <div class="grow"></div>
     <button class="iconbtn" id="btnBackup" title="백업 / 복원">⇅</button>
+    <button class="iconbtn" id="btnSync" title="기기 간 동기화">☁️</button>
     <button class="iconbtn" id="btnHelp" title="도움말">?</button>
   </div>
+  <button type="button" class="syncline hidden" id="syncLine" title="동기화 설정 열기"><span id="syncLineTxt">☁️ 동기화됨 (방금 전)</span></button>
   <div class="examsw" id="examsw">
     <button data-exam="FE" class="on">FE Chemical</button>
     <button data-exam="PE">PE Chemical</button>
@@ -619,6 +648,11 @@ const fresh = () => ({answers: {}, memo: {}, flags: {}, bookmarks: {}, sm2: {}, 
                       exams: [], exam: null, pos: {filter: null, idx: 0}});
 let S = load();
 
+/* cloud-sync config: its own localStorage key, never stored in S / described in exports */
+const SYNC_KEY = 'chemp-sync-v1';
+let SC = syncLoad();
+let sigPrev = null, syncTimer = null, syncBusy = false, syncDirty = false, syncState = 'off', syncMsg = '';
+
 /* active pack: remembered across sessions, defaults to the 2020 official exam */
 packId = (S.pack && PACKS.some(p => p.id === S.pack)) ? S.pack : BASE_PACK;
 QS = qsOfPack(packId);
@@ -640,7 +674,11 @@ function load(){
     return raw ? Object.assign(fresh(), JSON.parse(raw)) : fresh();
   }catch(e){ return fresh(); }
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ snack('저장 공간이 부족해요'); } }
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ snack('저장 공간이 부족해요'); }
+  if (syncOn() && touchChanged()) queueSync();      // only real record changes reach the gist
+}
+function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
 /* -------------------------------------------------------- single source of truth */
 /* every counter in the UI (nav badge, review header, start cards) reads these two */
@@ -924,7 +962,11 @@ function renderStudyHome(){
   const pk = packInfo(packId);
   const ppOpen = packId === PP_PACK;
   const chs = (pk.chapters || []).filter(c => c.open);
+  const allChs = pk.chapters || [];
+  const lastCh = allChs.reduce((m, c) => Math.max(m, c.ch || 0), 0) || Math.max(...chs.map(c => c.ch), 0);
   const closedFrom = Math.max(...chs.map(c => c.ch), 0) + 1;
+  const ppAllOpen = lastCh > 0 && closedFrom > lastCh;   // Ch.1~lastCh 전권이 열린 상태
+  const openTo = ppAllOpen ? lastCh : closedFrom - 1;
   const resumeFilter = (S.pos && (S.pos.pack || BASE_PACK) === packId && S.pos.filter) ? S.pos.filter : 'all';
   $('#studyHome').innerHTML = `
     <div class="card">
@@ -952,8 +994,9 @@ function renderStudyHome(){
         ${PACKS.map(p => {
           const list = qsOfPack(p.id), s = statsOf(list), on = p.id === packId;
           const oc = p.openChapters || null;
+          const done = p.id === PP_PACK && oc && oc[1] >= (lastCh || oc[1]) && list.length >= (p.problems || list.length);
           const sub = (p.id === PP_PACK && oc)
-            ? `Ch.${oc[0]}~${oc[1]} 진행 중 · ${list.length} / ${p.problems}문항`
+            ? `Ch.${oc[0]}~${oc[1]} ${done ? '전권' : '진행 중'} · ${list.length} / ${p.problems}문항`
             : `${list.length}문항`;
           const pr = list.length ? Math.round(s.solved / list.length * 100) : 0;
           return `<button class="topic" data-pack="${p.id}" style="${on ? 'border-color:var(--acc);' : 'opacity:.78'}">
@@ -966,12 +1009,14 @@ function renderStudyHome(){
         }).join('')}
       </div>
       ${ppOpen
-        ? `<p class="tiny muted" style="margin:8px 0 0">PPI 책은 Ch.1~${closedFrom - 1}이 열려 있어요. Ch.${closedFrom}~54는 다음 배치에서 추가됩니다. (푼 기록·오답·복습 카드는 팩을 바꿔도 그대로 남습니다.)</p>`
+        ? (ppAllOpen
+            ? `<p class="tiny muted" style="margin:8px 0 0">PPI 책 Ch.1~${lastCh} 전권(${QS.length}문항)이 모두 열려 있어요. (푼 기록·오답·복습 카드는 팩을 바꿔도 그대로 남습니다.)</p>`
+            : `<p class="tiny muted" style="margin:8px 0 0">PPI 책은 Ch.1~${openTo}이 열려 있어요. Ch.${closedFrom}~${lastCh}는 다음 배치에서 추가됩니다. (푼 기록·오답·복습 카드는 팩을 바꿔도 그대로 남습니다.)</p>`)
         : `<p class="tiny muted" style="margin:8px 0 0">PPI 문제집을 고르면 장(Chapter)별로도 풀 수 있어요.</p>`}
     </div>
     ${ppOpen ? `<div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
-        <h2 style="font-size:14.5px">장(Chapter) 필터</h2><span class="tiny muted">Ch.1~${closedFrom - 1} · ${QS.length}문항</span>
+        <h2 style="font-size:14.5px">장(Chapter) 필터</h2><span class="tiny muted">Ch.1~${openTo} · ${QS.length}문항</span>
       </div>
       <div class="topicgrid">
         ${chs.map(c => {
@@ -1971,7 +2016,7 @@ function renderGlossary(){
 
 /* ============================================================== BACKUP / HELP */
 function openModal(html, after){ $('#modalBox').innerHTML = html; $('#modal').classList.add('on'); tex($('#modalBox')); if (after) after(); }
-function closeModal(){ $('#modal').classList.remove('on'); }
+function closeModal(){ $('#modal').classList.remove('on'); $('#modalBox').innerHTML = ''; }
 $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
 function confirmModal(text, fn){
   openModal(`<h3>${esc(text)}</h3>
@@ -1988,7 +2033,8 @@ $('#btnBackup').onclick = () => {
       <button class="btn" id="bkCopy">복사</button>
       <button class="btn" id="bkDown">파일 저장</button>
       <button class="btn pri grow" id="bkLoad">불러오기</button>
-    </div>`, () => {
+    </div>
+    ${syncPanelHTML()}`, () => {
     $('#bkCopy').onclick = async () => {
       try{ await navigator.clipboard.writeText($('#bkText').value); snack('복사했어요'); }
       catch(e){ $('#bkText').select(); }
@@ -2004,21 +2050,456 @@ $('#btnBackup').onclick = () => {
       try{
         const o = JSON.parse($('#bkText').value);
         S = Object.assign(fresh(), o); save();
+        sigPrev = stateSig();
         closeModal(); snack('불러왔어요'); renderAll();
       }catch(e){ snack('JSON 형식이 아니에요'); }
     };
+    bindSyncPanel($('#modalBox'));
   });
 };
+$('#btnSync').onclick = openSyncModal;
+$('#syncLine').onclick = openSyncModal;
 $('#btnHelp').onclick = () => {
   openModal(`<h3>사용법</h3>
     <p class="small"><b>📘 과목별 풀기</b> — 14개 필터. 답을 고르고 채점하면 ①접근 전략 ②핸드북 참조 ③풀이 단계 ④함정 포인트(+계산기 팁)가 열립니다. 💡 핸드북 힌트는 채점 전에 섹션·키워드만 보여줘요.</p>
     <p class="small"><b>⏱ 모의고사</b> — 25/50/100문항. 풀세트는 1부·2부로 나뉘고 휴식 상태가 저장됩니다. 시험 중에는 힌트가 나오지 않아요.</p>
     <p class="small"><b>🔁 오답·복습</b> — 틀리거나 ⚑·★ 표시한 문항이 자동으로 모입니다. ❌ 모름(10분 뒤) / ⭕ 앎(1→6→×EF) 간격반복, 되돌리기는 스낵바에서 한 번.</p>
     <p class="small"><b>📐 공식·단위</b> — psia/psig 포함 압력, Btu/kJ/kcal, 유량·점도·온도 변환과 핸드북 10.6 섹션별 공식 카드.</p>
+    <p class="small"><b>☁️ 동기화</b> — 상단 ☁️ 버튼에서 Gist 전용 토큰을 넣으면 비공개 Gist에 진도가 자동 저장되고, 다른 기기에서 같은 Gist ID로 이어서 풀 수 있어요.</p>
     <p class="small muted" style="margin-top:8px">자료: NCEES FE Chemical Practice Exam (2020) 100문항 + FE Reference Handbook 10.6</p>
     <div class="row" style="margin-top:12px"><button class="btn pri wide" id="hClose">닫기</button></div>`,
     () => { $('#hClose').onclick = closeModal; });
 };
+
+/* ======================================================== CLOUD SYNC (private gist)
+   One small, single-user sync: the study record lives in a Secret (public:false) GitHub
+   Gist. The token + gist id live only in localStorage 'chemp-sync-v1' and are never put
+   into S, the JSON backup, or anything else that leaves this device except api.github.com. */
+const SYNC_API  = 'https://api.github.com/gists';
+const SYNC_FILE = 'chem-prep-progress.json';
+const SYNC_DESC = 'ChemPrep 학습 진도 (비공개 자동 동기화)';
+const SYNC_MAPS = ['answers', 'memo', 'flags', 'bookmarks', 'sm2', 'tags'];
+
+function syncLoad(){
+  try{
+    const o = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null') || {};
+    return {token: typeof o.token === 'string' ? o.token : '',
+            gistId: typeof o.gistId === 'string' ? o.gistId : '',
+            mt: (o.mt && typeof o.mt === 'object') ? o.mt : {},
+            lastSync: +o.lastSync || 0};
+  }catch(e){ return {token: '', gistId: '', mt: {}, lastSync: 0}; }
+}
+function syncSaveCfg(){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify(SC)); }catch(e){} }
+function syncOn(){ return !!(SC.token && SC.gistId); }
+
+/* per-record signatures let us timestamp exactly what changed (incl. deletions) */
+function stateSig(){
+  const out = {};
+  SYNC_MAPS.forEach(f => {
+    const o = S[f] || {};
+    for (const id in o) if (Object.prototype.hasOwnProperty.call(o, id)) out[f + ':' + id] = JSON.stringify(o[id]);
+  });
+  return out;
+}
+function touchChanged(){
+  const t = Date.now(), sig = stateSig();
+  if (!sigPrev){ sigPrev = sig; return false; }
+  let dirty = false;
+  for (const k in sig) if (sigPrev[k] !== sig[k]){ SC.mt[k] = t; dirty = true; }
+  for (const k in sigPrev) if (!(k in sig)){ SC.mt[k] = t; dirty = true; }
+  sigPrev = sig;
+  if (dirty) syncSaveCfg();
+  return dirty;
+}
+
+function fmtAgo(ts){
+  if (!ts) return '아직 없음';
+  const d = Math.max(0, Date.now() - ts);
+  if (d < 60000) return '방금 전';
+  if (d < 3600000) return Math.floor(d / 60000) + '분 전';
+  if (d < 86400000) return Math.floor(d / 3600000) + '시간 전';
+  return new Date(ts).toLocaleDateString('ko-KR', {month: 'numeric', day: 'numeric'}) + '';
+}
+function syncStatText(){
+  if (!syncOn()) return '⚪ 연결 안 됨';
+  if (syncState === 'busy') return '🔄 저장 중...';
+  if (syncState === 'err') return '⚠️ 동기화 오류';
+  return '☁️ 동기화됨 (' + fmtAgo(SC.lastSync) + ')';
+}
+function setSyncState(state, msg){
+  syncState = state; syncMsg = msg || '';
+  renderSyncUI();
+}
+function renderSyncUI(){
+  const line = $('#syncLine'), txt = $('#syncLineTxt');
+  if (line){
+    line.classList.toggle('hidden', !syncOn());
+    line.classList.toggle('busy', syncOn() && syncState === 'busy');
+    line.classList.toggle('err', syncOn() && syncState === 'err');
+    line.title = syncOn() ? (syncStatText() + (syncState === 'err' && syncMsg ? ' · ' + syncMsg : '') + ' — 눌러서 설정') : '';
+    if (txt) txt.textContent = syncStatText();
+  }
+  const st = $('#syncStat');
+  if (st){
+    st.textContent = syncStatText();
+    st.className = 'syncstat' + (syncState === 'busy' ? ' busy' : syncState === 'err' ? ' err' : '');
+    if (syncState === 'err' && syncMsg) st.title = syncMsg;
+  }
+  const tok = $('#syncToken');
+  if (tok && document.activeElement !== tok) tok.value = SC.token || '';
+  const gid = $('#syncGist');
+  if (gid && document.activeElement !== gid) gid.value = SC.gistId || '';
+  const on = $('#syncStateOn');
+  if (on) on.textContent = syncOn() ? '연결됨' : '연결 안 됨';
+}
+
+function syncPanelHTML(){
+  return `<div class="syncbox" id="syncBox">
+    <div class="row" style="justify-content:space-between;gap:8px">
+      <h3 style="margin:0">☁️ 기기 간 진도 동기화</h3>
+      <span class="syncstat" id="syncStat">${esc(syncStatText())}</span>
+    </div>
+    <p class="small muted" style="margin:6px 0 0">학습 기록을 <b>비공개(Secret) GitHub Gist</b> 한 곳에 저장해, 폰과 PC에서 같은 진도로 이어서 풀 수 있어요.</p>
+    <a class="btn sm toklink" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=ChemPrep-Sync" target="_blank" rel="noopener">Gist 전용 토큰 바로 발급하기 ↗</a>
+    <label for="syncToken">GitHub Token</label>
+    <div class="inpwrap">
+      <input class="syncinp" id="syncToken" type="password" placeholder="ghp_... 또는 github_pat_..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="GitHub 토큰">
+      <button class="btn sm" id="syncEye" type="button" aria-label="토큰 보기">보기</button>
+    </div>
+    <label for="syncGist">Gist ID</label>
+    <input class="syncinp" id="syncGist" placeholder="비워 두면 새 비공개 Gist 자동 생성" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Gist ID">
+    <div class="syncrow"><button class="btn pri" id="syncConnect">연결 및 동기화</button></div>
+    <div class="syncrow">
+      <button class="btn sm" id="syncNow">지금 동기화</button>
+      <button class="btn sm" id="syncCopy">Gist ID 복사</button>
+      <button class="btn sm" id="syncOff">연결 해제</button>
+    </div>
+    <p class="tiny muted" style="margin:9px 0 0">토큰과 Gist ID는 이 브라우저(localStorage <b>chemp-sync-v1</b>)에만 저장돼요. 백업 JSON과 문제 데이터에는 포함되지 않아요. 두 번째 기기에서는 위 Gist ID를 그대로 붙여 넣으면 돼요.</p>
+  </div>`;
+}
+function bindSyncPanel(root){
+  root = root || $('#modalBox');
+  const eye = $('#syncEye', root), tok = $('#syncToken', root);
+  if (eye && tok){
+    eye.onclick = () => {
+      const show = tok.type === 'password';
+      tok.type = show ? 'text' : 'password';
+      eye.textContent = show ? '숨기기' : '보기';
+      eye.setAttribute('aria-label', show ? '토큰 숨기기' : '토큰 보기');
+    };
+  }
+  const on = (sel, fn) => { const b = $(sel, root); if (b) b.onclick = fn; };
+  on('#syncConnect', () => syncConnect());
+  on('#syncNow', () => syncNowManual());
+  on('#syncCopy', () => syncCopyId());
+  on('#syncOff', () => syncDisconnect());
+  renderSyncUI();
+}
+function openSyncModal(){ openModal(syncPanelHTML(), () => bindSyncPanel($('#modalBox'))); }
+
+/* ------------------------------------------------------------ conflict-free merge */
+function mtPick(lmt, rmt, k){
+  const a = +lmt[k] || 0, b = +rmt[k] || 0;
+  return a === b ? 0 : (a > b ? 1 : -1);        // 1 = local newer, -1 = remote newer
+}
+function mergeMt(lmt, rmt){
+  const out = {};
+  Object.keys(lmt || {}).forEach(k => { out[k] = +lmt[k] || 0; });
+  Object.keys(rmt || {}).forEach(k => { out[k] = Math.max(out[k] || 0, +rmt[k] || 0); });
+  return out;
+}
+/* Union merge: nothing is overwritten wholesale. Per-record timestamps decide, then the
+   record's own fields (ts / n / last) are the fallback. Notes and lists are combined. */
+function mergeState(local, remote, lmt, rmt){
+  const L = local || {}, R = remote || {};
+  lmt = lmt || {}; rmt = rmt || {};
+  const out = {answers: {}, memo: {}, flags: {}, bookmarks: {}, sm2: {}, tags: {}};
+
+  const keysOf = (f) => new Set([...Object.keys(L[f] || {}), ...Object.keys(R[f] || {})]);
+
+  /* answers: newest attempt wins, attempt count never shrinks */
+  keysOf('answers').forEach(id => {
+    const a = (L.answers || {})[id], b = (R.answers || {})[id], k = 'answers:' + id;
+    if (!a && !b) return;
+    if (!a){ if (mtPick(lmt, rmt, k) === 1) return; out.answers[id] = b; return; }   // deleted here later
+    if (!b){ if (mtPick(lmt, rmt, k) === -1) return; out.answers[id] = a; return; }  // deleted there later
+    const side = mtPick(lmt, rmt, k);
+    let w;
+    if (side === 1) w = a;
+    else if (side === -1) w = b;
+    else if ((+a.ts || 0) !== (+b.ts || 0)) w = (+a.ts || 0) > (+b.ts || 0) ? a : b;
+    else w = (+b.n || 0) > (+a.n || 0) ? b : a;
+    const rec = Object.assign({}, w);
+    rec.n = Math.max(+a.n || 0, +b.n || 0);
+    if (rec.ts == null) rec.ts = Math.max(+a.ts || 0, +b.ts || 0) || Date.now();
+    out.answers[id] = rec;
+  });
+
+  /* notes: newer wins; different text on both sides is kept, never silently dropped */
+  keysOf('memo').forEach(id => {
+    const a = (L.memo || {})[id] || '', b = (R.memo || {})[id] || '', k = 'memo:' + id;
+    if (!a && !b) return;
+    if (a === b){ out.memo[id] = a; return; }
+    if (!a){ if (mtPick(lmt, rmt, k) === 1) return; out.memo[id] = b; return; }
+    if (!b){ if (mtPick(lmt, rmt, k) === -1) return; out.memo[id] = a; return; }
+    const side = mtPick(lmt, rmt, k);
+    let w;
+    if (side === 1) w = a;
+    else if (side === -1) w = b;
+    else if (a.indexOf(b) >= 0) w = a;
+    else if (b.indexOf(a) >= 0) w = b;
+    else w = a + '\n---\n' + b;
+    out.memo[id] = w;
+  });
+
+  /* flags / bookmarks: sets. deletion only wins when it is provably newer */
+  ['flags', 'bookmarks'].forEach(f => {
+    keysOf(f).forEach(id => {
+      const a = !!(L[f] || {})[id], b = !!(R[f] || {})[id], k = f + ':' + id;
+      if (a === b){ if (a) out[f][id] = true; return; }
+      const side = mtPick(lmt, rmt, k);
+      if (side === 1){ if (a) out[f][id] = true; }
+      else if (side === -1){ if (b) out[f][id] = true; }
+      else out[f][id] = true;                       // unknown: keep, no loss
+    });
+  });
+
+  /* SM-2 schedule: later review wins, repetition count never shrinks */
+  keysOf('sm2').forEach(id => {
+    const a = (L.sm2 || {})[id], b = (R.sm2 || {})[id], k = 'sm2:' + id;
+    if (!a && !b) return;
+    if (!a){ out.sm2[id] = b; return; }
+    if (!b){ out.sm2[id] = a; return; }
+    const side = mtPick(lmt, rmt, k);
+    let w;
+    if (side === 1) w = a;
+    else if (side === -1) w = b;
+    else if ((+a.last || 0) !== (+b.last || 0)) w = (+a.last || 0) > (+b.last || 0) ? a : b;
+    else w = (+a.due || 0) >= (+b.due || 0) ? a : b;
+    const rec = Object.assign({}, w);
+    rec.reps = Math.max(+a.reps || 0, +b.reps || 0);
+    out.sm2[id] = rec;
+  });
+
+  /* wrong-reason tags: newer side wins, otherwise the union */
+  keysOf('tags').forEach(id => {
+    const a = (L.tags || {})[id], b = (R.tags || {})[id], k = 'tags:' + id;
+    if (!Array.isArray(a) && !Array.isArray(b)) return;
+    if (!Array.isArray(a)){ out.tags[id] = b; return; }
+    if (!Array.isArray(b)){ out.tags[id] = a; return; }
+    const side = mtPick(lmt, rmt, k);
+    out.tags[id] = side === 1 ? a : side === -1 ? b : [...new Set([...a, ...b])];
+  });
+
+  /* exam history: one record per (startedAt, plan, total), best score kept */
+  const byKey = new Map();
+  [...(L.exams || []), ...(R.exams || [])].forEach(e => {
+    if (!e || e.at == null) return;
+    const k = [e.at, e.plan, e.total].join('|'), p = byKey.get(k);
+    if (!p || (+e.score || 0) > (+p.score || 0)) byKey.set(k, e);
+  });
+  out.exams = [...byKey.values()].sort((x, y) => (+x.at || 0) - (+y.at || 0)).slice(-30);
+  return out;
+}
+
+function syncPayload(){
+  const st = {exams: S.exams || []};
+  SYNC_MAPS.forEach(f => { st[f] = S[f] || {}; });
+  return {app: 'chem-prep', v: 2, updatedAt: new Date().toISOString(), state: st, mt: SC.mt || {}};
+}
+function stampDiff(merged, remote){
+  const t = Date.now();
+  const r = remote || {};
+  SYNC_MAPS.forEach(f => {
+    const o = merged[f] || {}, rr = r[f] || {};
+    const keys = new Set([...Object.keys(o), ...Object.keys(rr)]);
+    keys.forEach(id => {
+      const a = o[id] === undefined ? null : JSON.stringify(o[id]);
+      const b = rr[id] === undefined ? null : JSON.stringify(rr[id]);
+      if (a !== b) SC.mt[f + ':' + id] = t;
+    });
+  });
+}
+/* fold a remote payload into S; returns true when it changed the local record */
+function mergeRemote(remote){
+  if (!remote || !remote.state) return false;
+  const snap = () => JSON.stringify([S.answers, S.memo, S.flags, S.bookmarks, S.sm2, S.tags, S.exams]);
+  const before = snap();
+  SC.mt = mergeMt(SC.mt, remote.mt || {});
+  const merged = mergeState(S, remote.state, SC.mt, remote.mt || {});
+  SYNC_MAPS.forEach(f => { S[f] = merged[f] || {}; });
+  S.exams = merged.exams || [];
+  stampDiff(S, remote.state);
+  sigPrev = stateSig();
+  syncSaveCfg();
+  return snap() !== before;
+}
+
+/* ------------------------------------------------------------------ github api */
+function ghHeaders(token){
+  return {'Authorization': 'Bearer ' + token,
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28'};
+}
+async function ghJson(url, token, opt){
+  let r;
+  try{ r = await fetch(url, Object.assign({headers: ghHeaders(token)}, opt || {})); }
+  catch(e){ const err = new Error('네트워크에 연결할 수 없어요'); err.net = true; throw err; }
+  if (!r.ok){
+    let msg = '';
+    try{ const j = await r.json(); msg = (j && j.message) || ''; }catch(e){}
+    const err = new Error(msg || ('HTTP ' + r.status));
+    err.status = r.status;
+    throw err;
+  }
+  return r.json();
+}
+async function ghCreate(token, payload){
+  const body = JSON.stringify({description: SYNC_DESC, public: false,
+                               files: {[SYNC_FILE]: {content: JSON.stringify(payload)}}});
+  const j = await ghJson(SYNC_API, token, {method: 'POST', body});
+  return j.id;
+}
+async function ghPull(token, gid){
+  const j = await ghJson(SYNC_API + '/' + gid, token);
+  const f = j && j.files && j.files[SYNC_FILE];
+  if (!f) return null;
+  let raw = f.content || '';
+  if (f.truncated && f.raw_url){
+    try{
+      const r = await fetch(f.raw_url, {headers: ghHeaders(token)});
+      if (r.ok) raw = await r.text();
+    }catch(e){}
+  }
+  try{ return JSON.parse(raw); }catch(e){ return null; }
+}
+async function ghPush(token, gid, payload){
+  const body = JSON.stringify({files: {[SYNC_FILE]: {content: JSON.stringify(payload)}}});
+  return ghJson(SYNC_API + '/' + gid, token, {method: 'PATCH', body});
+}
+function syncErrMsg(e){
+  if (!e) return '알 수 없는 오류';
+  if (e.net) return '네트워크에 연결할 수 없어요';
+  if (e.status === 401) return '토큰이 올바르지 않거나 만료됐어요';
+  if (e.status === 403) return '권한이 부족해요. gist 권한이 있는 토큰인지 확인해 주세요';
+  if (e.status === 404) return 'Gist를 찾을 수 없어요. Gist ID를 확인해 주세요';
+  if (e.status === 422) return 'Gist 형식이 올바르지 않아요';
+  return '동기화에 실패했어요' + (e.message ? ' (' + e.message + ')' : '');
+}
+
+/* --------------------------------------------------------------- sync actions */
+function queueSync(){
+  if (!syncOn()) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { syncTimer = null; runPush(); }, 1500);   // 1.5s debounce
+}
+async function runPush(){
+  if (!syncOn()) return;
+  if (syncBusy){ syncDirty = true; return; }
+  syncBusy = true; setSyncState('busy');
+  try{
+    await ghPush(SC.token, SC.gistId, syncPayload());
+    SC.lastSync = Date.now(); syncSaveCfg(); setSyncState('ok');
+  }catch(e){
+    setSyncState('err', syncErrMsg(e));
+    snack('⚠️ 동기화 오류 — ' + syncErrMsg(e));
+  }finally{
+    syncBusy = false;
+    if (syncDirty){ syncDirty = false; queueSync(); }
+  }
+}
+async function syncConnect(){
+  const tokEl = $('#syncToken'), gidEl = $('#syncGist'), btn = $('#syncConnect');
+  const token = ((tokEl && tokEl.value) || '').trim() || SC.token;
+  const gid = ((gidEl && gidEl.value) || '').trim();
+  if (!token){ snack('GitHub 토큰을 입력해 주세요'); if (tokEl) tokEl.focus(); return; }
+  const label = btn ? btn.textContent : '';
+  if (btn){ btn.disabled = true; btn.textContent = '연결 중...'; }
+  setSyncState('busy');
+  try{
+    if (!gid){
+      const id = await ghCreate(token, syncPayload());          // Secret gist, current progress
+      SC.token = token; SC.gistId = id; SC.lastSync = Date.now();
+      syncSaveCfg(); sigPrev = stateSig();
+      setSyncState('ok');
+      snack('비공개 Gist를 만들고 진도를 올렸어요');
+    }else{
+      const remote = await ghPull(token, gid);                  // validate before committing
+      SC.token = token; SC.gistId = gid;
+      const changed = mergeRemote(remote);
+      saveLocal(); renderAll();
+      await ghPush(token, gid, syncPayload());                  // push the merged record
+      SC.lastSync = Date.now(); syncSaveCfg(); setSyncState('ok');
+      snack(changed ? '원격 진도와 병합해 저장했어요' : '연결하고 최신 상태로 맞췄어요');
+    }
+    renderSyncUI();
+  }catch(e){
+    setSyncState('err', syncErrMsg(e));
+    snack('⚠️ ' + syncErrMsg(e));
+  }finally{
+    if (btn){ btn.disabled = false; btn.textContent = label || '연결 및 동기화'; }
+  }
+}
+async function syncNowManual(){
+  if (!syncOn()){ snack('먼저 GitHub 토큰과 Gist를 연결해 주세요'); return; }
+  if (syncBusy){ snack('동기화 중이에요'); return; }
+  clearTimeout(syncTimer); syncTimer = null;
+  syncBusy = true; setSyncState('busy');
+  try{
+    const remote = await ghPull(SC.token, SC.gistId);
+    const changed = mergeRemote(remote);
+    if (changed){ saveLocal(); renderAll(); }
+    await ghPush(SC.token, SC.gistId, syncPayload());
+    SC.lastSync = Date.now(); syncSaveCfg(); setSyncState('ok');
+    snack(changed ? '원격 진도와 병합했어요' : '최신 상태예요');
+  }catch(e){
+    setSyncState('err', syncErrMsg(e));
+    snack('⚠️ ' + syncErrMsg(e));
+  }finally{
+    syncBusy = false;
+    if (syncDirty){ syncDirty = false; queueSync(); }
+  }
+}
+async function syncAutoStart(){
+  if (!syncOn()){ renderSyncUI(); return; }
+  if (syncBusy) return;
+  syncBusy = true; setSyncState('busy');
+  try{
+    const remote = await ghPull(SC.token, SC.gistId);
+    const changed = mergeRemote(remote);
+    if (changed){ saveLocal(); renderAll(); }
+    if (changed || !remote) await ghPush(SC.token, SC.gistId, syncPayload());
+    SC.lastSync = Date.now(); syncSaveCfg(); setSyncState('ok');
+  }catch(e){
+    setSyncState('err', syncErrMsg(e));
+  }finally{
+    syncBusy = false;
+    if (syncDirty){ syncDirty = false; queueSync(); }
+  }
+}
+async function syncCopyId(){
+  if (!SC.gistId){ snack('아직 Gist가 없어요. 먼저 연결해 주세요'); return; }
+  try{ await navigator.clipboard.writeText(SC.gistId); snack('Gist ID를 복사했어요'); }
+  catch(e){
+    const gid = $('#syncGist');
+    if (gid){ gid.value = SC.gistId; gid.select(); }
+    snack('Gist ID를 선택했어요 — 길게 눌러 복사해 주세요');
+  }
+}
+function syncDisconnect(){
+  if (!SC.token && !SC.gistId){ snack('연결된 동기화가 없어요'); return; }
+  confirmModal('동기화 연결을 해제할까요?', () => {
+    clearTimeout(syncTimer); syncTimer = null;
+    SC = {token: '', gistId: '', mt: {}, lastSync: 0};
+    syncSaveCfg();
+    sigPrev = stateSig();
+    syncState = 'off'; syncMsg = '';
+    const t = $('#syncToken'), g = $('#syncGist');
+    if (t) t.value = ''; if (g) g.value = '';
+    setSyncState('off');
+    snack('연결을 해제했어요. 학습 기록은 이 기기에 그대로 있어요');
+  });
+}
 
 /* ============================================================== BOOT */
 function renderAll(){
@@ -2032,6 +2513,10 @@ window.addEventListener('DOMContentLoaded', () => {
   renderPePacks();
   bindKeyboardGuard();
   renderAll();
+  sigPrev = stateSig();
+  renderSyncUI();
+  syncAutoStart();
+  setInterval(() => { if (syncOn() && syncState !== 'busy') renderSyncUI(); }, 30000);
   const m = /#q=(\d+)/.exec(location.hash || '');
   if (m && BYID[+m[1]]) openQuestion(+m[1]);
   window.addEventListener('load', () => { tex(document.body); });
