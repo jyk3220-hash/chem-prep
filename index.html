@@ -394,13 +394,13 @@ body.kb main{padding-bottom:20px}
 
     <div id="refConcept" class="hidden">
       <div class="card">
-        <h2 style="font-size:15.5px">14개 영역 1분 요약</h2>
+        <h2 style="font-size:15.5px" id="refCptTitle">14개 영역 1분 요약</h2>
         <p class="small muted" style="margin:4px 0 10px">핵심 원리·가정 → 필수 공식 → 주요 무차원수·상수</p>
         <div class="chiprow" id="cptFilter" style="margin-bottom:9px"></div>
         <div id="conceptCards"></div>
       </div>
       <div class="card">
-        <h2 style="font-size:15.5px">핸드북 10.6 섹션별 공식 카드</h2>
+        <h2 style="font-size:15.5px" id="refSecTitle">핸드북 10.6 섹션별 공식 카드</h2>
         <p class="small muted" style="margin:4px 0 10px">문제의 📘 참조와 같은 섹션 이름으로 묶었습니다.</p>
         <div id="formulas"></div>
       </div>
@@ -413,21 +413,7 @@ body.kb main{padding-bottom:20px}
     </div>
   </section>
 
-  <!-- ================= PE (준비 중) ================= -->
-  <section class="panel" id="tab-pe">
-    <div class="card center" style="padding:30px 16px">
-      <div style="font-size:34px">🧪</div>
-      <h2 style="font-size:16px;margin:8px 0 6px">PE Chemical · 준비 중</h2>
-      <p class="small muted" style="margin:0 auto;max-width:420px">
-        PE Chemical 문제은행은 아직 비어 있어요. 준비되면 이 탭에 그대로 올라갑니다.<br>
-        지금은 <b>FE Chemical 2020 모의고사 100문항</b>으로 공부할 수 있어요.
-      </p>
-      <div class="sp"></div>
-      <div class="topicgrid" id="pePacks" style="text-align:left"></div>
-      <div class="sp"></div>
-      <button class="btn pri" id="peToFe">FE Chemical로 가기</button>
-    </div>
-  </section>
+  <!-- PE 탭은 상단 스위처로 활성화됩니다. (패널 없음) -->
 </main>
 
 <nav>
@@ -454,21 +440,35 @@ body.kb main{padding-bottom:20px}
    Tabs: study / exam / review / ref
    ========================================================================= */
 const DATA = window.CHEM_DATA || {topics: [], filters: [], questions: []};
-const TOPICS = DATA.topics || [];
-const FILTERS = DATA.filters || [];
+let TOPICS = DATA.topics || [];
+let FILTERS = DATA.filters || [];
 const QS_ALL = (DATA.questions || []).slice().sort((a, b) => a.id - b.id);
 const BYID = {}; QS_ALL.forEach(q => BYID[q.id] = q);
 const LETTERS = 'ABCDEFGHIJ';
 
 /* ---------------------------------------------------------------- packs */
+/* Two exams share this app. FE = 2020 NCEES (100) + PPI Ch.1-54 (562).
+   PE = NCEES PE Chemical Practice Exam (80). Every question carries `pack`,
+   and the pack id decides which exam it belongs to (PE packs start with
+   "pe-"), so a single switch drives packs, filters, exam plans and the ref tab. */
 const BASE_PACK = 'fe-chemical-2020';
 const PP_PACK   = 'fe-chemical-pp';
-const PACKS = (((DATA.meta || {}).packs || {}).FE || []).filter(p => p.live);
+const PE_PACK   = 'pe-chemical-ncees';
+const ALL_PACKS = (DATA.meta || {}).packs || {FE: []};
+const EXAM_OF_PACK = pid => String(pid || '').startsWith('pe-') ? 'PE' : 'FE';
+const EXAM_LABEL = {FE: 'FE Chemical', PE: 'PE Chemical'};
+let EXAM = 'FE';
+let PACKS = [];                    // live packs of the active exam
+const filtersFor = ex => ex === 'PE' ? ((DATA.meta || {}).peFilters || []) : (DATA.filters || []);
+const topicsFor  = ex => ex === 'PE' ? ((DATA.meta || {}).peTopics  || []) : (DATA.topics  || []);
+const packsFor   = ex => (ALL_PACKS[ex] || []).filter(p => p.live);
+const packListFor = ex => (ALL_PACKS[ex] || []);
+const defaultPackOf = ex => (packsFor(ex)[0] || {}).id;
 const packOf = q => q.pack || BASE_PACK;
 const qsOfPack = pid => QS_ALL.filter(q => packOf(q) === pid);
 let packId = BASE_PACK;
 let QS = [];                       // questions of the active pack (set after S loads)
-let EQ = [];                       // exam pool: always the 100-question 2020 official exam
+let EQ = [];                       // exam pool: the live pack(s) of the active exam
 const packInfo = pid => PACKS.find(p => p.id === pid) || PACKS[0] || {id: BASE_PACK, name: '2020 NCEES'};
 const qLabel = q => q.label || ('Q' + q.id);
 function qBadges(q){
@@ -653,11 +653,31 @@ const SYNC_KEY = 'chemp-sync-v1';
 let SC = syncLoad();
 let sigPrev = null, syncTimer = null, syncBusy = false, syncDirty = false, syncState = 'off', syncMsg = '';
 
-/* active pack: remembered across sessions, defaults to the 2020 official exam */
-packId = (S.pack && PACKS.some(p => p.id === S.pack)) ? S.pack : BASE_PACK;
+/* active exam + pack: remembered across sessions */
+function applyExam(ex){
+  EXAM = (ex === 'PE') ? 'PE' : 'FE';
+  PACKS = packsFor(EXAM);
+  FILTERS = filtersFor(EXAM);
+  TOPICS = topicsFor(EXAM);
+  EQ = qsOfPack(defaultPackOf(EXAM));
+  $$('#examsw button').forEach(b => b.classList.toggle('on', b.dataset.exam === EXAM));
+  cptFilter = 'all';
+  renderRefCards();
+}
+packId = (() => {
+  const saved = S.pack || '';
+  const ex = EXAM_OF_PACK(saved);
+  return packsFor(ex).some(p => p.id === saved) ? saved : null;
+})();
+EXAM = packId ? EXAM_OF_PACK(packId) : 'FE';
+PACKS = packsFor(EXAM); FILTERS = filtersFor(EXAM); TOPICS = topicsFor(EXAM);
+packId = packId || defaultPackOf(EXAM);
 QS = qsOfPack(packId);
-EQ = qsOfPack(BASE_PACK);
+EQ = qsOfPack(defaultPackOf(EXAM));
 function setPack(pid){
+  const ex = EXAM_OF_PACK(pid);
+  if (ex !== EXAM) applyExam(ex);
+  PACKS = packsFor(ex);
   if (!PACKS.some(p => p.id === pid)) return;
   packId = pid; S.pack = pid; QS = qsOfPack(pid);
   S.pos = {pack: pid, filter: 'all', idx: 0};
@@ -781,7 +801,7 @@ function sm2(id, quality){                     // 1 = 모름, 4 = 앎
 let currentTab = 'study';
 function showTab(name){
   $$('.panel').forEach(p => p.classList.remove('on'));
-  const panel = $('#tab-' + (name === 'PE' ? 'pe' : name));
+  const panel = $('#tab-' + name);
   if (panel) panel.classList.add('on');
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   currentTab = name;
@@ -793,21 +813,22 @@ function showTab(name){
   window.scrollTo(0, 0);
 }
 $$('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function switchExam(ex){
+  applyExam(ex);
+  packId = defaultPackOf(ex); S.pack = packId; QS = qsOfPack(packId);
+  S.pos = {pack: packId, filter: 'all', idx: 0}; save();
+  study = {filterId: null, idx: 0};
+  $('#studyRun').classList.add('hidden');
+  $('#studyHome').classList.remove('hidden');
+  showTab('study');
+  renderStudyHome();
+}
 $('#examsw').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  $$('#examsw button').forEach(x => x.classList.toggle('on', x === b));
-  if (b.dataset.exam === 'PE') showTab('PE');
-  else showTab('study');
+  const ex = b.dataset.exam === 'PE' ? 'PE' : 'FE';
+  if (ex === EXAM){ showTab('study'); return; }
+  switchExam(ex);
 };
-function renderPePacks(){
-  const host = $('#pePacks'); if (!host) return;
-  const packs = (DATA.meta && DATA.meta.packs && DATA.meta.packs.PE) || [];
-  host.innerHTML = packs.map(p2 => `<div class="topic" style="opacity:.75;cursor:default">
-      <div style="flex:1"><div class="nm">${esc(p2.name)}</div><div class="meta">업로드 예정 · 준비 중</div></div>
-      <span class="badge w">예정</span></div>`).join('')
-    || '<div class="small muted center">추가 팩이 준비되면 이 자리에 표시됩니다.</div>';
-}
-$('#peToFe').onclick = () => { $$('#examsw button').forEach(x => x.classList.toggle('on', x.dataset.exam === 'FE')); showTab('study'); };
 
 /* every badge / counter comes from dueItems() / reviewItems() */
 function updateBadges(){
@@ -912,7 +933,7 @@ function explainHTML(q){
   const hb = q.handbookRef || {};
   return `<div class="explain">
     ${e.approach ? `<div class="part approach"><h4>① 접근 전략</h4><div class="small">${mdInline(e.approach)}</div></div>` : ''}
-    ${hb.section ? `<div class="part hb"><h4>② 핸드북 참조 · FE Handbook 10.6</h4>
+    ${hb.section ? `<div class="part hb"><h4>② 핸드북 참조 · ${esc(hb.edition || (EXAM === 'PE' ? 'PE Reference Handbook 2.6' : 'FE Handbook 10.6'))}</h4>
       <div class="small"><b>${esc(hb.section)}</b>${hb.keyword ? ' · ' + esc(hb.keyword) : ''}${hb.page ? ` · p.${hb.page}` : ''}</div></div>` : ''}
     <div class="part"><h4>③ 풀이 단계</h4>${steps || '<div class="small muted">—</div>'}</div>
     ${e.trapNote ? `<div class="part trap"><h4>④ 함정 포인트</h4><div class="small">${mdInline(e.trapNote)}</div></div>` : ''}
@@ -988,21 +1009,26 @@ function renderStudyHome(){
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
-        <h2 style="font-size:14.5px">문제 팩</h2><span class="tiny muted">${PACKS.length}개</span>
+        <h2 style="font-size:14.5px">문제 팩</h2><span class="tiny muted">${EXAM_LABEL[EXAM]}</span>
       </div>
       <div class="topicgrid">
-        ${PACKS.map(p => {
-          const list = qsOfPack(p.id), s = statsOf(list), on = p.id === packId;
+        ${packListFor(EXAM).map(p => {
+          const live = !!p.live;
+          const list = qsOfPack(p.id), s = statsOf(list), on = p.id === packId && live;
           const oc = p.openChapters || null;
           const done = p.id === PP_PACK && oc && oc[1] >= (lastCh || oc[1]) && list.length >= (p.problems || list.length);
-          const sub = (p.id === PP_PACK && oc)
+          const sub = !live ? (p.note || '준비 중')
+            : (p.id === PP_PACK && oc)
             ? `Ch.${oc[0]}~${oc[1]} ${done ? '전권' : '진행 중'} · ${list.length} / ${p.problems}문항`
-            : `${list.length}문항`;
+            : (p.count && p.count !== list.length ? `${list.length} / ${p.count}문항` : `${list.length}문항`);
           const pr = list.length ? Math.round(s.solved / list.length * 100) : 0;
+          if (!live) return `<div class="topic" style="opacity:.7;cursor:default">
+            <div style="flex:1;min-width:0"><div class="nm">${esc(p.short || p.name)}</div>
+              <div class="meta">${esc(sub)}</div></div><span class="badge w">예정</span></div>`;
           return `<button class="topic" data-pack="${p.id}" style="${on ? 'border-color:var(--acc);' : 'opacity:.78'}">
             <div style="flex:1;min-width:0">
               <div class="nm">${on ? '✓ ' : ''}${esc(p.short || p.name)}</div>
-              <div class="meta">${sub} · ${s.solved} 풀이</div>
+              <div class="meta">${esc(sub)} · ${s.solved} 풀이</div>
               <div class="bar"><i style="width:${pr}%"></i></div>
             </div>
             <span class="badge ${on ? 't' : ''}">${on ? '사용 중' : '선택'}</span></button>`;
@@ -1033,7 +1059,7 @@ function renderStudyHome(){
     </div>` : ''}
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
-        <h2 style="font-size:14.5px">과목 필터</h2><span class="tiny muted">14개 · NCEES 지식영역</span>
+        <h2 style="font-size:14.5px">과목 필터</h2><span class="tiny muted">${FILTERS.length}개 · NCEES 지식영역</span>
       </div>
       <div class="topicgrid">
         ${FILTERS.map(f => {
@@ -1174,13 +1200,34 @@ function askReason(qid){
 }
 
 /* ============================================================== EXAM */
-const PLANS = [
+const PLANS_FE = [
   {id: 'sprint25', n: 25, mins: 75,  name: '25문항 스프린트', desc: '1시간 15분 · 감각 유지'},
   {id: 'half50',   n: 50, mins: 150, name: '50문항 하프',      desc: '2시간 30분 · 단일 세션'},
-  {id: 'full100',  n: 100, mins: 160, name: '100문항 풀세트',   desc: '1부 50 + 휴식 + 2부 50 · 각 2시간 40분'}
+  {id: 'full100',  n: 100, mins: 160, twoSession: true, name: '100문항 풀세트',   desc: '1부 50 + 휴식 + 2부 50 · 각 2시간 40분'}
 ];
+const PLANS_PE = [
+  {id: 'pe20', n: 20, mins: 75,  name: '20문항 스프린트', desc: '1시간 15분 · 감각 유지'},
+  {id: 'pe40', n: 40, mins: 150, name: '40문항 하프',      desc: '2시간 30분 · 단일 세션'},
+  {id: 'pe80', n: 80, mins: 215, twoSession: true, name: '80문항 풀세트', desc: '40+40 · 세션당 3시간 35분 · NCEES 형식'}
+];
+const plans = () => EXAM === 'PE' ? PLANS_PE : PLANS_FE;
+// PC 앞에서 쓰는 기존 이름 유지
+const PLANS = PLANS_FE;
 function renderExamHome(){
   if (S.exam){
+    const ex = S.exam.exam || 'FE';
+    if (ex !== EXAM){
+      $('#examRun').classList.add('hidden'); $('#examBreak').classList.add('hidden'); $('#examResult').classList.add('hidden');
+      $('#examHome').classList.remove('hidden');
+      $('#examHome').innerHTML = `<div class="card center" style="padding:24px 16px">
+        <div style="font-size:30px">⏳</div>
+        <h2 style="font-size:15.5px;margin:8px 0 6px">${esc(EXAM_LABEL[ex])} 모의고사가 진행 중이에요</h2>
+        <p class="small muted" style="margin:0 auto;max-width:420px">${esc(S.exam.planName)} · ${S.exam.ids.length}문항. 이어서 풀려면 시험 모드를 바꿔 주세요.</p>
+        <div class="sp"></div>
+        <button class="btn pri" id="exGoOther">${esc(EXAM_LABEL[ex])}로 이어서 하기</button></div>`;
+      $('#exGoOther').onclick = () => { switchExam(ex); showTab('exam'); };
+      return;
+    }
     $('#examHome').classList.add('hidden');
     if (S.exam.paused){ showPauseScreen(); return; }
     if (S.exam.inBreak){ showBreakScreen(); return; }
@@ -1192,9 +1239,10 @@ function renderExamHome(){
   $('#examHome').innerHTML = `
     <div class="card">
       <h2 style="font-size:15.5px">모의고사</h2>
-      <p class="small muted" style="margin:5px 0 11px">실제 FE처럼 타이머·번호판·플래그로 진행합니다. 시험 중에는 핸드북 힌트가 나오지 않아요.</p>
-      ${packId !== BASE_PACK ? `<p class="tiny muted" style="margin:-4px 0 11px">모의고사는 <b>2020 공식 100문항</b>으로 진행됩니다. (지금 과목별 풀기는 ${esc(packInfo(packId).short || packInfo(packId).name)})</p>` : ''}
-      ${PLANS.map(p => `<button class="topic" data-plan="${p.id}" style="margin-bottom:7px">
+      <p class="small muted" style="margin:5px 0 11px">실제 ${EXAM === 'PE' ? 'PE' : 'FE'}처럼 타이머·번호판·플래그로 진행합니다. 시험 중에는 핸드북 힌트가 나오지 않아요.</p>
+      ${EXAM === 'FE' && packId !== BASE_PACK ? `<p class="tiny muted" style="margin:-4px 0 11px">모의고사는 <b>2020 공식 100문항</b>으로 진행됩니다. (지금 과목별 풀기는 ${esc(packInfo(packId).short || packInfo(packId).name)})</p>` : ''}
+      ${EXAM === 'PE' ? `<p class="tiny muted" style="margin:-4px 0 11px">NCEES PE Chemical 형식: 80문항 · 2개 세션 · 선택 휴식. 시험 중에는 PE Reference Handbook 참조만 볼 수 있어요.</p>` : ''}
+      ${plans().map(p => `<button class="topic" data-plan="${p.id}" style="margin-bottom:7px">
         <div style="flex:1"><div class="nm">${p.name}</div><div class="meta">${p.desc}</div></div>
         <span class="badge t">${p.n}문항</span></button>`).join('')}
     </div>
@@ -1220,11 +1268,11 @@ function pickQuestions(n){
   return shuffle(picked).slice(0, n).map(q => q.id);
 }
 function startExam(planId){
-  const plan = PLANS.find(p => p.id === planId) || PLANS[0];
+  const plan = plans().find(p => p.id === planId) || plans()[0];
   const ids = pickQuestions(plan.n);
-  const twoSession = plan.id === 'full100';
+  const twoSession = !!plan.twoSession;
   S.exam = {
-    planId, planName: plan.name, ids, cur: 0,
+    planId, planName: plan.name, ids, cur: 0, exam: EXAM,
     answers: {}, flags: {},
     session: 1, twoSession,
     sessionMins: twoSession ? 160 : plan.mins,
@@ -1434,7 +1482,7 @@ function finishExam(quit, timeUp){
       <button class="btn wide" id="exHome">모의고사 홈</button>
     </div>
     <div class="card">
-      <h3 style="font-size:13.5px;margin-bottom:8px">14개 영역별 점수</h3>
+      <h3 style="font-size:13.5px;margin-bottom:8px">${FILTERS.length}개 영역별 점수</h3>
       ${Object.values(per).sort((a, b) => a.ok / a.n - b.ok / b.n).map(p => {
         const r = Math.round(p.ok / p.n * 100);
         return `<div class="topicbar"><span class="nm" title="${esc(p.name)}">${esc(p.name)}</span>
@@ -1659,7 +1707,7 @@ const R_VALUES = [
   ['1,545', 'ft·lbf/(lbmol·°R)'], ['0.7302', 'ft³·atm/(lbmol·°R)'], ['8.314', 'm³·Pa/(mol·K)']
 ];
 
-const FORMULAS = [
+const FORMULAS_FE = [
   ['Units and Conversion Factors', [
     ['힘과 질량 (g<sub>c</sub>)', '$F=\\dfrac{ma}{g_c}$ · $g_c=32.174\\ \\mathrm{lbm\\cdot ft/(lbf\\cdot s^2)}$'],
     ['온도 변환', '$^\\circ F=1.8(^\\circ C)+32$ · $K=^\\circ C+273.15$ · $^\\circ R=^\\circ F+459.69$'],
@@ -1756,16 +1804,27 @@ function initRef(){
   if (rt) rt.innerHTML = R_VALUES.map(([v, u]) => `<div><span>${u}</span><b>${v}</b></div>`).join('');
   const ts = $('#termSearch');
   if (ts) ts.oninput = renderGlossary;
+  renderRefCards();
+}
+/* 공식 카드 · 개념 카드 · 용어 사전은 활성 시험(FE/PE)에 맞춰 다시 그린다 */
+function renderRefCards(){
+  CONCEPTS = EXAM === 'PE' ? ((DATA.meta || {}).peConcepts || {}) : (DATA.concepts || {});
+  const F = EXAM === 'PE' ? ((DATA.meta || {}).peFormulas || []) : FORMULAS_FE;
   const fx = $('#formulas');
-  if (fx) fx.innerHTML = FORMULAS.map(([title, items]) => `
+  if (fx) fx.innerHTML = F.map(([title, items]) => `
     <details class="fx"><summary>${title}</summary>
       <div class="body">${items.map(([n, f]) => `<p><b>${n}</b><br>${f}</p>`).join('')}</div>
     </details>`).join('');
+  const t1 = $('#refCptTitle');
+  if (t1) t1.textContent = EXAM === 'PE' ? `${FILTERS.length}개 영역 1분 요약 (NCEES PE 출제기준)` : '14개 영역 1분 요약';
+  const t2 = $('#refSecTitle');
+  if (t2) t2.textContent = EXAM === 'PE' ? 'PE Reference Handbook 2.6 섹션별 공식 카드' : '핸드북 10.6 섹션별 공식 카드';
   renderConcepts();
+  tex($('#formulas'));
 }
 
 /* ============================================================== READING AIDS / CONCEPTS */
-const CONCEPTS = DATA.concepts || {};
+let CONCEPTS = DATA.concepts || {};
 const GLOSSARY = [
   ['adiabatic', '단열', '열 출입 없음, Q=0'],
   ['steady-state', '정상상태', '시간에 따라 변하지 않음'],
@@ -1913,6 +1972,7 @@ document.addEventListener('click', e => {
   const img = e.target.closest('img');
   if (!img) return;
   if (img.closest('#lightbox')) return;
+  if (img.closest('.plotwrap')) return;      // 그래프 위 지점 선택이 정답인 문항: 탭은 핀만 찍는다
   openLightbox(img.currentSrc || img.src);
 });
 
@@ -1996,7 +2056,7 @@ let cptFilter = 'all';
 function renderConcepts(){
   const chips = $('#cptFilter');
   if (chips){
-    chips.innerHTML = [['all', '전체 14']].concat(FILTERS.map(f => [f.id, f.name])).map(([k, n]) =>
+    chips.innerHTML = [['all', `전체 ${FILTERS.length}`]].concat(FILTERS.map(f => [f.id, f.name])).map(([k, n]) =>
       `<button class="chip${cptFilter === k ? ' on' : ''}" data-cf="${k}">${esc(n)}</button>`).join('');
     $$('#cptFilter [data-cf]').forEach(b => b.onclick = () => { cptFilter = b.dataset.cf; renderConcepts(); });
   }
@@ -2510,7 +2570,7 @@ function renderAll(){
 }
 window.addEventListener('DOMContentLoaded', () => {
   initRef();
-  renderPePacks();
+  applyExam(EXAM);
   bindKeyboardGuard();
   renderAll();
   sigPrev = stateSig();
@@ -2526,7 +2586,10 @@ window.addEventListener('hashchange', () => {
   if (m && BYID[+m[1]]) openQuestion(+m[1]);
 });
 function openQuestion(id){
-  const q = BYID[id];
+  const q = BYID[id]; if (!q) return;
+  const pk = packOf(q), ex = EXAM_OF_PACK(pk);
+  if (ex !== EXAM) applyExam(ex);
+  if (pk !== packId){ PACKS = packsFor(ex); packId = pk; QS = qsOfPack(pk); S.pack = pk; save(); }
   const f = FILTERS.find(F => F.topics.includes(q.topic)) || FILTERS[0];
   const list = questionsOf(f.id);
   startStudy(f.id, list.findIndex(x => x.id === id));

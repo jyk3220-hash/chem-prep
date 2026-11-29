@@ -1,21 +1,36 @@
 # ChemPrep — FE / PE Chemical 문제은행
 
-FE Chemical 두 개의 문제 팩을 한 앱에서 오갑니다. **662문항**(2020 공식 모의고사 100 + PPI Ch.1~54 전권 562)이 14개 학습 영역에 걸쳐 들어 있고, 도표 172개를 문항에 붙였습니다.
+**FE Chemical**과 **PE Chemical** 두 시험을 한 앱에서 오갑니다. **742문항**이 들어 있고, 도표 191개(FE 172 + PE 19)를 문항에 붙였습니다.
 
-| 팩 | 내용 | 상태 |
-|---|---|---|
-| **2020 공식 모의고사** (`fe-chemical-2020`) | NCEES *FE Chemical Practice Exam* 100문항 | 완료 |
-| **PPI Chapters 1-54** (`fe-chemical-pp`) | PPI *FE Chemical Practice Problems* — 54장·**562문항 전권** (Ch.28은 편집 안내면, 문제 0) | **완료 (전권)** |
+| 시험 | 팩 | 내용 | 상태 |
+|---|---|---|---|
+| FE | **2020 공식 모의고사** (`fe-chemical-2020`) | NCEES *FE Chemical Practice Exam* 100문항 | 완료 |
+| FE | **PPI Chapters 1-54** (`fe-chemical-pp`) | PPI *FE Chemical Practice Problems* — 54장·**562문항 전권** (Ch.28은 편집 안내면, 문제 0) | **완료 (전권)** |
+| PE | **NCEES PE 공식 모의고사** (`pe-chemical-ncees`) | NCEES *PE Chemical Practice Exam* (©2019) **80문항 전 문항** + 공식 정답·해설 | **완료** |
+| PE | PPI PE 모의고사 (`pe-chemical-ppi`) | PPI PE Chemical Practice Exam (52쪽) | 예정 (자리만 확보) |
 
-(PE Chemical 탭은 준비 중 상태로 자리만 잡아 두었습니다.)
+상단 **FE Chemical / PE Chemical** 스위처로 시험을 바꿉니다. PE를 고르면 NCEES PE 공식 모의고사 팩이 바로 열리고, 과목 필터·모의고사·복습·공식 카드가 모두 PE 기준으로 바뀝니다.
 
 ## 현재 상태 (2026-11-29)
+
+### PE Chemical (NCEES 공식 모의고사 80문항)
+
+* **80문항 전 문항** — id **2001~2080**, label `Q1`~`Q80` (FE 기록 `1..100`·`1001..1562`와 충돌 없음 → 기존 학습 기록 100% 보존).
+* **NCEES PE Chemical CBT 출제기준(2020-01-01 시행) 7개 지식영역** 그대로 필터 구성: Mass/Energy Balances · Thermodynamics · Heat Transfer · Chemical Reaction Engineering · Fluids · Mass Transfer · Plant Design and Operation (문항별 하위영역 `subTopic` 표시).
+* 유형: `mcq` 76 · `multi` 1(6지선다) · `match` 1(ISA 기호) · `plot` 1(3성분 선도에 조성 표시) · `numeric` 1(공식 허용범위 2,230–2,250).
+* 문항마다 영문 지문 + 4파트 한글 해설(접근 전략·풀이 단계·함정 포인트·계산기 팁) + **PE Chemical Reference Handbook 2.6 실제 페이지** 참조(80/80 텍스트 대조 통과) + 한글 해석 + 핵심 용어.
+* 도표 **19개**(`assets/pe_ncees_*.png`): PFD, 엔탈피-농도 선도, P-h·h-s 선도, 플랜트 계통도, P-T 상태도, 보일링 곡선 4종(보기 이미지), McCabe-Thiele, Eckert 압력손실 선도, 3성분 선도, 펌프 곡선 2종, 여과 곡선, P&ID, 용기·증발기 도면.
+* 공식 정답키 대조 **80/80** 일치(2번은 허용범위, 62·69번은 정답 표시형).
+* PE 전용 모의고사: **20문항 / 40문항 / 80문항(2부·40+40, 세션당 3시간 35분)** — NCEES 80문항·9시간 형식.
+
+### FE Chemical
 
 * **662문항** = 2020 모의고사 100 + PPI Ch.1~54 562. id 662개 고유, PPI label(`C1-1`~`C54-7`) 562개 고유·중복 0, 장별 번호 1..n 연속.
 * **14개 학습 영역 전부 열림** — Mathematics / Probability and Statistics / Engineering Sciences / Materials Science / Chemistry and Biology / Fluid Mechanics / Thermodynamics / Material and Energy Balances / Heat Transfer / Mass Transfer and Separation / Solids Handling / Chemical Reaction Engineering / Economics+Process Design / Process Control+Safety, Health, and Environment+Ethics.
 * 문항마다 영문 지문 + 4지선다(`mcq` 651 / `multi` 4 / `match` 5 / `numeric` 1 / `plot` 1) + 4파트 해설(접근 전략·풀이 단계·함정 포인트·계산기 팁) + FE Handbook 10.6 참조 + 한글 해석 + 용어 + `detail` 전체 풀이.
 * 도표 **`assets/` 172개**(7.4 MB) — 문항이 참조하는 167개는 모두 존재하고, 나머지 5개는 원문 해설면 크롭입니다.
 * 정답키 대조 **2020 100/100 · PPI 562/562** (PDF SOLUTIONS의 `The answer is (X)`와 1:1).
+* **PE 스크리닝 완료(2026-11-29)**: 80문항 × 3 뷰포트(360×640 / 390×844 / 1280×800) = 240회 렌더에서 KaTeX 오류 0, 콘솔 오류 0, 가로 넘침 0, 이미지 로드 실패 0, 정답 채점 불일치 0.
 * **전수 스크리닝 완료(2026-11-29)**: 데이터 검사(662 id·필수 필드 누락 0·이미지 참조) + 브라우저 렌더 662문항 × 3 뷰포트(360×640 / 390×844 / 1280×800) = **1,986회**에서 KaTeX 오류 0, 마크다운 `**`·표 파이프 잔여 0, 렌더 안 된 `$$` 0, 가로 넘침 0, 이미지 로드 실패 0, 콘솔 오류 0. 이 과정에서 Q19 채점 불가 정답 표기, 수식으로 먹히던 금액 표시, HTML 표 안에 남은 `**` 등을 고쳤습니다.
 
 ## 실행
@@ -42,9 +57,9 @@ cd chem-prep && python3 -m http.server 8777
 | 탭 | 내용 |
 |---|---|
 | **📘 과목별 풀기** (`study`) | **문제 팩 선택**(2020 / PPI) · PPI는 **장(Chapter) 필터**(Ch.1~54, 53개 — 문제 0인 Ch.28 제외) · 14개 영역 필터 · 진행률/정답률 · 즉시 채점 · ①접근 전략 ②핸드북 참조 ③풀이 단계 ④함정 포인트(+계산기 팁) · 문제별 메모 자동 저장 |
-| **⏱ 모의고사** (`exam`) | 25/50/100문항, 100문항은 **1부–휴식–2부**(상태 저장) · 미니 타이머 · 번호판 바텀시트(전체/미응답/응답/깃발) · 플래그 · 14영역 점수표 |
+| **⏱ 모의고사** (`exam`) | FE는 25/50/100문항(100문항은 **1부–휴식–2부**), PE는 20/40/80문항(80문항은 40+40 2부) · 미니 타이머 · 번호판 바텀시트 · 플래그 · 영역별 점수표 |
 | **🔁 오답·복습** (`review`) | 오답·깃발·북마크 자동 수집 · SM-2 간격반복(`❌ 모름` 10분 뒤 / `⭕ 앎` 1→6→×EF) · 틀린 이유 1탭 태그 · 되돌리기 스낵바 1회 |
-| **📐 공식·단위** (`ref`) | `[단위변환]` psia/psig·atm·bar, Btu/kJ/kcal, 유량·점도·온도 · `[공식·개념 요약]` 14개 영역 1분 요약 카드 + 영문 용어 사전(검색) |
+| **📐 공식·단위** (`ref`) | `[단위변환]` psia/psig·atm·bar, Btu/kJ/kcal, 유량·점도·온도 · `[공식·개념 요약]` 시험별 1분 요약 카드(FE 14영역 / PE 7영역) + 핸드북 섹션별 공식 카드(FE 10.6 / PE 2.6) + 영문 용어 사전(검색) |
 
 문제 카드의 지문·한글 해석·접근 전략·풀이 단계 note·함정 포인트·`전체 풀이 자세히 보기`(`q.detail`)는 모두 `mdHTML()`을 거칩니다. 굵게(`**…**`), 기울임, 인라인 코드, `*`·`-`·`1.` 목록, 파이프 표(`| … |`), 빈 줄 문단을 지원하고, `$…$`/`$$…$$` 수식·손으로 쓴 HTML 표·`<img>`·`&#36;` 엔티티는 그대로 보존합니다(문장 속 달러 금액이 수식으로 짝지어지지 않도록 `mny` 처리).
 
