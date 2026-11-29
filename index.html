@@ -1554,7 +1554,7 @@ function renderReview(){
     </div>
     <div id="rvTagHost"></div>
     <div class="card">
-      <div class="qtop"><span class="badge">${esc(qLabel(q))}</span><span class="badge t">${esc(q.topic)}</span>${q.ch ? `<span class="badge">Ch.${q.ch}</span>` : ''}</div>
+      <div class="qtop"><span class="badge">${esc(qLabel(q))}</span><span class="badge t">${esc(q.topic)}</span>${q.ch ? `<span class="badge">Ch.${q.ch}</span>` : ''}${packOf(q) !== BASE_PACK && packOf(q) !== PP_PACK ? '<span class="badge w">PE</span>' : ''}</div>
       ${aidRowHTML(q)}
       <div class="qtext">${mdInline(q.q)}</div>
       ${figureHTML(q)}
@@ -1897,8 +1897,9 @@ const GLOSSARY = [
   ['inerting', '불활성화', 'N₂로 폭발범위 회피']
 ];
 function filterForTopic(topic){ return FILTERS.find(f => f.topics.includes(topic)) || FILTERS[0]; }
-function conceptCardHTML(fid, opts){
-  const c = CONCEPTS[fid]; if (!c) return '';
+function conceptCardHTML(fid, opts, dict){
+  const C = dict || CONCEPTS;
+  const c = C[fid]; if (!c) return '';
   const o = opts || {};
   const label = o.label ? o.label : `📘 ${esc(c.name)} · 1분 요약`;
   return `<details class="cpt"${o.open ? ' open' : ''}>
@@ -1911,9 +1912,13 @@ function conceptCardHTML(fid, opts){
     </div></details>`;
 }
 function conceptBlockHTML(q){
-  const f = filterForTopic(q.topic);
-  if (!CONCEPTS[f.id]) return '';
-  return `<div style="margin-top:9px">${conceptCardHTML(f.id, {open: false, label: `📘 관련 개념 요약 보기 — ${esc(f.name)}`})}</div>`;
+  /* a review card can hold either exam's question, so pick the concept set from the question's pack */
+  const isPe = EXAM_OF_PACK(packOf(q)) === 'PE';
+  const F = isPe ? ((DATA.meta || {}).peFilters || []) : (DATA.filters || []);
+  const C = isPe ? ((DATA.meta || {}).peConcepts || {}) : (DATA.concepts || {});
+  const f = F.find(x => x.topics.includes(q.topic)) || F[0];
+  if (!f || !C[f.id]) return '';
+  return `<div style="margin-top:9px">${conceptCardHTML(f.id, {open: false, label: `📘 관련 개념 요약 보기 — ${esc(f.name)}`}, C)}</div>`;
 }
 function aidRowHTML(q){
   const btns = [];
