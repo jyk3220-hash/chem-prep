@@ -11,12 +11,12 @@
  "batch2": {
   "chapters": [
    1,
-   42
+   44
   ],
-  "problems": 426,
+  "problems": 453,
   "ids": [
    1001,
-   1426
+   1453
   ]
  },
  "filters": [
@@ -804,8 +804,8 @@
    "filter": "reaction",
    "topic": "Chemical Reaction Engineering",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 16,
+   "open": true,
    "startId": 1427,
    "pdfPageRange": "171-178"
   },
@@ -821,8 +821,8 @@
    "filter": "mass",
    "topic": "Mass Transfer and Separation",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 11,
+   "open": true,
    "startId": 1443,
    "pdfPageRange": "179-183"
   },
@@ -999,7 +999,7 @@
  ],
  "totals": {
   "problems": 562,
-  "open": 426,
+  "open": 453,
   "byFilter": {
    "math": 62,
    "stats": 24,

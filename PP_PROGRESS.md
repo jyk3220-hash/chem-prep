@@ -147,23 +147,50 @@ assets/ 총 146개.
 * 360 px 화면에서 긴 수식이 잘리지 않도록 Batch 7 수식은 2~3줄로 나눴고, C42-3의 부피 계산은 HTML 표로 옮겼습니다.
   `check_wide.py`(폭 검사)와 `check_b7.py`(Ch.41~42 전 문항 이미지·KaTeX·넘침 검사)를 함께 추가했습니다.
 
+## 완료: Batch 8 = Ch.43~44 (27문항, id 1427~1453, label C43-1~C44-11)
+
+| 장 | 제목 | PDF | 문항 | id | 영역 |
+|---|---|---|---|---|---|
+| 43 | Reaction Kinetics | p.171–178 | 16 | 1427–1442 | reaction |
+| 44 | Diffusion | p.179–183 | 11 | 1443–1453 | mass |
+
+지도의 장별 문항 수(16·11)가 SOLUTIONS 열의 마지막 번호와 일치해 정정이 필요 없었습니다.
+정답은 PDF SOLUTIONS와 100% 일치 — **453/453**. 8개 배치 누적 **453문항**(562문항 중). 열린 장 43개(Ch.1~27 + Ch.29~44).
+도표 2개 크롭(Batch 8): `pp_c43_q07`(재순환 공정 흐름도), `pp_c44_q10`(2 cm² 파이프 확산 도식). assets/ 총 148개.
+
+### Batch 8 작업 메모
+* Ch.43 Q7은 지면 그림이 stream 2를 $y_{A2}=0.85$로 인쇄했지만, 그 값으로는 수지가 $n_7=0$이 되어 모순입니다.
+  PPI 해설도 0.83을 쓰므로 그림의 연필 교정 흔적을 지우고 해설에서 오식임을 명시했습니다(정답 20 mol/s).
+* Ch.43 Q13 지면 데이터는 완전한 1차가 아니어서 구간별 $k$가 0.024~0.043 min⁻¹로 흔들립니다.
+  PPI처럼 $\ln(C_0/C)$의 기울기(15~20 min: 0.0262, 전 구간 0.0313)로 0.03 min⁻¹을 택했습니다.
+* Ch.43 Q10은 A에 대해 0차($x=0$), B에 대해 1차 → 전체 1차. 화학양론 계수 1,1로 2차라 답하면 함정입니다.
+* Ch.43 Q9는 handbook의 shifting-order 식 $-r_A=k_1C_A/(1+k_2C_A)$를 씁니다(원서는 두 상수를 모두 $k_{ij}$로 오식).
+  지문은 $k_1$·$k_2$로 정리하고 해설에 원서 표기를 밝혔습니다.
+* Ch.43 Q10·Q13·Q16의 표는 지문에 HTML `<table class="tbl">`로 넣었습니다(Q16은 모바일 폭 때문에 세로 2열 표).
+  지문은 마크다운 표를 렌더하지 않으므로 반드시 HTML로 써야 합니다.
+* Ch.44 Q3은 표면압(101 kPa)과 스파저 깊이 압력(146 kPa)의 **평균 124 kPa**를 써야 11 mg/L가 됩니다.
+* Ch.44 Q4는 스파저 10기의 전달인자를 합쳐 $K_La=0.68$ h⁻¹로 계산(1기만 쓰면 390 min).
+* Ch.44 Q10은 mol/L→mol/m³, cm²→m², mm→m 단위 환산이 전부 필요합니다.
+* `test_app.py`의 "빈 영역" 검사는 reaction 필터가 열리면서 design 필터(Ch.49~50)로 바꿨습니다.
+
 ## 다음 배치
 
-**Batch 8 = Ch.43~44 (PDF p.171~183, 27문항)** — Reaction Kinetics / Diffusion
+**Batch 9 = Ch.45~46 (PDF p.184~192, 18문항)** — Vapor-Liquid/Gas-Liquid Separation / Solid-Liquid Processes
 
 | 장 | 제목 | PDF | 문항 | 영역 |
 |---|---|---|---|---|
-| 43 | Reaction Kinetics | p.171–178 | 16 | reaction |
-| 44 | Diffusion | p.179–183 | 11 | mass |
+| 45 | Vapor-Liquid and Gas-Liquid Separation Processes | p.184–190 | 16 | mass |
+| 46 | Solid-Liquid Processes | p.191–192 | 2 | mass |
 
 작업 순서:
-1. `data/pp_c43.py`, `pp_c44.py` 추가 (pp_c41.py와 같은 형식: Q / HB / TRAP / CALC / KO)
+1. `data/pp_c45.py`, `pp_c46.py` 추가 (pp_c43.py와 같은 형식: Q / HB / TRAP / CALC / KO)
 2. `data/pp_build.py`의 import·CHAPTER_MODULES에 추가
 3. `data/pp_answer_key.json`에 장별 정답 추가
 4. `python3 data/build_data.py && python3 data/pp_build.py && python3 verify_extract.py && python3 test_app.py`
-   (`test_app.py`의 열린 장 수 검사는 Batch 7에서 `nch != 41`로 올려 두었습니다. Batch 8 후엔 `nch != 43`.)
+   (`test_app.py`의 열린 장 수 검사는 Batch 8에서 `nch != 43`으로 올려 두었습니다. Batch 9 후엔 `nch != 45`.)
+   `test_app.py`의 빈 영역 검사는 `data-filter="design"`(Ch.49~50)을 씁니다 — 그 장이 열리면 다른 미개장 필터로 바꾸세요.
    책 전체 문항 수는 562 그대로입니다 — 장별 문항 수를 고치면 함께 갱신하세요.
-   `python3 check_b7.py`(장 번호만 바꿔 재사용)와 `python3 check_wide.py`로 새 배치를 눈으로 확인할 수 있습니다.
+   `python3 check_b8.py`(장 번호만 바꿔 재사용)와 `python3 check_wide.py`로 새 배치를 눈으로 확인할 수 있습니다.
 5. index.html·questions.js·assets를 `../chem-prep-repo`로 복사 → commit → push → Pages 200 확인
 
 **주의**: 지도의 장별 문항 수는 '문제 지면의 마지막 번호' 기준이라, 문제 번호가 해설면으로 넘어간 장은
@@ -200,3 +227,9 @@ assets/ 총 146개.
 * Ch.38 Q7: 지문의 "Norton equivalent voltage"와 달리 보기 (C)는 $I_N$으로 표기되어 있습니다. 같은 등가회로($V_N=5$ V, $R_N=5\ \Omega$).
 * Ch.39 Q9(열전자 방출)는 FE Handbook에 해당 항목이 없어 가장 가까운 "Current"(p.362)를 참조로 두었습니다.
 * Ch.38 이후 id는 Batch 6의 문항 수 정정(+4)으로 1~4 밀렸습니다(Ch.41부터는 1402~). Ch.1~35는 불변.
+* Ch.43 Q7: 지면 그림의 stream 2가 $y_{A2}=0.85$인데, 그 값으로는 $n_7=0$이라 모순입니다. PPI 해설도 0.83을 쓰며,
+  정답 20 mol/s는 0.83 기준입니다(그림의 연필 교정 흔적은 에셋에서 지웠습니다).
+* Ch.43 Q9: 원서 지문은 1차·2차 속도상수를 모두 $k_{ij}$로 인쇄합니다. 지문은 $k_1$·$k_2$로 정리했습니다.
+* Ch.43 Q13: 지면의 농도 데이터는 구간별 $k$가 0.024~0.043 min⁻¹로 흔들립니다(완전한 1차 데이터가 아님).
+  PPI처럼 $\ln(C_0/C)$ 기울기(0.026~0.031)로 0.03 min⁻¹을 택했습니다.
+* Ch.44 Q3은 평균 압력(124 kPa)을 써야 11 mg/L가 됩니다. 표면압만 쓰면 8, 저면압만 쓰면 11.6 mg/L입니다.
