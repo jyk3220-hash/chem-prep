@@ -118,22 +118,52 @@ Q14 정상상태 회로, Q15 파형, Q16 스위치 회로). C40은 도표 없음
 * Ch.39 Q14: 직류 정상상태에서 $L$은 단락, $C$는 개방 — 4 A가 5 Ω 두 갈래로 2 A씩, $V_C=4$ V.
 * Ch.40 Q3: 지문은 "1000 rpm·0.05 Wb에서의 새 전압"을 묻고(정답 50 V), 속도를 묻는 문제가 아닙니다.
 
+## 완료: Batch 7 = Ch.41~42 (25문항, id 1402~1426, label C41-1~C42-11)
+
+| 장 | 제목 | PDF | 문항 | id | 영역 |
+|---|---|---|---|---|---|
+| 41 | Material Properties and Testing | p.162–166 | 14 | 1402–1415 | materials |
+| 42 | Engineering Materials | p.167–170 | 11 | 1416–1426 | materials |
+
+지도의 장별 문항 수(14·11)가 SOLUTIONS 열의 마지막 번호와 일치해 정정이 필요 없었습니다.
+정답은 PDF SOLUTIONS와 100% 일치 — **426/426**. 7개 배치 누적 **426문항**(562문항 중). 열린 장 41개(Ch.1~27 + Ch.29~42).
+도표 13개 크롭(Batch 7): C41 8개(Q1 단순 응력-변형률 선도, Q6 값이 표시된 선도, Q7 S-N 곡선,
+Q10 응력-변형률 선도, Q11 병렬 2재료 시편, Q12 직렬 2재료 시편, Q13 내부 균열 판, Q14 A~D점 선도),
+C42 5개(Q1 네 가지 냉각곡선 4패널, Q2 상태도 C·E·A·G·B·D·F, Q6 Zn/Cu 전지, Q7 상태도, Q11 wt% 축 상태도).
+assets/ 총 146개.
+
+### Batch 7 작업 메모
+* Ch.41 Q1·Q7은 "그림이 무엇을 나타내는가"형 문항이라 보기 없이도 풀리지만, 원서 보기 4개를 그대로 옮겼습니다.
+* Ch.41 Q6: 파단점의 총 변형률 0.28이 아니라 **선형부와 평행하게 그은 선이 만나는 0.25**가 영구변형률입니다(정답 25%).
+  보기에 28%를 넣어 둔 함정이므로 해설에서 두 값을 구분했습니다.
+* Ch.41 Q7: 40 MPa 점근선은 피로한도 = 내구한도(같은 값의 두 이름). 비례한도·항복응력(III·IV)은 인장곡선의 값입니다.
+* Ch.41 Q10: 선형부의 (150 MPa, 0.00075)를 써야 200 GPa. 항복부 (250 MPa, 0.0013)을 쓰면 192 GPa입니다.
+* Ch.41 Q12: 직렬이므로 응력이 같고 변형률은 탄성계수에 반비례(ε_A = ε_B/2). 길이 10 cm·5 cm는 함정입니다
+  (총 신장량은 오히려 서로 같아집니다).
+* Ch.41 Q13: 내부 균열은 전체 폭의 절반 a = 6.5 mm, Y = 1 → 169 MPa. 13 mm를 그대로 쓰면 120 MPa로 어긋납니다.
+* Ch.42 Q5: 온도가 일정하므로 F = C − P + 1 = 0. 일반식(−P+2)을 쓰면 1이 나옵니다.
+* Ch.42 Q10: Au는 Fe보다 귀(비활성)하여 틈에서 Fe를 아노드로 만들어 부식을 촉진합니다. Zn·Al·Mg는 희생양극.
+* Ch.42 Q11: 800°C 지렛대법칙에서 액상 60 wt%·고상 80 wt% 사이의 70 wt% → 고상분율 50%.
+* 360 px 화면에서 긴 수식이 잘리지 않도록 Batch 7 수식은 2~3줄로 나눴고, C42-3의 부피 계산은 HTML 표로 옮겼습니다.
+  `check_wide.py`(폭 검사)와 `check_b7.py`(Ch.41~42 전 문항 이미지·KaTeX·넘침 검사)를 함께 추가했습니다.
+
 ## 다음 배치
 
-**Batch 7 = Ch.41~42 (PDF p.162~170, 25문항)** — Materials Science
+**Batch 8 = Ch.43~44 (PDF p.171~183, 27문항)** — Reaction Kinetics / Diffusion
 
 | 장 | 제목 | PDF | 문항 | 영역 |
 |---|---|---|---|---|
-| 41 | Material Properties and Testing | p.162–166 | 14 | materials |
-| 42 | Engineering Materials | p.167–170 | 11 | materials |
+| 43 | Reaction Kinetics | p.171–178 | 16 | reaction |
+| 44 | Diffusion | p.179–183 | 11 | mass |
 
 작업 순서:
-1. `data/pp_c41.py`, `pp_c42.py` 추가 (pp_c40.py와 같은 형식: Q / HB / TRAP / CALC / KO)
+1. `data/pp_c43.py`, `pp_c44.py` 추가 (pp_c41.py와 같은 형식: Q / HB / TRAP / CALC / KO)
 2. `data/pp_build.py`의 import·CHAPTER_MODULES에 추가
 3. `data/pp_answer_key.json`에 장별 정답 추가
 4. `python3 data/build_data.py && python3 data/pp_build.py && python3 verify_extract.py && python3 test_app.py`
-   (`test_app.py`의 열린 장 수 검사는 Batch 6에서 `nch != 39`로 올려 두었습니다. Batch 7 후엔 `nch != 41`.)
-   책 전체 문항 수는 현재 562로 `verify_extract.py`에 들어 있습니다 — 장별 문항 수를 고치면 함께 갱신하세요.
+   (`test_app.py`의 열린 장 수 검사는 Batch 7에서 `nch != 41`로 올려 두었습니다. Batch 8 후엔 `nch != 43`.)
+   책 전체 문항 수는 562 그대로입니다 — 장별 문항 수를 고치면 함께 갱신하세요.
+   `python3 check_b7.py`(장 번호만 바꿔 재사용)와 `python3 check_wide.py`로 새 배치를 눈으로 확인할 수 있습니다.
 5. index.html·questions.js·assets를 `../chem-prep-repo`로 복사 → commit → push → Pages 200 확인
 
 **주의**: 지도의 장별 문항 수는 '문제 지면의 마지막 번호' 기준이라, 문제 번호가 해설면으로 넘어간 장은

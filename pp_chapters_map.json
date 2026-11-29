@@ -11,12 +11,12 @@
  "batch2": {
   "chapters": [
    1,
-   40
+   42
   ],
-  "problems": 401,
+  "problems": 426,
   "ids": [
    1001,
-   1401
+   1426
   ]
  },
  "filters": [
@@ -770,8 +770,8 @@
    "filter": "materials",
    "topic": "Materials Science",
    "note": "Stress-strain, hardness, fatigue, fracture toughness — FE Materials Science.",
-   "count": 0,
-   "open": false,
+   "count": 14,
+   "open": true,
    "startId": 1402,
    "pdfPageRange": "162-166"
   },
@@ -787,8 +787,8 @@
    "filter": "materials",
    "topic": "Materials Science",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 11,
+   "open": true,
    "startId": 1416,
    "pdfPageRange": "167-170"
   },
@@ -999,7 +999,7 @@
  ],
  "totals": {
   "problems": 562,
-  "open": 401,
+  "open": 426,
   "byFilter": {
    "math": 62,
    "stats": 24,
