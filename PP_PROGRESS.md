@@ -53,6 +53,30 @@
 `pp_c25_q03`(막계수 포함 복합벽), `pp_c25_q05`(2층 벽 단면), `pp_c25_q08`(A·B 2층 벽),
 `pp_c25_q09`(단열 파이프 단면), `pp_c27_q02`(동심 원통 복사). Batch 1~3의 61개와 합쳐 assets/ 총 68개.
 
+## 완료: Batch 5 = Ch.29~35 (64문항, id 1283~1346, label C29-1~C35-10)
+
+| 장 | 제목 | PDF | 문항 | id | 영역 |
+|---|---|---|---|---|---|
+| 29 | Trusses | p.108–111 | 6 | 1283–1288 | engsci |
+| 30 | Pulleys, Cables, and Friction | p.112–114 | 6 | 1289–1294 | engsci |
+| 31 | Centroids and Moments of Inertia | p.115–122 | 13 | 1295–1307 | engsci |
+| 32 | Indeterminate Statics | p.123–124 | 4 | 1308–1311 | engsci |
+| 33 | Kinematics | p.125–129 | 15 | 1312–1326 | engsci |
+| 34 | Kinetics | p.130–134 | 10 | 1327–1336 | engsci |
+| 35 | Kinetics of Rotational Motion | p.135–138 | 10 | 1337–1346 | engsci |
+
+Ch.28 Transport Phenomena(p.107)는 편집자 안내면(0문항)이라 건너뛰었으므로 열린 장은 Ch.1~27 + Ch.29~35 = **34개**입니다.
+정답은 PDF SOLUTIONS와 100% 일치 — **346/346**. 5개 배치 누적 **346문항**(558문항 중).
+도표 37개 크롭(Batch 5): C29 6개(`q01`~`q06` 트러스·브레이스·캔틸레버), C30 5개(`q01`~`q05` 경사·상자·파이프·케이블·풀리),
+C31 13개(복합형상·원·I형·앵글·T형·원호·삼각·개구부), C32 4개(고정단 보 3개·트러스), C34 5개(경사블록·원판·플라이휠·원통),
+C35 4개(링크기구·슬라이더·핀 막대 2개). assets/ 총 105개.
+
+### Batch 5 작업 메모
+* Ch.33은 도표가 전혀 없습니다(전부 수식·서술형). Ch.30 Q6·Ch.33 전 문항·Ch.35 대부분도 도표 없음.
+* Ch.29 Q1·Ch.32 Q1~Q3은 고정단 모멘트(FEM)와 반력의 부호 규약이 핵심이라 해설에 $\Sigma M_A$·$\Sigma M_B$를 모두 보여 줍니다.
+* Ch.32 Q4는 단위하중법 표(8부재)를 HTML `<table class="tbl">`로 옮기고 120 m·kN → 0.12 cm 환산을 명시했습니다.
+* Ch.35 Q7·Q10은 $I_{CG}$와 평행축 정리로 $I_C=7ML^2/48$을 유도하는 과정을 단계로 나눴습니다.
+
 ### Batch 4 작업 메모
 * 지면의 표 5개는 HTML `<table class="tbl">`로 옮김: C22-12·C22-14(반응열·비열표), C25-13·C26-2·C26-11(물성치표).
 * 구조식 보기(C23-5)는 이미지 대신 축약 구조식 + KaTeX로 표기(휴대폰에서 확대 없이 읽히도록).
@@ -62,27 +86,23 @@
 
 ## 다음 배치
 
-**Batch 5 = Ch.29~35 (PDF p.108~138)** — Engineering Sciences (Trusses ~ Kinetics of Rotational Motion)
+**Batch 6 = Ch.36~40 (PDF p.139~161, 51문항)** — Engineering Sciences (Energy and Work ~ Rotating Machines)
 
 | 장 | 제목 | PDF | 문항 | 영역 |
 |---|---|---|---|---|
-| 29 | Trusses | p.108–111 | 6 | engsci |
-| 30 | Pulleys, Cables, and Friction | p.112–114 | 6 | engsci |
-| 31 | Centroids and Moments of Inertia | p.115–122 | 13 | engsci |
-| 32 | Indeterminate Statics | p.123–124 | 4 | engsci |
-| 33 | Kinematics | p.125–129 | 15 | engsci |
-| 34 | Kinetics | p.130–134 | 10 | engsci |
-| 35 | Kinetics of Rotational Motion | p.135–138 | 10 | engsci |
-
-Ch.28 Transport Phenomena(p.107)는 편집자 안내면(0문항)이므로 건너뜁니다.
+| 36 | Energy and Work | p.139–143 | 12 | engsci |
+| 37 | Electrostatics | p.144–147 | 10 | engsci |
+| 38 | Direct-Current Circuits | p.148–153 | 11 | engsci |
+| 39 | Alternating-Current Circuits | p.154–159 | 13 | engsci |
+| 40 | Rotating Machines | p.160–161 | 5 | engsci |
 
 작업 순서:
-1. `data/pp_c29.py` … 모듈 추가 (pp_c25.py와 같은 형식: Q / HB / TRAP / CALC / KO)
+1. `data/pp_c36.py` … 모듈 추가 (pp_c35.py와 같은 형식: Q / HB / TRAP / CALC / KO)
 2. `data/pp_build.py`의 import·CHAPTER_MODULES에 추가
 3. `data/pp_answer_key.json`에 장별 정답 추가
 4. `python3 data/build_data.py && python3 data/pp_build.py && python3 verify_extract.py && python3 test_app.py`
    (verify는 "부분 추출 금지" 규칙을 검사하므로 장 경계에서 끊어야 통과)
-   (`test_app.py`의 열린 장 수 검사는 Batch 4에서 `nch != 27`로 올려 두었습니다. Batch 5 후 `nch != 35`로.)
+   (`test_app.py`의 열린 장 수 검사는 Batch 5에서 `nch != 34`로 올려 두었습니다. Batch 6 후엔 `nch != 39`.)
 5. index.html·questions.js·assets를 `../chem-prep-repo`로 복사 → commit → push → Pages 200 확인
 
 ## 알려진 특이사항
@@ -103,3 +123,11 @@ Ch.28 Transport Phenomena(p.107)는 편집자 안내면(0문항)이므로 건너
 * Ch.26 Q9은 지문에 없는 $h_{fg}$를 증기표에서 찾아야 합니다(110°C, 2230.2 kJ/kg).
 * 장별 문항 수는 각 장 마지막 SOLUTIONS 면의 최대 문항 번호로 확인.
   Ch.21~27 합계는 82문항이며, 4개 배치 누적 282문항입니다(558문항 중).
+* Ch.29 Q6: 원서 지문의 탄성계수 42.0 GPa과 반지름 1.25 cm를 그대로 쓰고, 좌굴하중 $P_{cr}=\pi^2EI/(KL)^2$에 $I=\pi r^4/4$를 대입합니다.
+* Ch.30 Q1: 지문의 "34° incline"은 그림과 함께 읽어야 합니다(수평 기준 각).
+* Ch.32 Q2·Q3: 고정단 모멘트는 $Pab^2/L^2$ — $a$는 A에서 가까운 쪽, $b$는 먼 쪽입니다.
+* Ch.32 Q4: 원서 해설은 120 m·kN을 cm 단위로 환산해 0.12 cm를 얻습니다. 지문의 20 kN은 우측 반력 $S=10$ kN과 구분해야 합니다.
+* Ch.33 Q2: 지문의 530 m는 원서 해설에서 쓰이지 않습니다(25 s 동안 실제 이동거리는 약 320 m).
+  정답 (A) 31 km/h는 "25 s 감속 후 속도"로만 성립하므로 해설에 그 점을 명시했습니다.
+* Ch.34 Q7: 수평력 383 N의 수직성분($F\sin\phi$)이 수직항력을 키워 마찰을 크게 만듭니다. 이 항을 빼면 감속이 작아져 거리가 짧아집니다.
+* Ch.35 Q4: 순간중심까지 거리 $OB=4$ m(링크 길이 5 m가 아님)를 써야 12.5 rad/s가 됩니다.

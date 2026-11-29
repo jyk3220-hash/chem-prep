@@ -11,12 +11,12 @@
  "batch2": {
   "chapters": [
    1,
-   27
+   35
   ],
-  "problems": 282,
+  "problems": 346,
   "ids": [
    1001,
-   1282
+   1346
   ]
  },
  "filters": [
@@ -566,8 +566,8 @@
    "filter": "engsci",
    "topic": "Engineering Sciences",
    "note": "Trusses and frames — FE Engineering Sciences (statics).",
-   "count": 0,
-   "open": false,
+   "count": 6,
+   "open": true,
    "startId": 1283,
    "pdfPageRange": "108-111"
   },
@@ -583,8 +583,8 @@
    "filter": "engsci",
    "topic": "Engineering Sciences",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 6,
+   "open": true,
    "startId": 1289,
    "pdfPageRange": "112-114"
   },
@@ -600,8 +600,8 @@
    "filter": "engsci",
    "topic": "Engineering Sciences",
    "note": "Centroids, moments of inertia, radius of gyration — FE Engineering Sciences (statics).",
-   "count": 0,
-   "open": false,
+   "count": 13,
+   "open": true,
    "startId": 1295,
    "pdfPageRange": "115-122"
   },
@@ -617,8 +617,8 @@
    "filter": "engsci",
    "topic": "Engineering Sciences",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 4,
+   "open": true,
    "startId": 1308,
    "pdfPageRange": "123-124"
   },
@@ -634,8 +634,8 @@
    "filter": "engsci",
    "topic": "Engineering Sciences",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 15,
+   "open": true,
    "startId": 1312,
    "pdfPageRange": "125-129"
   },
@@ -651,8 +651,8 @@
    "filter": "engsci",
    "topic": "Engineering Sciences",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 10,
+   "open": true,
    "startId": 1327,
    "pdfPageRange": "130-134"
   },
@@ -668,8 +668,8 @@
    "filter": "engsci",
    "topic": "Engineering Sciences",
    "note": "",
-   "count": 0,
-   "open": false,
+   "count": 10,
+   "open": true,
    "startId": 1337,
    "pdfPageRange": "135-138"
   },
@@ -999,7 +999,7 @@
  ],
  "totals": {
   "problems": 558,
-  "open": 282,
+  "open": 346,
   "byFilter": {
    "math": 62,
    "stats": 24,
