@@ -1,17 +1,27 @@
 # ChemPrep — FE / PE Chemical 문제은행
 
-**FE Chemical**과 **PE Chemical** 두 시험을 한 앱에서 오갑니다. **742문항**이 들어 있고, 도표 191개(FE 172 + PE 19)를 문항에 붙였습니다.
+**FE Chemical**과 **PE Chemical** 두 시험을 한 앱에서 오갑니다. **822문항**이 들어 있고, 도표 237개(FE 172 + PE 19 + PPI PE 46)를 문항에 붙였습니다.
 
 | 시험 | 팩 | 내용 | 상태 |
 |---|---|---|---|
 | FE | **2020 공식 모의고사** (`fe-chemical-2020`) | NCEES *FE Chemical Practice Exam* 100문항 | 완료 |
 | FE | **PPI Chapters 1-54** (`fe-chemical-pp`) | PPI *FE Chemical Practice Problems* — 54장·**562문항 전권** (Ch.28은 편집 안내면, 문제 0) | **완료 (전권)** |
 | PE | **NCEES PE 공식 모의고사** (`pe-chemical-ncees`) | NCEES *PE Chemical Practice Exam* (©2019) **80문항 전 문항** + 공식 정답·해설 | **완료** |
-| PE | PPI PE 모의고사 (`pe-chemical-ppi`) | PPI PE Chemical Practice Exam (52쪽) | 예정 (자리만 확보) |
+| PE | **PPI PE 모의고사** (`pe-chemical-ppi`) | PPI *PE Chemical Practice Exam* (52쪽) Morning 40 + Afternoon 40 = **80문항 전 문항** + 공식 정답표 | **완료** |
 
-상단 **FE Chemical / PE Chemical** 스위처로 시험을 바꿉니다. PE를 고르면 NCEES PE 공식 모의고사 팩이 바로 열리고, 과목 필터·모의고사·복습·공식 카드가 모두 PE 기준으로 바뀝니다.
+상단 **FE Chemical / PE Chemical** 스위처로 시험을 바꿉니다. PE에는 **NCEES 공식 모의고사**와 **PPI 모의고사** 두 팩이 있고, 고른 팩에 따라 모의고사 출제 범위도 그 팩으로 바뀝니다(20/40/80문항). 과목 필터·복습·공식 카드는 PE 기준으로 동작합니다.
 
 ## 현재 상태 (2026-11-29)
+
+### PE Chemical (PPI 모의고사 80문항 — 2026-11-30 추가)
+
+* **80문항 전 문항** — id **3001~3080**, label `PP1`~`PP80`, `session` = Morning(1~40) / Afternoon(41~80).
+* 공식 정답표(책자 인쇄 28쪽)와 문항별 해설의 `The answer is (X)`를 **양쪽에서 대조해 80/80 일치**. 인쇄 정답표의 일부 버블은 판독이 갈려 계산·해설로 확정했습니다(30번 0.21 mg/L, 38번 100 m², 46번 190 lbm, 61번 1.8×10⁴ ft³, 73번 8.4 m).
+* 유형: `mcq` 74 · `multi` 2(42·80) · `match` 2(33 밸브 기호·60 용기 기호) · `plot` 2(18·27 도표 위 표시).
+* 12·14번은 책자에서 **빈칸 채우기**(정답 sensor / loop)인데 앱에 텍스트 입력형이 없어 같은 ISA 용어 4지선다로 옮겼습니다.
+* 문항마다 영문 지문 + 4파트 한글 해설 + PE Reference Handbook 2.6 실제 페이지 + 한글 해석 + 핵심 용어.
+* 도표 **46개**(`assets/pe_ppi_*.png`, 300 dpi): 벤추리·연소실·증류탑·3성분 선도·냉동사이클·배관계·밸브/용기 기호 등. 테두리 2 px 흰 여백 검사로 잘린 획·라벨이 없음을 확인했습니다.
+* **검증**: `verify_ppi_pe.py`(스키마·정답 80/80·도표) + `test_ppi_pe.py` 80문항 × 3 뷰포트(360×640 / 390×844 / 1280×800)에서 KaTeX 오류 0, 콘솔 오류 0, 가로 넘침 0, 이미지 로드 실패 0, 채점 불일치 0.
 
 ### PE Chemical (NCEES 공식 모의고사 80문항)
 
@@ -130,6 +140,9 @@ python3 data/pp_build.py       # PPI Ch.1~54 562문항 병합 + 54장 맵(meta.p
 python3 verify_extract.py      # 662문항 스키마·이미지·LaTeX·정답 대조(2020 100/100 · PPI 562/562)
 python3 test_app.py            # Playwright 360×640 / 390×844 / 1280×800 E2E (+팩 전환·장 필터)
 python3 test_sync.py           # 비공개 Gist 동기화 E2E (모의 api.github.com: 생성·병합·디바운스·오류·해제)
+python3 verify_ppi_pe.py       # PPI PE 80문항 스키마·정답표 80/80·도표 테두리 검사
+python3 test_ppi_pe.py         # PPI PE 80문항 × 3 뷰포트 렌더·채점·도표·KaTeX
+python3 test_fe_smoke.py       # FE 회귀 스모크(팩·필터·표본 문항·모의고사 플랜)
 python3 screen_data.py         # 데이터 전수 스크리닝(고유 id·label·필수 필드·정답키·이미지 참조)
 python3 screen_browser.py --viewports 390x844   # 662문항 렌더 전수(뷰포트당 ~4분, 3개 뷰포트 = 1,986회)
 python3 probe_money.py         # 금액이 수식으로 먹히는 곳 탐지

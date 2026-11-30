@@ -466,6 +466,9 @@ const packListFor = ex => (ALL_PACKS[ex] || []);
 const defaultPackOf = ex => (packsFor(ex)[0] || {}).id;
 const packOf = q => q.pack || BASE_PACK;
 const qsOfPack = pid => QS_ALL.filter(q => packOf(q) === pid);
+/* PE has two live packs (NCEES official + PPI), so the mock exam follows the
+   pack the student picked; FE keeps the 2020 official 100-question paper. */
+const examPoolOf = (ex, pid) => ex === 'PE' ? qsOfPack(pid) : qsOfPack(defaultPackOf(ex));
 let packId = BASE_PACK;
 let QS = [];                       // questions of the active pack (set after S loads)
 let EQ = [];                       // exam pool: the live pack(s) of the active exam
@@ -659,7 +662,7 @@ function applyExam(ex){
   PACKS = packsFor(EXAM);
   FILTERS = filtersFor(EXAM);
   TOPICS = topicsFor(EXAM);
-  EQ = qsOfPack(defaultPackOf(EXAM));
+  EQ = examPoolOf(EXAM, packId);
   $$('#examsw button').forEach(b => b.classList.toggle('on', b.dataset.exam === EXAM));
   cptFilter = 'all';
   renderRefCards();
@@ -673,13 +676,14 @@ EXAM = packId ? EXAM_OF_PACK(packId) : 'FE';
 PACKS = packsFor(EXAM); FILTERS = filtersFor(EXAM); TOPICS = topicsFor(EXAM);
 packId = packId || defaultPackOf(EXAM);
 QS = qsOfPack(packId);
-EQ = qsOfPack(defaultPackOf(EXAM));
+EQ = examPoolOf(EXAM, packId);
 function setPack(pid){
   const ex = EXAM_OF_PACK(pid);
   if (ex !== EXAM) applyExam(ex);
   PACKS = packsFor(ex);
   if (!PACKS.some(p => p.id === pid)) return;
   packId = pid; S.pack = pid; QS = qsOfPack(pid);
+  EQ = examPoolOf(ex, pid);
   S.pos = {pack: pid, filter: 'all', idx: 0};
   save();
   study = {filterId: null, idx: 0};
