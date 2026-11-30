@@ -484,6 +484,9 @@ function qBadges(q){
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Step formulas are pure LaTeX ($…$ / $$…$$): keep & and < > from being parsed as
+   HTML so KaTeX still receives the original characters. */
+const escMath = s => String(s ?? '').replace(/&(?!(?:#?\w+);)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const now = () => Date.now();
 const DAY = 86400000;
 function endOfToday(){ const d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime(); }
@@ -931,7 +934,7 @@ function explainHTML(q){
   const steps = (e.steps || []).map((s, i) => `
     <div class="step"><span class="n">${i + 1}</span><div class="b">
       ${s.title ? `<div class="t">${mdInline(s.title)}</div>` : ''}
-      ${s.formula ? `<div>${s.formula}</div>` : ''}
+      ${s.formula ? `<div>${escMath(s.formula)}</div>` : ''}
       ${s.note ? `<div class="nm">${mdHTML(s.note)}</div>` : ''}
     </div></div>`).join('');
   const hb = q.handbookRef || {};
@@ -941,7 +944,7 @@ function explainHTML(q){
       <div class="small"><b>${esc(hb.section)}</b>${hb.keyword ? ' · ' + esc(hb.keyword) : ''}${hb.page ? ` · p.${hb.page}` : ''}</div></div>` : ''}
     <div class="part"><h4>③ 풀이 단계</h4>${steps || '<div class="small muted">—</div>'}</div>
     ${e.trapNote ? `<div class="part trap"><h4>④ 함정 포인트</h4><div class="small">${mdInline(e.trapNote)}</div></div>` : ''}
-    ${e.calcTip ? `<div class="part"><h4>🧮 계산기 팁</h4><div class="small">${e.calcTip}</div></div>` : ''}
+    ${e.calcTip ? `<div class="part"><h4>🧮 계산기 팁</h4><div class="small">${mdInline(e.calcTip)}</div></div>` : ''}
     ${q.detail ? `<details class="more"><summary>전체 풀이 자세히 보기 ▾</summary><div class="sol">${mdHTML(q.detail)}</div></details>` : ''}
     ${q.solImg ? `<div class="figwrap" style="margin-top:8px"><img src="${q.solImg}" alt="solution figure" style="max-width:100%;border:1px solid var(--line);border-radius:10px;background:#fff"></div>` : ''}
     ${conceptBlockHTML(q)}
