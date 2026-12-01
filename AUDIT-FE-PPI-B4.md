@@ -172,7 +172,7 @@
 |---|---|
 | `audit_katex.py` | **822문항 스캔, hits 0, 콘솔 오류 0** |
 | `test_app.py` | **OK — 360/390/1280, 822문항, 0 note** |
-| `test_pe.py` | 80문항 × 360x640 / 390x844 / 1280x800 — 8절 참조 |
+| `test_pe.py` | **OK — 80문항 × 360x640 / 390x844 / 1280x800, note 0** (`--only`로 뷰포트별 3회 실행, 아래 8절) |
 | `test_sync.py` | **OK — 비공개 Gist 동기화 전 과정** |
 | 정답 재검증 스크립트 | 원서 정답 문자열(161자)과 `ans` 전수 비교 → **불일치 0** |
 | 화면 확인 | `#q=1418`(C42-3 표)·`1422`(C42-7 보기)·`1449`(C44-7)·`1451`(C44-9)·`1453`(C44-11)·`1479`(C47-8)·`1505`(C49-5 표)·`1525`(C50-18 표)·`1426`(C42-11)·`1431`(C43-5) 렌더: 콘솔 오류 0, 표·수식 정상 (`_audit_b4/shots/`) |
@@ -196,10 +196,15 @@
 
 ## 8. 배포
 
-* 커밋 **`1a5b6f0`** — `work/chem-prep-clone` `main` 푸시 완료
-* `git hash-object questions.js` = `git rev-parse origin/main:questions.js` = **`__BLOB__`** (로컬·원격 blob 동일)
-* `questions.js` SHA-256 = **`__SHA__`**
-* GitHub Pages: 저장소가 `private: true`인 상태라 `https://jyk3220-hash.github.io/chem-prep/` 는 여전히 404 — 배치 3과 같은 계정 전체 조건이며, 저장소를 public으로 되돌리면 그대로 반영된다. (공개 여부는 사용자가 정할 일이라 바꾸지 않았다.)
+* 커밋 **`0490c70`** — `work/chem-prep-clone` `main` 푸시 완료 (`f68830e..0490c70`)
+* `git hash-object questions.js` = `git rev-parse origin/main:questions.js` = **`762cac6cac13639485d1f8371f172a1025cc828a`** (로컬·원격 blob 동일)
+* `questions.js` SHA-256 = **`1573f6d7204f4a6825c8d53f13f2ee157d22bc79f9d77b0fca716a6c8f9e81b6`**
+* **GitHub Pages 확인 불가 — 404, 원인은 이번에는 "Pages 미설정"이다.**
+  * `https://jyk3220-hash.github.io/chem-prep/` · `/index.html` · `/questions.js` 모두 **HTTP 404** (푸시 후 확인)
+  * `gh api repos/jyk3220-hash/chem-prep` → **`"private": false`(공개), `"has_pages": false`(Pages 미설정)** — 배치 3 시점의 `private: true`와 달리 이제 저장소는 공개이나 Pages가 꺼져 있다.
+  * 같은 계정의 `cadence-lang`·`career-pacemaker`도 `has_pages: false`(둘 다 공개), `saju-mate`는 `private: true`. 즉 계정 전체에서 Pages가 켜져 있지 않다.
+  * 저장소 **Settings → Pages → Deploy from a branch: `main` / `root`** 를 켜면 푸시된 `questions.js`가 그대로 서빙된다. 저장소 설정 변경은 사용자가 정할 일이라 대신 켜지 않았다.
+* test_pe 완전 실행이 3개 뷰포트 합계 300초를 넘겨(명령 제한), 동일 스크립트를 `--only 360x640`, `--only 390x844`, `--only 1280x800`으로 3회 실행해 **80문항 × 3뷰포트 전부 통과(FAIL 0, note 0)** 를 확인했다.
 
 ---
 
