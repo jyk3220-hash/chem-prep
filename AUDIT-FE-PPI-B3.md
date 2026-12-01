@@ -16,7 +16,7 @@
 | 보기·지문 문구 | **4건 원서 문구로 복원** (C37-4 보기 A, C40-1·2·5 지문 — 아래 3-1) |
 | 풀이·수치·공식·단위 | 119문항 해설 전수 대조 후 **46문항 수정** (아래 3-2) |
 | 그림 문항 영문 발문 누락 | **0건** (Ch.29–35 도표 문항 전부 발문 확인) |
-| 배포 | 커밋 **`1e2b9c9`** → `main` 푸시, Pages 재배포 확인 (`questions.js` SHA-256 일치) |
+| 배포 | 커밋 **`5c09ea0`** → `main` 푸시 완료. **단, Pages 확인 불가** — 배포 시점에 저장소가 private로 바뀌어 `github.io`가 404 (6절 참조) |
 
 **정답 오류는 0건**이다. 54쪽(문제면 30쪽 + 해설면 24쪽)을 문항 단위로 직접 읽어 `The answer is (X)`와 앱의 채점 키를 1:1로 맞춘 결과 119문항 전부 일치했고, 이번 배치에서 고친 것은 ① 원서와 어긋난 지문·보기 문구 4건, ② 원서 풀이와 모순되거나 산술이 틀린 해설 문장 46건이다.
 
@@ -162,9 +162,17 @@
 
 ## 6. 배포
 
-* 커밋 **`1e2b9c9`** — `work/chem-prep-clone` `main` 푸시 완료
-* `https://jyk3220-hash.github.io/chem-prep/` **HTTP 200**
-* `questions.js` **HTTP 200 · 로컬 파일과 SHA-256 일치** (값은 배포 확인 로그 참조)
+* 커밋 **`5c09ea0`** — `work/chem-prep-clone` `main` 푸시 완료 (`784741e..5c09ea0`)
+* 저장소 반영 확인: `git hash-object questions.js` = `git rev-parse origin/main:questions.js` = **`395833c8bde471067556f59f2cbed7cdc8eacb13`** (로컬 파일과 원격 blob 동일)
+* `questions.js` 로컬 SHA-256 = **`da4a2990059d798c5ec8f36b00a9f7893e36e0927982517df69e8a08670e6ec2`**
+
+**⚠️ GitHub Pages 확인 실패 — 사이트 404**
+
+* `https://jyk3220-hash.github.io/chem-prep/` · `/questions.js` · `/index.html` 모두 **HTTP 404** (푸시 후 2분·3분 대기 후 재확인, 동일)
+* `gh api repos/jyk3220-hash/chem-prep` → `"private": true`, `"has_pages": false`
+* 같은 계정의 다른 앱도 모두 404: `/cadence-lang/`, `/career-pacemaker/`, `/saju-mate/`, 계정 루트 `/` 전부 **404**, 네 저장소 모두 `private: true`(updatedAt 2026-12-01T13:16–13:17Z)
+* 즉 이번 배치의 문제가 아니라 **계정 전체의 Pages 공개가 내려간 상태**다. 저장소를 public으로 되돌리거나(무료 플랜 기준) 유료 플랜에서 private Pages를 켜야 링크가 살아난다.
+* 저장소 공개 여부·공개 범위는 사용자가 정할 일이라 내가 바꾸지 않았다. 커밋·푸시는 정상이며, Pages가 복구되면 그대로 반영된다.
 
 ---
 
