@@ -1360,8 +1360,8 @@ function askReason(qid){
   const cur = S.tags[qid] || [];
   const old = $('#reasonCard'); if (old) old.remove();
   hd.insertAdjacentHTML('afterend', `
-    <div id="reasonCard" class="row wrap" style="gap:6px;margin:8px 0 2px">
-      <span class="tiny" style="font-weight:800;align-self:center">틀린 이유</span>
+    <div id="reasonCard" class="row wrap" style="gap:6px;margin:6px 0 2px">
+      <span class="tiny" style="font-weight:800;flex:0 0 100%;margin-bottom:-2px">틀린 이유</span>
       ${TAGS.map(t => `<button class="chip${cur.includes(t) ? ' on' : ''}" data-tag="${t}">${t}</button>`).join('')}
     </div>`);
   $$('#reasonCard [data-tag]').forEach(b => b.onclick = () => {
