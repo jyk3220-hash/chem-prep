@@ -10,8 +10,12 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <style>
 :root{
-  --bg:#f4f6fb; --card:#ffffff; --ink:#0f172a; --mut:#64748b; --line:#e3e8f0;
+  --bg:#f4f6fb; --card:#ffffff; --ink:#0f172a; --mut:#55637a; --line:#e3e8f0;
   --pri:#0d9488; --pri-soft:#ccfbf1; --pri-ink:#0f766e;
+  /* surfaces that carry white text need a darker teal than the accent used for bars
+     and borders: #fff on #0d9488 is only 3.74:1, #fff on #0f766e is 5.47:1 */
+  --pri-solid:#0f766e; --pri-solid-ink:#ffffff;
+  --header-h:99px;
   --ok:#15803d; --ok-soft:#dcfce7; --bad:#dc2626; --bad-soft:#fee2e2;
   --warn:#b45309; --warn-soft:#fef3c7; --blue:#2563eb; --blue-soft:#dbeafe;
   --radius:16px; --sh:0 1px 2px rgba(15,23,42,.06),0 8px 24px -14px rgba(15,23,42,.22);
@@ -21,13 +25,17 @@
   :root{
     --bg:#0a1120; --card:#111c2e; --ink:#e6edf7; --mut:#9aa9be; --line:#22304a;
     --pri:#2dd4bf; --pri-soft:#0f3d3a; --pri-ink:#5eead4;
+    /* white on #2dd4bf is 1.86:1 — ink on mint keeps the same button readable at night */
+    --pri-solid:#2dd4bf; --pri-solid-ink:#06231f;
     --ok:#4ade80; --ok-soft:#12301e; --bad:#f87171; --bad-soft:#3a1616;
     --warn:#fbbf24; --warn-soft:#3a2a0a; --blue:#7dd3fc; --blue-soft:#12293f;
     --sh:0 1px 2px rgba(0,0,0,.45),0 10px 30px -18px rgba(0,0,0,.75);
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%}
+/* overflow-x:clip (not hidden) — `hidden` makes html/body a scroll container and silently
+   kills position:sticky on the header and the exam timer bar. clip does not. */
+html,body{margin:0;padding:0;overflow-x:clip;max-width:100%}
 body{
   background:var(--bg);color:var(--ink);
   font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",Roboto,Arial,sans-serif;
@@ -44,7 +52,8 @@ header{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px
 .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.02em;font-size:15.5px}
 .brand .dot{width:26px;height:26px;border-radius:9px;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:14px}
 .grow{flex:1;min-width:0}
-.iconbtn{border:1px solid var(--line);background:transparent;border-radius:10px;padding:6px 9px;font-size:14px;line-height:1;white-space:nowrap}
+.iconbtn{border:1px solid var(--line);background:transparent;border-radius:10px;padding:0 10px;font-size:14px;line-height:1;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 /* every icon in the UI is an inline SVG: the Unicode flag/pause/swap glyphs (⚑ ⚐ ⏸ ⇅)
    have no reliable font on Android and show up as ▯ */
 .svgi{display:inline-block;vertical-align:-.16em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible;flex:0 0 auto}
@@ -52,7 +61,7 @@ header{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px
 .brand .dot .svgi{stroke-width:2.1}
 .examsw{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;margin-top:8px;max-width:1080px;margin-left:auto;margin-right:auto}
 .examsw button{flex:1;border:0;background:transparent;border-radius:9px;padding:8px 6px;font-size:12.5px;font-weight:800;color:var(--mut);white-space:nowrap}
-.examsw button.on{background:var(--pri);color:#fff}
+.examsw button.on{background:var(--pri-solid);color:var(--pri-solid-ink)}
 
 main{max-width:1080px;margin:0 auto;padding:12px 12px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
 @media(min-width:900px){
@@ -61,6 +70,9 @@ main{max-width:1080px;margin:0 auto;padding:12px 12px calc(var(--nav-h) + 28px +
   #ratebar{max-width:840px;border-radius:14px 14px 0 0}
 }
 main.hasrate{padding-bottom:calc(var(--nav-h) + var(--rate-h) + 28px + env(safe-area-inset-bottom))}
+/* during a timed exam the FE/PE switcher is not usable (a track switch mid-exam only
+   offers to resume) — hiding it returns ~44px of the top to the timer bar */
+body.examrun .examsw{display:none}
 .panel{display:none}
 .panel.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh);padding:15px;margin-bottom:12px;overflow:hidden}
@@ -77,15 +89,19 @@ main.hasrate{padding-bottom:calc(var(--nav-h) + var(--rate-h) + 28px + env(safe-
 nav{position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--card);border-top:1px solid var(--line);
   display:flex;padding:5px 4px calc(5px + env(safe-area-inset-bottom));max-width:1080px;margin:0 auto}
 nav button{position:relative;flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;
-  padding:6px 2px;border-radius:12px;color:var(--mut);font-size:10.5px;font-weight:800;white-space:nowrap}
+  padding:6px 2px;border-radius:12px;color:var(--mut);font-size:11.5px;font-weight:800;white-space:nowrap}
 nav button .ic{font-size:18px;line-height:1}
 nav button.on{color:var(--pri-ink);background:var(--pri-soft)}
 .pill{background:var(--bad);color:#fff;border-radius:999px;font-size:10px;font-weight:800;padding:1px 5px;line-height:1.4}
+@media (prefers-color-scheme:dark){ .pill{color:#3f0d0d} }
 
 /* ---------- rating bar (review) ---------- */
 #ratebar{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));z-index:44;display:none;
   background:var(--card);border-top:1px solid var(--line);padding:9px 12px;max-width:1080px;margin:0 auto}
-#ratebar.on{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#ratebar.on{display:grid;grid-template-columns:1fr 1fr;gap:9px;row-gap:8px}
+#rateTags{grid-column:1/-1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#rateTags .chip{min-height:44px}
+#rateTags .lbl{flex:0 0 100%;text-align:center;font-size:11.5px;font-weight:800;color:var(--mut);margin-bottom:1px}
 #ratebar button{padding:13px;border-radius:13px;border:1px solid var(--line);font-weight:800;font-size:15px;background:var(--card)}
 #ratebar .no{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
 #ratebar .ok{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
@@ -102,12 +118,12 @@ nav button.on{color:var(--pri-ink);background:var(--pri-soft)}
 /* ---------- buttons / chips ---------- */
 .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 13px;font-weight:800;font-size:13.5px;
   display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
-.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri{background:var(--pri-solid);border-color:var(--pri-solid);color:var(--pri-solid-ink)}
 .btn.ghost{background:transparent}
 .btn.wide{width:100%}
-.btn.sm{padding:7px 10px;font-size:12.5px;border-radius:10px}
+.btn.sm{min-height:44px;padding:9px 12px;font-size:12.5px;border-radius:10px}
 .btn:disabled{opacity:.45}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:800;color:var(--mut);white-space:nowrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 13px;min-height:44px;font-size:12.5px;font-weight:800;color:var(--mut);white-space:nowrap}
 .chip.on{background:var(--pri-soft);border-color:var(--pri);color:var(--pri-ink)}
 .chiprow{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chiprow::-webkit-scrollbar{display:none}
@@ -116,7 +132,7 @@ nav button.on{color:var(--pri-ink);background:var(--pri-soft)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 6px;text-align:center}
 .stat b{display:block;font-size:18px;letter-spacing:-.02em}
-.stat span{font-size:10.5px;color:var(--mut);font-weight:800}
+.stat span{font-size:11.5px;color:var(--mut);font-weight:800}
 .topicgrid{display:grid;grid-template-columns:1fr;gap:7px}
 @media(min-width:560px){.topicgrid{grid-template-columns:1fr 1fr}}
 .topic{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 11px;text-align:left;width:100%}
@@ -140,6 +156,29 @@ nav button.on{color:var(--pri-ink);background:var(--pri-soft)}
 .qtext ul,.qtext ol{padding-left:20px;margin:7px 0}
 .katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:1px 0}
 .katex{font-size:1.02em}
+/* A display formula wider than the card scrolls sideways — say so. `.ovf` is set by JS on
+   the elements that really overflow; the two `local` gradients cover the edge shadows once
+   the formula is scrolled to that end (classic scroll-shadow trick, no extra element). */
+.katex-display.ovf,.formula-scroll.ovf{
+  background-image:
+    linear-gradient(to right, var(--bg) 0, rgba(0,0,0,0)),
+    linear-gradient(to left, var(--bg) 0, rgba(0,0,0,0)),
+    radial-gradient(farthest-side at 0 50%, rgba(15,23,42,.22), rgba(0,0,0,0)),
+    radial-gradient(farthest-side at 100% 50%, rgba(15,23,42,.22), rgba(0,0,0,0));
+  background-position:0 0, 100% 0, 0 0, 100% 0;
+  background-repeat:no-repeat;
+  background-size:18px 100%, 18px 100%, 12px 100%, 12px 100%;
+  background-attachment:local, local, scroll, scroll}
+.formula-scroll{overflow-x:auto;max-width:100%}
+.formula-hint{display:block;font-size:11px;font-weight:700;color:var(--mut);margin-top:4px}
+@media (max-width:430px){
+  .katex{font-size:.92em}                    /* 1.02em → .92em : 15.3px → 13.8px */
+  .katex-display{padding-bottom:3px;scrollbar-width:thin}
+  .katex-display::-webkit-scrollbar{height:5px}
+  .katex-display::-webkit-scrollbar-track{background:transparent}
+  .katex-display::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+  .step .b,.qtext .b{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+}
 .figwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 
 .opts{display:grid;gap:7px;margin-top:12px}
@@ -147,14 +186,14 @@ nav button.on{color:var(--pri-ink);background:var(--pri-soft)}
 .opt .k{flex:0 0 23px;height:23px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:11.5px}
 .opt .v{flex:1;min-width:0;overflow-wrap:anywhere}
 .opt.sel{border-color:var(--pri);background:var(--pri-soft)}
-.opt.sel .k{background:var(--pri);color:#fff;border-color:var(--pri)}
+.opt.sel .k{background:var(--pri-solid);color:var(--pri-solid-ink);border-color:var(--pri-solid)}
 .opt.ok{border-color:var(--ok);background:var(--ok-soft)}
 .opt.no{border-color:var(--bad);background:var(--bad-soft)}
 .matchrow{border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:7px}
 .matchrow .lbl{font-weight:800;font-size:12.5px;margin-bottom:7px}
 .labgrid{display:flex;flex-wrap:wrap;gap:5px}
-.lab{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:5px 8px;font-size:12px;font-weight:700}
-.lab.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.lab{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:11px 13px;min-height:44px;min-width:44px;font-size:12px;font-weight:700}
+.lab.on{background:var(--pri-solid);border-color:var(--pri-solid);color:var(--pri-solid-ink)}
 .numin{padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:16px;width:100%}
 .plotwrap{position:relative;display:block;margin:10px auto;max-width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;touch-action:manipulation}
 .plotwrap img{display:block;width:100%;height:auto;cursor:crosshair}
@@ -172,7 +211,7 @@ nav button.on{color:var(--pri-ink);background:var(--pri-soft)}
 .part.hb h4{color:var(--blue)}
 .step{display:flex;gap:9px;padding:7px 0;border-top:1px dashed var(--line);min-width:0}
 .step:first-child{border-top:0}
-.step .n{flex:0 0 21px;height:21px;border-radius:50%;background:var(--pri);color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center}
+.step .n{flex:0 0 21px;height:21px;border-radius:50%;background:var(--pri-solid);color:var(--pri-solid-ink);font-size:11px;font-weight:900;display:grid;place-items:center}
 .step .b{flex:1;min-width:0}
 .step .t{font-weight:800;font-size:13px;margin-bottom:3px}
 .step .nm{font-size:13px;line-height:1.6}
@@ -189,6 +228,9 @@ details.more .sol table.mdt{white-space:normal;display:table;table-layout:auto;w
 details.more .sol table.mdt td,details.more .sol table.mdt th{white-space:normal}
 details.more .sol code{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px}
 .fb{margin-top:11px;border-radius:12px;padding:11px;border:1px solid var(--line)}
+/* scrolling a 900px explanation with block:'start' lands its top here — clear of the
+   sticky header, so the 정답/오답 verdict is the first thing on screen */
+#sFeedback,#rvSol,.fb{scroll-margin-top:calc(var(--header-h) + 10px)}
 .fb.ok{background:var(--ok-soft);border-color:var(--ok)}
 .fb.no{background:var(--bad-soft);border-color:var(--bad)}
 .fb .hd{font-weight:900;font-size:13.5px;margin-bottom:6px}
@@ -199,7 +241,7 @@ details.more .sol code{font-size:12px;background:var(--bg);border:1px solid var(
 .memo textarea{width:100%;min-height:58px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:13px;background:var(--card);color:var(--ink)}
 
 /* ---------- exam ---------- */
-.exambar{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:20;background:var(--card);border:1px solid var(--line);
+.exambar{position:sticky;top:var(--header-h);z-index:20;background:var(--card);border:1px solid var(--line);
   border-radius:14px;padding:10px 11px;margin-bottom:10px;box-shadow:var(--sh)}
 .timer{font-variant-numeric:tabular-nums;font-weight:900;font-size:16px;white-space:nowrap}
 .timer.low{color:var(--bad)}
@@ -222,7 +264,7 @@ details.more .sol code{font-size:12px;background:var(--bg);border:1px solid var(
 .topicbar .n{flex:0 0 44px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-weight:800}
 
 /* ---------- ref ---------- */
-.sel,.inp{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:9px;font:inherit;font-size:13.5px;width:100%;min-width:0}
+.sel,.inp{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:9px;min-height:44px;font:inherit;font-size:13.5px;width:100%;min-width:0}
 .convrow{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .convout{margin-top:9px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .convout div{display:flex;justify-content:space-between;gap:10px;padding:8px 11px;font-size:13px;border-top:1px solid var(--line)}
@@ -244,6 +286,11 @@ details.fx .body p{margin:4px 0}
 .modal textarea{width:100%;min-height:120px;font:12px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--bg);color:var(--ink)}
 footer{color:var(--mut);font-size:11px;text-align:center;padding:6px 0 2px}
 
+/* ---------- local-only save nudge (sync off) ---------- */
+.syncpromo{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:44px;margin-top:9px;
+  border:1px dashed var(--line);border-radius:12px;background:var(--bg);color:var(--pri-ink);font-size:12.5px;font-weight:800;
+  padding:8px 10px;text-align:center}
+
 /* ---------- keyboard avoidance ---------- */
 body.kb nav{display:none!important}
 body.kb #ratebar{display:none!important}
@@ -255,7 +302,7 @@ body.kb main{padding-bottom:20px}
   touch-action:pinch-zoom;-webkit-overflow-scrolling:touch;padding:calc(10px + env(safe-area-inset-top)) 8px calc(10px + env(safe-area-inset-bottom))}
 #lightbox.on{display:block}
 #lightbox img{display:block;margin:0 auto;max-width:100%;height:auto;background:#fff;border-radius:8px}
-#lbClose{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:91;width:42px;height:42px;border-radius:50%;
+#lbClose{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:91;min-width:44px;min-height:44px;border-radius:50%;
   border:0;background:rgba(255,255,255,.92);color:#0f172a;font-size:20px;font-weight:900;line-height:1}
 #lbHint{position:fixed;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));text-align:center;color:#cbd5e1;font-size:11.5px;z-index:91}
 
@@ -271,10 +318,11 @@ body.kb main{padding-bottom:20px}
 #sheet .grid button.flag{box-shadow:inset 0 0 0 2px var(--warn)}
 #sheet .grid button.cur{outline:2px solid var(--pri);outline-offset:1px}
 #sheet .closebtn{width:100%;margin-top:10px}
+#shClose{min-width:44px;min-height:44px}
 
 /* ---------- reading aid ---------- */
 .aidrow{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0 2px}
-.aidbtn{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;min-height:40px;display:inline-flex;align-items:center;gap:5px}
+.aidbtn{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:11px 13px;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;gap:5px}
 .aidbtn.on{background:var(--pri-soft);border-color:var(--pri);color:var(--pri-ink)}
 .aidbox{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:var(--bg);overflow-x:auto}
 .aidbox h5{margin:0 0 6px;font-size:11px;letter-spacing:.02em;color:var(--mut);text-transform:uppercase}
@@ -289,7 +337,8 @@ body.kb main{padding-bottom:20px}
 /* ---------- concept cards ---------- */
 .subtabs{display:flex;gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:11px}
 .subtabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:9px 6px;font-size:12.5px;font-weight:800;color:var(--mut);white-space:nowrap}
-.subtabs button.on{background:var(--pri);color:#fff}
+.subtabs button.on{background:var(--pri-solid);color:var(--pri-solid-ink)}
+#refTabs button{padding:13px 6px}
 .cpt{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:7px;overflow:hidden}
 .cpt summary{list-style:none;cursor:pointer;padding:11px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:800;font-size:13.5px}
 .cpt summary::-webkit-details-marker{display:none}
@@ -432,12 +481,13 @@ body.kb main{padding-bottom:20px}
 <div id="ratebar">
   <button class="no" data-rate="1"><svg class="svgi" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M9 9l6 6M15 9l-6 6"/></svg> 모름</button>
   <button class="ok" data-rate="4"><svg class="svgi" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M8.1 12.3l2.9 2.9 5.1-6"/></svg> 앎</button>
+  <div id="rateTags" class="row wrap"></div>
 </div>
 <div id="snack"><span id="snackMsg"></span><button id="snackUndo">되돌리기 <svg class="svgi" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M4.2 9.2h10.9a4.6 4.6 0 0 1 0 9.2H8.6"/><path d="M4.2 9.2l4-3.6M4.2 9.2l4 3.6"/></svg></button></div>
 
-<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
-<div id="sheet"><div class="panelbox" id="sheetBox"></div></div>
-<div id="lightbox"><button id="lbClose" aria-label="닫기"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button><img id="lbImg" alt="diagram"><div id="lbHint">두 손가락으로 확대 · 바깥을 탭하면 닫힙니다</div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="box" id="modalBox"></div></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="번호판"><div class="panelbox" id="sheetBox"></div></div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="도해 확대"><button id="lbClose" aria-label="닫기"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button><img id="lbImg" alt="diagram"><div id="lbHint">두 손가락으로 확대 · 바깥을 탭하면 닫힙니다</div></div>
 
 <script src="questions.js"></script>
 <script>
@@ -539,6 +589,31 @@ function tex(el){
     renderMathInElement(el, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}],
                              throwOnError: false, errorColor: '#b91c1c'});
   }catch(e){ console.warn('katex', e); }
+  markFormulaOverflow(el);
+}
+/* A display formula can be wider than the card on a phone (A-01: 53~65% of questions).
+   The container already scrolls, but nothing told the student that. Mark the real
+   overflows so the scroll shadow + thin scrollbar show, and say it once per card. */
+function markFormulaOverflow(root){
+  if (!root || !root.querySelectorAll) return;
+  $$('.katex-display', root).forEach(d => {
+    const over = d.scrollWidth - d.clientWidth > 2;
+    d.classList.toggle('ovf', over);
+    const next = d.nextElementSibling;
+    const hint = next && next.classList && next.classList.contains('formula-hint') ? next : null;
+    if (over && !hint && !root.querySelector('.formula-hint')){
+      const s = document.createElement('span');
+      s.className = 'formula-hint';
+      s.textContent = '⇄ 수식이 길어요 — 좌우로 넘겨 보세요';
+      d.insertAdjacentElement('afterend', s);
+    }else if (!over && hint){
+      hint.remove();
+    }
+  });
+}
+function remarkFormulas(){
+  const roots = ['#studyRun', '#sFeedback', '#tab-review', '#rvSol', '#examRun', '#conceptCards', '#formulas'];
+  roots.forEach(s => { const el = $(s); if (el) markFormulaOverflow(el); });
 }
 
 /* -------------------------------------------------------------- markdown */
@@ -778,6 +853,16 @@ function dueItems(){
   return reviewItems().filter(it => it.due <= today)
                       .sort((a, b) => a.due - b.due || a.q.id - b.q.id);
 }
+/* The queue is a union (wrong ∪ marked ∪ bookmarked); these three counts keep the
+   button honest — '복습 N개' plus the breakdown the student can check. A flag set by the
+   app itself (a wrong answer) is stored as 'auto' and never counted as '표시'. */
+function reviewCounts(){
+  const ok = id => inTrack(BYID[id]);
+  const wrong  = Object.keys(S.answers).filter(id => !S.answers[id].ok && ok(id)).length;
+  const marked = Object.keys(S.flags).filter(id => S.flags[id] === true && ok(id)).length;   // 수동
+  const book   = Object.keys(S.bookmarks).filter(id => ok(id)).length;
+  return {wrong, marked, book, all: reviewItems().length};
+}
 
 /* --------------------------------------------------------------- snackbar */
 let snackTimer = null, snackUndo = null;
@@ -911,7 +996,11 @@ function updateBadges(){
   const nav = $('#navDue');
   if (nav){ nav.textContent = due > 99 ? '99+' : due; nav.classList.toggle('hidden', due === 0); }
   const homeDue = $('#homeDue'); if (homeDue) homeDue.textContent = due;
-  const homeAll = $('#homeAll'); if (homeAll) homeAll.textContent = all;
+  const homeAll = $('#homeAll'); if (homeAll) homeAll.textContent = `복습 ${all}개`;
+  const c = reviewCounts();
+  const hw = $('#homeWrong'); if (hw) hw.textContent = c.wrong;
+  const hm = $('#homeMarked'); if (hm) hm.textContent = c.marked;
+  const hb = $('#homeBook'); if (hb) hb.textContent = c.book;
   return {due, all};
 }
 
@@ -1055,6 +1144,7 @@ function statsOf(list){
 function renderStudyHome(){
   const st = statsOf(QS);
   const {due, all} = updateBadges();
+  const c = reviewCounts();
   const pk = packInfo(packId);
   const ppOpen = packId === PP_PACK;
   const chs = (pk.chapters || []).filter(c => c.open);
@@ -1068,7 +1158,6 @@ function renderStudyHome(){
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <h2 style="font-size:15.5px">과목별 풀기</h2>
-        <span class="badge t">${st.solved} / ${QS.length}</span>
       </div>
       <div class="sp"></div>
       <div class="stats">
@@ -1076,11 +1165,13 @@ function renderStudyHome(){
         <div class="stat"><b>${st.solved ? fmtPct(st.ok, st.solved) : '–'}</b><span>정답률</span></div>
         <div class="stat"><b id="homeDue">${due}</b><span>오늘 복습</span></div>
       </div>
+      ${!syncOn() ? `<button type="button" class="syncpromo" id="homeSync">${ico('cloud', 13)} 이 기기에만 저장되고 있어요 · 기기 간 동기화 켜기</button>` : ''}
       <div class="sp"></div>
       <div class="row">
         <button class="btn pri grow" id="btnResume">${resumeFilter !== 'all' ? '이어서 풀기' : '전체 문제 풀기'}</button>
-        <button class="btn" id="btnWrong">오답 ${all}개</button>
+        <button class="btn" id="btnWrong"><span id="homeAll">복습 ${c.all}개</span></button>
       </div>
+      <p class="tiny muted" id="homeCounts" style="margin:8px 0 0">오답 <span id="homeWrong">${c.wrong}</span> · 표시 <span id="homeMarked">${c.marked}</span> · 북마크 <span id="homeBook">${c.book}</span></p>
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
@@ -1100,13 +1191,14 @@ function renderStudyHome(){
           if (!live) return `<div class="topic" style="opacity:.7;cursor:default">
             <div style="flex:1;min-width:0"><div class="nm">${esc(p.short || p.name)}</div>
               <div class="meta">${esc(sub)}</div></div><span class="badge w">예정</span></div>`;
-          return `<button class="topic" data-pack="${p.id}" style="${on ? 'border-color:var(--acc);' : 'opacity:.78'}">
+          return `<button class="topic" data-pack="${p.id}" aria-pressed="${on ? 'true' : 'false'}"
+            style="${on ? 'border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)' : ''}">
             <div style="flex:1;min-width:0">
-              <div class="nm">${on ? '✓ ' : ''}${esc(p.short || p.name)}</div>
+              <div class="nm">${esc(p.short || p.name)}</div>
               <div class="meta">${esc(sub)} · ${s.solved} 풀이</div>
               <div class="bar"><i style="width:${pr}%"></i></div>
             </div>
-            <span class="badge ${on ? 't' : ''}">${on ? '사용 중' : '선택'}</span></button>`;
+            <span class="badge ${on ? 't' : ''}">${on ? '사용 중' : '이 팩으로 풀기'}</span></button>`;
         }).join('')}
       </div>
       ${ppOpen
@@ -1155,6 +1247,7 @@ function renderStudyHome(){
   $$('#studyHome [data-filter]').forEach(b => b.onclick = () => startStudy(b.dataset.filter, 0));
   $('#btnResume').onclick = () => startStudy(resumeFilter, (S.pos && (S.pos.pack || BASE_PACK) === packId) ? (S.pos.idx || 0) : 0);
   $('#btnWrong').onclick = () => { showTab('review'); };
+  const hs = $('#homeSync'); if (hs) hs.onclick = openSyncModal;
 }
 
 function startStudy(filterId, idx){
@@ -1239,11 +1332,13 @@ function renderStudyQ(){
     const ok = grade(q, resp);
     const prev = S.answers[q.id];
     S.answers[q.id] = {pick: resp, ok, ts: now(), n: (prev ? prev.n : 0) + 1};
-    if (!ok){ S.flags[q.id] = true; }
+    if (!ok){ S.flags[q.id] = 'auto'; }        // auto-queued, distinct from a flag the student tapped
     save(); updateBadges();
     renderStudyQ();
-    const fb = $('#sFeedback'); if (fb) fb.scrollIntoView({behavior: 'smooth', block: 'center'});
-    if (!ok) askReason(q.id);            // 1-tap wrong-reason tags
+    /* block:'start' + scroll-margin-top: the verdict is pinned just under the header instead
+       of the browser centring a 900px explanation and pushing 정답/오답 off the top */
+    const fb = $('#sFeedback'); if (fb) fb.scrollIntoView({behavior: 'smooth', block: 'start'});
+    if (!ok) askReason(q.id);            // 1-tap wrong-reason tags, right under the verdict
   };
 }
 function showStudyFeedback(q, resp){
@@ -1256,19 +1351,20 @@ function showStudyFeedback(q, resp){
   if (q.type === 'plot') markPlot(q, ok);
 }
 
-/* 1-tap wrong-reason tags */
+/* 1-tap wrong-reason tags — pinned directly under the verdict line, so it is on screen the
+   moment the answer is graded (it used to sit 800~870px below, at the end of the explanation) */
 const TAGS = ['단위 실수', '공식 못 찾음', '개념 부족'];
 function askReason(qid){
   const box = $('#sFeedback'); if (!box) return;
+  const hd = box.querySelector('.fb .hd'); if (!hd) return;
   const cur = S.tags[qid] || [];
   const old = $('#reasonCard'); if (old) old.remove();
-  const el = document.createElement('div');
-  el.className = 'card';
-  el.id = 'reasonCard';
-  el.innerHTML = `<div class="small" style="font-weight:800;margin-bottom:6px">틀린 이유 (1탭)</div>
-    <div class="row wrap">${TAGS.map(t => `<button class="chip${cur.includes(t) ? ' on' : ''}" data-tag="${t}">${t}</button>`).join('')}</div>`;
-  box.appendChild(el);
-  $$('[data-tag]', el).forEach(b => b.onclick = () => {
+  hd.insertAdjacentHTML('afterend', `
+    <div id="reasonCard" class="row wrap" style="gap:6px;margin:8px 0 2px">
+      <span class="tiny" style="font-weight:800;align-self:center">틀린 이유</span>
+      ${TAGS.map(t => `<button class="chip${cur.includes(t) ? ' on' : ''}" data-tag="${t}">${t}</button>`).join('')}
+    </div>`);
+  $$('#reasonCard [data-tag]').forEach(b => b.onclick = () => {
     const t = b.dataset.tag, arr = S.tags[qid] || [];
     const i = arr.indexOf(t); i >= 0 ? arr.splice(i, 1) : arr.push(t);
     S.tags[qid] = arr; save(); b.classList.toggle('on', arr.includes(t));
@@ -1290,6 +1386,7 @@ const plans = () => EXAM === 'PE' ? PLANS_PE : PLANS_FE;
 // PC 앞에서 쓰는 기존 이름 유지
 const PLANS = PLANS_FE;
 function renderExamHome(){
+  document.body.classList.remove('examrun'); setHeaderH();
   if (S.exam){
     const ex = S.exam.exam || 'FE';
     if (ex !== EXAM){
@@ -1378,6 +1475,7 @@ function renderExamQ(){
   const q = BYID[M.ids[M.cur]];
   const mine = M.answers[q.id];
   const idxInSession = ids.indexOf(q.id) + 1;
+  document.body.classList.add('examrun'); setHeaderH();
   $('#examRun').innerHTML = `
     <div class="exambar">
       <div class="row" style="justify-content:space-between">
@@ -1423,8 +1521,12 @@ function renderExamQ(){
   if (nx) nx.onclick = () => { M.cur = M.ids.indexOf(ids[idxInSession]); save(); renderExamQ(); window.scrollTo(0, 0); };
   const sb = $('#exSubmit');
   if (sb) sb.onclick = () => {
-    if (M.twoSession && M.session === 1) toBreak();
-    else confirmModal('제출하고 채점할까요?', () => finishExam(false));
+    const done = sessionIds(M).filter(id => M.answers[id] != null).length, total = sessionIds(M).length;
+    if (M.twoSession && M.session === 1){
+      confirmModal(`1부를 제출하고 휴식으로 넘어갈까요? 답한 문항 ${done}/${total} · 제출한 1부는 다시 열 수 없어요.`, () => toBreak());
+    }else{
+      confirmModal(`제출하고 채점할까요? 답한 문항 ${done}/${total}`, () => finishExam(false));
+    }
   };
   bindAnswer($('#examRun'), q, mine, v => {
     M.answers[q.id] = collect(v, q); save();
@@ -1542,7 +1644,11 @@ function finishExam(quit, timeUp){
     const toReview = resp == null || !ok || !!M.flags[id];
     if (toReview) reviewCnt++;
     if (toReview && !S.flags[id]) queued++;
-    if (toReview) S.flags[id] = true;
+    /* a flag the student set by hand stays 'true'; one the exam queued for them is 'auto' */
+    if (toReview){
+      if (M.flags[id]) S.flags[id] = true;
+      else if (S.flags[id] !== true) S.flags[id] = 'auto';
+    }
   });
   const rec = {at: M.startedAt, plan: M.planName, exam: M.exam, total: M.ids.length, score,
                minutes: Math.round((now() - M.startedAt) / 60000), per};
@@ -1550,6 +1656,7 @@ function finishExam(quit, timeUp){
   S.exam = null; save(); updateBadges();
 
   const pct = Math.round(score / M.ids.length * 100);
+  document.body.classList.remove('examrun'); setHeaderH();
   $('#examRun').classList.add('hidden'); $('#examBreak').classList.add('hidden');
   $('#examResult').classList.remove('hidden');
   $('#examResult').innerHTML = `
@@ -1585,9 +1692,9 @@ function finishExam(quit, timeUp){
    the throw-away answer of the card on screen. A review card therefore always starts blank
    and can be answered again — the stored answer is never re-rendered as a locked option.
    rv.queue is this session's work list and only ever holds the active exam track. */
-let rv = {queue: [], idx: 0, revealed: false, pick: null, track: null, reasonFor: null, skip: null};
+let rv = {queue: [], idx: 0, revealed: false, pick: null, track: null, skip: null};
 function rvReset(){
-  rv = {queue: [], idx: 0, revealed: false, pick: null, track: EXAM, reasonFor: null, skip: null};
+  rv = {queue: [], idx: 0, revealed: false, pick: null, track: EXAM, skip: null};
 }
 function rvBuild(){
   if (rv.track !== EXAM) rvReset();
@@ -1599,30 +1706,9 @@ function rvBuild(){
   if (rv.idx >= rv.queue.length) rv.idx = 0;
   return due;
 }
-/* 틀린 이유 남기기 — one panel, re-rendered with every card so it can never describe a
-   question that is no longer on screen */
-function rvReasonHTML(){
-  const qid = rv.reasonFor;
-  if (!qid) return '';
-  const qq = BYID[qid];
-  const cur = S.tags[qid] || [];
-  return `<div class="card" id="rvTagHost" style="margin-bottom:10px">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <div class="small" style="font-weight:800">${esc(qq ? qLabel(qq) : 'Q' + qid)}${qq ? ' · ' + esc(qq.topic) : ''} — 틀린 이유 남기기</div>
-      <button class="iconbtn" id="tagSkip" aria-label="닫기">${ico('close', 14)}</button></div>
-    <div class="row wrap">${TAGS.map(t => `<button class="chip${cur.includes(t) ? ' on' : ''}" data-tag="${t}">${t}</button>`).join('')}</div>
-  </div>`;
-}
-function bindRvReason(){
-  const box = $('#rvTagHost'); if (!box) return;
-  const qid = rv.reasonFor;
-  const sk = $('#tagSkip'); if (sk) sk.onclick = () => { rv.reasonFor = null; box.remove(); };
-  $$('[data-tag]', box).forEach(b => b.onclick = () => {
-    const t = b.dataset.tag, arr = S.tags[qid] || [];
-    const i = arr.indexOf(t); i >= 0 ? arr.splice(i, 1) : arr.push(t);
-    S.tags[qid] = arr; save(); b.classList.toggle('on', arr.includes(t));
-  });
-}
+/* The 틀린 이유 tags now live inside the rating bar and are drawn for the card on screen
+   (M-02): a panel attached to the card that just left kept showing Q1's tags above Q2's
+   question. */
 function renderReview(){
   const all = reviewItems();
   const due = rvBuild();
@@ -1658,7 +1744,6 @@ function renderReview(){
   const c = S.sm2[q.id], rec = S.answers[q.id];
   const tags = S.tags[q.id] || [];
   el.innerHTML = `
-    ${rvReasonHTML()}
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <div><h2 style="font-size:15.5px">오답·복습</h2>
@@ -1669,7 +1754,8 @@ function renderReview(){
       <div class="sp"></div>
       <div class="row wrap" style="gap:5px">
         ${rec && !rec.ok ? '<span class="badge w">이전 오답</span>' : ''}
-        ${S.flags[q.id] ? `<span class="badge">${ico('flag', 11)} 표시</span>` : ''}
+        ${S.flags[q.id] === true ? `<span class="badge">${ico('flag', 11)} 표시</span>`
+          : S.flags[q.id] === 'auto' ? '<span class="badge">자동 복습</span>' : ''}
         ${S.bookmarks[q.id] ? `<span class="badge t">${ico('star', 11)} 북마크</span>` : ''}
         <span class="badge">${c ? `복습 ${c.reps}회 · EF ${c.ef.toFixed(2)}` : '새 카드'}</span>
         ${tags.map(t => `<span class="badge">${esc(t)}</span>`).join('')}
@@ -1692,7 +1778,6 @@ function renderReview(){
 
   tex($('#tab-review'));
   bindAid($('#tab-review'), q);
-  bindRvReason();
   if (!rv.revealed){
     bindAnswer($('#tab-review'), q, rv.pick, v => { rv.pick = v; }, false);
     $('#rvHint').onclick = () => { const b = $('#rvHintBox'); b.innerHTML = hintHTML(q); tex(b); $('#rvHint').disabled = true; };
@@ -1737,21 +1822,40 @@ function showRatingBar(q){
   const bar = $('#ratebar');
   bar.classList.add('on');
   document.body.classList.add('hasrate');
-  document.documentElement.style.setProperty('--rate-h', '64px');
-  $$('#ratebar button').forEach(b => b.onclick = () => rate(q.id, +b.dataset.rate));
+  document.documentElement.style.setProperty('--rate-h', '124px');
+  $$('#ratebar button[data-rate]').forEach(b => b.onclick = () => rate(q.id, +b.dataset.rate));
+  /* the tags belong to the card on screen right now — no panel left behind from the card
+     that was just rated */
+  const host = $('#rateTags'), cur = S.tags[q.id] || [];
+  if (host){
+    host.innerHTML = `<span class="lbl">틀린 이유(선택)</span>` +
+      TAGS.map(t => `<button class="chip${cur.includes(t) ? ' on' : ''}" data-rtag="${t}">${t}</button>`).join('');
+    $$('#rateTags [data-rtag]').forEach(b => b.onclick = () => {
+      const t = b.dataset.rtag, arr = S.tags[q.id] || [];
+      const i = arr.indexOf(t); i >= 0 ? arr.splice(i, 1) : arr.push(t);
+      S.tags[q.id] = arr; save(); b.classList.toggle('on', arr.includes(t));
+    });
+  }
+  /* the bar grew with the tag row: publish its real height so the content and the snackbar
+     keep clearing it */
+  requestAnimationFrame(() => {
+    const on = $('#ratebar');
+    if (on && on.classList.contains('on'))
+      document.documentElement.style.setProperty('--rate-h', Math.max(64, on.offsetHeight) + 'px');
+  });
 }
 function rate(qid, quality){
   const prev = S.sm2[qid] ? JSON.parse(JSON.stringify(S.sm2[qid])) : null;
-  const prevFlag = !!S.flags[qid];
+  const prevFlag = S.flags[qid];
   const prevQueue = rv.queue.slice(), prevIdx = rv.idx;
   sm2(qid, quality);
-  if (quality < 3){ S.flags[qid] = true; } else { delete S.flags[qid]; }
+  if (quality < 3){ S.flags[qid] = 'auto'; } else { delete S.flags[qid]; }
   save();
   snack(quality < 3 ? '다시 10분 뒤에 볼게요' : '기억 완료로 표시했어요', () => {   // single undo snackbar
     if (prev) S.sm2[qid] = prev; else delete S.sm2[qid];
-    if (prevFlag) S.flags[qid] = true; else delete S.flags[qid];
+    if (prevFlag) S.flags[qid] = prevFlag; else delete S.flags[qid];
     rv.queue = prevQueue; rv.idx = prevIdx; rv.revealed = false; rv.pick = null;
-    rv.skip = null; rv.reasonFor = null;
+    rv.skip = null;
     save(); renderReview();
     snack('되돌렸어요', null, 2000);
   });
@@ -1766,12 +1870,10 @@ function rate(qid, quality){
   if (rv.idx >= rv.queue.length) rv.idx = 0;
   rv.skip = quality < 3 ? qid : null;
   rv.revealed = false; rv.pick = null;
-  rv.reasonFor = quality < 3 ? qid : null;
   renderReview();
   updateBadges();
 }
 function askReasonReview(qid){
-  rv.reasonFor = qid;
   renderReview();
 }
 
@@ -2105,16 +2207,23 @@ function bindAid(root, q){
 }
 
 /* ---------------- lightbox ---------------- */
+let lastFocusLb = null;
 function openLightbox(src){
   const lb = $('#lightbox');
+  lastFocusLb = document.activeElement;
   $('#lbImg').src = src;
   lb.classList.add('on'); lb.scrollTop = 0;
   document.body.style.overflow = 'hidden';
+  const c = $('#lbClose'); if (c) setTimeout(() => { try{ c.focus({preventScroll: true}); }catch(e){} }, 30);
 }
 function closeLightbox(){
-  $('#lightbox').classList.remove('on');
+  const lb = $('#lightbox');
+  if (!lb.classList.contains('on')) return;
+  lb.classList.remove('on');
   $('#lbImg').removeAttribute('src');
   document.body.style.overflow = '';
+  const f = lastFocusLb; lastFocusLb = null;
+  if (f && f.focus) { try{ f.focus({preventScroll: true}); }catch(e){} }
 }
 $('#lbClose').onclick = closeLightbox;
 $('#lightbox').onclick = e => { if (e.target.id === 'lightbox' || e.target.id === 'lbHint') closeLightbox(); };
@@ -2151,12 +2260,22 @@ function bindKeyboardGuard(){
 
 /* ---------------- exam palette bottom sheet ---------------- */
 let palFilter = 'all';
+let lastFocusSheet = null;
 function openPaletteSheet(){
   if (!S.exam) return;
+  lastFocusSheet = document.activeElement;
   $('#sheet').classList.add('on');
   renderPaletteSheet();
+  const b = $('#sheetBox [data-jump]');
+  if (b) setTimeout(() => { try{ b.focus({preventScroll: true}); }catch(e){} }, 30);
 }
-function closePaletteSheet(){ $('#sheet').classList.remove('on'); }
+function closePaletteSheet(){
+  const s = $('#sheet');
+  if (!s.classList.contains('on')) return;
+  s.classList.remove('on');
+  const f = lastFocusSheet; lastFocusSheet = null;
+  if (f && f.focus) { try{ f.focus({preventScroll: true}); }catch(e){} }
+}
 function renderPaletteSheet(){
   const M = S.exam; if (!M) return;
   const ids = sessionIds(M);
@@ -2228,25 +2347,80 @@ function renderGlossary(){
 }
 
 /* ============================================================== BACKUP / HELP */
-function openModal(html, after){ $('#modalBox').innerHTML = html; $('#modal').classList.add('on'); tex($('#modalBox')); if (after) after(); }
-function closeModal(){ $('#modal').classList.remove('on'); $('#modalBox').innerHTML = ''; }
+/* Dialogs: role=dialog + aria-modal are in the markup; opening one moves focus inside,
+   Tab stays inside, ESC closes it, and closing puts focus back where it came from. */
+let lastFocusModal = null;
+function focusFirstIn(box){
+  if (!box) return;
+  const f = box.querySelector('button:not([disabled]), [href], input:not([disabled]), select, textarea, summary');
+  if (f) setTimeout(() => { try{ f.focus({preventScroll: true}); }catch(e){ try{ f.focus(); }catch(e2){} } }, 30);
+}
+function openModal(html, after){
+  const box = $('#modalBox'), m = $('#modal');
+  if (!m.classList.contains('on')) lastFocusModal = document.activeElement;
+  box.innerHTML = html;
+  const h = box.querySelector('h3'); if (h) h.id = 'modalTitle';
+  m.classList.add('on');
+  tex(box);
+  focusFirstIn(box);
+  if (after) after();
+}
+function closeModal(){
+  const m = $('#modal');
+  const was = m.classList.contains('on');
+  m.classList.remove('on');
+  $('#modalBox').innerHTML = '';
+  if (!was) return;
+  const f = lastFocusModal; lastFocusModal = null;
+  if (f && f.focus) { try{ f.focus({preventScroll: true}); }catch(e){} }
+}
 $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+/* ESC closes whichever layer is on top; Tab cycles inside the open dialog */
+document.addEventListener('keydown', e => {
+  const mdl = $('#modal').classList.contains('on');
+  const sht = $('#sheet').classList.contains('on');
+  const lb  = $('#lightbox').classList.contains('on');
+  if (e.key === 'Escape'){
+    if (mdl){ closeModal(); e.preventDefault(); }
+    else if (sht){ closePaletteSheet(); e.preventDefault(); }
+    else if (lb){ closeLightbox(); e.preventDefault(); }
+    return;
+  }
+  if (e.key !== 'Tab' || (!mdl && !sht)) return;
+  const box = mdl ? $('#modalBox') : $('#sheetBox');
+  const f = Array.from(box.querySelectorAll('button,[href],input,select,textarea,summary,[tabindex]:not([tabindex="-1"])'))
+                 .filter(el => !el.disabled && el.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1], inside = box.contains(document.activeElement);
+  if (e.shiftKey && (document.activeElement === first || !inside)){ last.focus(); e.preventDefault(); }
+  else if (!e.shiftKey && (document.activeElement === last || !inside)){ first.focus(); e.preventDefault(); }
+});
 function confirmModal(text, fn){
   openModal(`<h3>${esc(text)}</h3>
     <div class="row" style="margin-top:12px"><button class="btn grow" id="cNo">취소</button>
     <button class="btn pri grow" id="cYes">확인</button></div>`,
     () => { $('#cNo').onclick = closeModal; $('#cYes').onclick = () => { closeModal(); fn(); }; });
 }
-$('#btnBackup').onclick = () => {
-  const json = JSON.stringify(S);
+$('#btnBackup').onclick = () => renderBackupModal();
+/* '불러오기' is the one control that can throw a whole study record away, so it now:
+   validates the pasted JSON (a Gist file {app,v,state:{…}} is accepted too), asks with the
+   answer counts of both sides, and offers 되돌리기 for 5.2s (the snapshot goes through
+   save(), so a Gist stays in step as well). Export is the primary button, import is not. */
+function renderBackupModal(text, askInfo){
+  const json = text != null ? text : JSON.stringify(S);
+  const ask = askInfo ? `<div class="card" style="margin:9px 0 0;background:var(--warn-soft);border-color:var(--warn)">
+      <p class="small" id="bkAskText" style="margin:0 0 8px;font-weight:800">이 파일의 답안 ${askInfo.inN}개로 지금 기록(답안 ${askInfo.nowN}개)을 바꿀까요? 지금 기록은 사라집니다. 동기화를 켜 두었다면 다른 기기에도 반영됩니다.</p>
+      <div class="row"><button class="btn grow" id="bkCancel">취소</button><button class="btn pri grow" id="bkGo">불러오기</button></div>
+    </div>` : '';
   openModal(`<h3>백업 / 복원</h3>
     <p class="small muted">학습 기록(답안·메모·북마크·복습일정·태그·모의고사)을 JSON으로 내보내거나 불러옵니다.</p>
     <textarea id="bkText">${esc(json)}</textarea>
     <div class="row" style="margin-top:9px">
       <button class="btn" id="bkCopy">복사</button>
-      <button class="btn" id="bkDown">파일 저장</button>
-      <button class="btn pri grow" id="bkLoad">불러오기</button>
+      <button class="btn pri" id="bkDown">파일 저장</button>
+      <button class="btn grow" id="bkLoad">불러오기</button>
     </div>
+    ${ask}
     ${syncPanelHTML()}`, () => {
     $('#bkCopy').onclick = async () => {
       try{ await navigator.clipboard.writeText($('#bkText').value); snack('복사했어요'); }
@@ -2260,16 +2434,40 @@ $('#btnBackup').onclick = () => {
       a.click(); URL.revokeObjectURL(a.href);
     };
     $('#bkLoad').onclick = () => {
-      try{
-        const o = JSON.parse($('#bkText').value);
-        S = Object.assign(fresh(), o); save();
-        sigPrev = stateSig();
-        closeModal(); snack('불러왔어요'); renderAll();
-      }catch(e){ snack('JSON 형식이 아니에요'); }
+      const txt = $('#bkText').value;
+      let raw;
+      try{ raw = JSON.parse(txt); }
+      catch(e){ snack('JSON 형식이 아니에요'); return; }
+      /* backup file (={answers…}) and Gist file (={app,v,state:{answers…}}) both load */
+      const src = (raw && raw.state && typeof raw.state === 'object') ? raw.state : raw;
+      const maps = ['answers', 'memo', 'flags', 'bookmarks', 'sm2', 'tags']
+        .filter(k => src && typeof src[k] === 'object' && src[k] !== null);
+      if (!maps.length){ snack('학습 기록 JSON이 아니에요 — answers·memo 항목이 없습니다'); return; }
+      const inN = Object.keys(src.answers || {}).length;
+      const nowN = Object.keys(S.answers || {}).length;
+      renderBackupModal(txt, {inN, nowN});
+    };
+    const cancel = $('#bkCancel');
+    if (cancel) cancel.onclick = () => renderBackupModal($('#bkText').value);
+    const go = $('#bkGo');
+    if (go) go.onclick = () => {
+      const txt = $('#bkText').value;
+      let raw; try{ raw = JSON.parse(txt); }catch(e){ snack('JSON 형식이 아니에요'); return; }
+      const src = (raw && raw.state && typeof raw.state === 'object') ? raw.state : raw;
+      const inN = Object.keys(src.answers || {}).length;
+      const snap = JSON.stringify(S);
+      S = Object.assign(fresh(), src);
+      save(); sigPrev = stateSig();
+      closeModal();
+      snack(`불러왔어요 — 답안 ${inN}개`, () => {      // 되돌리기
+        S = JSON.parse(snap); save(); sigPrev = stateSig(); renderAll();
+        snack('되돌렸어요', null, 2000);
+      });
+      renderAll();
     };
     bindSyncPanel($('#modalBox'));
   });
-};
+}
 $('#btnSync').onclick = openSyncModal;
 $('#syncLine').onclick = openSyncModal;
 $('#btnHelp').onclick = () => {
@@ -2344,6 +2542,10 @@ function syncStatText(){
 function setSyncState(state, msg){
   syncState = state; syncMsg = msg || '';
   renderSyncUI();
+  /* the home card says '이 기기에만 저장' only while sync is off — keep it in step the
+     moment a connection is made or dropped */
+  const home = $('#studyHome');
+  if (home && !home.classList.contains('hidden') && !!$('#homeSync') === syncOn()) renderStudyHome();
 }
 function renderSyncUI(){
   const line = $('#syncLine'), txt = $('#syncLineTxt');
@@ -2467,15 +2669,19 @@ function mergeState(local, remote, lmt, rmt){
     out.memo[id] = w;
   });
 
-  /* flags / bookmarks: sets. deletion only wins when it is provably newer */
+  /* flags / bookmarks: sets. deletion only wins when it is provably newer.
+     A flag the app queued is stored as 'auto'; a manual flag (true) wins over it. */
   ['flags', 'bookmarks'].forEach(f => {
+    const val = v => (f === 'flags' && v === 'auto') ? 'auto' : true;
+    const pick = (x, y) => (x === true || y === true) ? true : val(x || y);
     keysOf(f).forEach(id => {
-      const a = !!(L[f] || {})[id], b = !!(R[f] || {})[id], k = f + ':' + id;
-      if (a === b){ if (a) out[f][id] = true; return; }
+      const av = (L[f] || {})[id], bv = (R[f] || {})[id];
+      const a = !!av, b = !!bv, k = f + ':' + id;
+      if (a === b){ if (a) out[f][id] = pick(av, bv); return; }
       const side = mtPick(lmt, rmt, k);
-      if (side === 1){ if (a) out[f][id] = true; }
-      else if (side === -1){ if (b) out[f][id] = true; }
-      else out[f][id] = true;                       // unknown: keep, no loss
+      if (side === 1){ if (a) out[f][id] = val(av); }
+      else if (side === -1){ if (b) out[f][id] = val(bv); }
+      else out[f][id] = pick(av, bv);                // unknown: keep, no loss
     });
   });
 
@@ -2717,6 +2923,13 @@ function syncDisconnect(){
 }
 
 /* ============================================================== BOOT */
+/* the header grows with the icon buttons (44px) and the safe-area inset, so the exam bar's
+   sticky offset is measured instead of hard-coded */
+function setHeaderH(){
+  const h = document.querySelector('header');
+  if (!h) return;
+  document.documentElement.style.setProperty('--header-h', Math.round(h.offsetHeight) + 'px');
+}
 function renderAll(){
   renderStudyHome();
   renderExamHome();
@@ -2726,6 +2939,7 @@ function renderAll(){
 window.addEventListener('DOMContentLoaded', () => {
   initRef();
   applyExam(EXAM);
+  setHeaderH();
   bindKeyboardGuard();
   renderAll();
   sigPrev = stateSig();
@@ -2734,8 +2948,10 @@ window.addEventListener('DOMContentLoaded', () => {
   setInterval(() => { if (syncOn() && syncState !== 'busy') renderSyncUI(); }, 30000);
   const m = /#q=(\d+)/.exec(location.hash || '');
   if (m && BYID[+m[1]]) openQuestion(+m[1]);
-  window.addEventListener('load', () => { tex(document.body); });
-});
+  window.addEventListener('load', () => { tex(document.body); setHeaderH(); remarkFormulas(); });
+})
+window.addEventListener('resize', () => { setHeaderH(); remarkFormulas(); });
+window.addEventListener('orientationchange', setHeaderH);;
 window.addEventListener('hashchange', () => {
   const m = /#q=(\d+)/.exec(location.hash || '');
   if (m && BYID[+m[1]]) openQuestion(+m[1]);
