@@ -1375,14 +1375,16 @@ function askReason(qid){
 const PLANS_FE = [
   {id: 'sprint25', n: 25, mins: 75,  name: '25문항 스프린트', desc: '1시간 15분 · 감각 유지'},
   {id: 'half50',   n: 50, mins: 150, name: '50문항 하프',      desc: '2시간 30분 · 단일 세션'},
-  {id: 'full100',  n: 100, mins: 160, twoSession: true, name: '100문항 풀세트',   desc: '1부 50 + 휴식 + 2부 50 · 각 2시간 40분'}
+  {id: 'full100',  n: 100, mins: 160, sessionMins: 160, twoSession: true, name: '100문항 풀세트',   desc: '1부 50 + 휴식 + 2부 50 · 각 2시간 40분'}
 ];
 const PLANS_PE = [
   {id: 'pe20', n: 20, mins: 75,  name: '20문항 스프린트', desc: '1시간 15분 · 감각 유지'},
   {id: 'pe40', n: 40, mins: 150, name: '40문항 하프',      desc: '2시간 30분 · 단일 세션'},
-  {id: 'pe80', n: 80, mins: 215, twoSession: true, name: '80문항 풀세트', desc: '40+40 · 세션당 3시간 35분 · NCEES 형식'}
+  {id: 'pe80', n: 80, mins: 240, sessionMins: 240, twoSession: true, name: '80문항 풀세트', desc: '40+40 · 세션당 4시간 · NCEES 형식'}
 ];
 const plans = () => EXAM === 'PE' ? PLANS_PE : PLANS_FE;
+/* 세션 길이는 계획 카드 문구와 타이머가 같은 값(sessionMins)을 쓰도록 한 곳에서 정한다. */
+const durText = m => (m % 60 === 0 ? `${m / 60}시간` : `${Math.floor(m / 60)}시간 ${m % 60}분`);
 // PC 앞에서 쓰는 기존 이름 유지
 const PLANS = PLANS_FE;
 function renderExamHome(){
@@ -1414,7 +1416,7 @@ function renderExamHome(){
       <h2 style="font-size:15.5px">모의고사</h2>
       <p class="small muted" style="margin:5px 0 11px">실제 ${EXAM === 'PE' ? 'PE' : 'FE'}처럼 타이머·번호판·플래그로 진행합니다. 시험 중에는 핸드북 힌트가 나오지 않아요.</p>
       ${EXAM === 'FE' && packId !== BASE_PACK ? `<p class="tiny muted" style="margin:-4px 0 11px">모의고사는 <b>2020 공식 100문항</b>으로 진행됩니다. (지금 과목별 풀기는 ${esc(packInfo(packId).short || packInfo(packId).name)})</p>` : ''}
-      ${EXAM === 'PE' ? `<p class="tiny muted" style="margin:-4px 0 11px">NCEES PE Chemical 형식: 80문항 · 2개 세션 · 선택 휴식. 시험 중에는 PE Reference Handbook 참조만 볼 수 있어요.</p>` : ''}
+      ${EXAM === 'PE' ? `<p class="tiny muted" style="margin:-4px 0 11px">NCEES PE Chemical 형식: 80문항 · 2개 세션(세션당 4시간, 총 8시간) · 선택 휴식. 시험 중에는 PE Reference Handbook 참조만 볼 수 있어요.</p>` : ''}
       ${plans().map(p => `<button class="topic" data-plan="${p.id}" style="margin-bottom:7px">
         <div style="flex:1"><div class="nm">${p.name}</div><div class="meta">${p.desc}</div></div>
         <span class="badge t">${p.n}문항</span></button>`).join('')}
@@ -1444,13 +1446,14 @@ function startExam(planId){
   const plan = plans().find(p => p.id === planId) || plans()[0];
   const ids = pickQuestions(plan.n);
   const twoSession = !!plan.twoSession;
+  const sessionMins = plan.sessionMins || plan.mins;
   S.exam = {
     planId, planName: plan.name, ids, cur: 0, exam: EXAM,
     answers: {}, flags: {},
     session: 1, twoSession,
-    sessionMins: twoSession ? 160 : plan.mins,
+    sessionMins,
     startedAt: now(),
-    endsAt: now() + (twoSession ? 160 : plan.mins) * 60000,
+    endsAt: now() + sessionMins * 60000,
     paused: false, pauseEndsAt: null, pauseLeft: null,
     done: {}
   };
@@ -1577,7 +1580,7 @@ function showBreakScreen(){
     <div class="card center">
       <div style="color:var(--mut)">${ico('coffee', 32)}</div>
       <h2 style="font-size:16px;margin:8px 0 4px">1부 완료 · 휴식</h2>
-      <p class="small muted">2부는 ${sessionIds(M).length}문항 · ${M.sessionMins}분입니다.<br>
+      <p class="small muted">2부는 ${sessionIds(M).length}문항 · ${durText(M.sessionMins)}입니다.<br>
         준비되면 시작하세요. 이 상태는 앱을 닫아도 유지됩니다.</p>
       <div class="sp"></div>
       <button class="btn pri wide" id="startS2">2부 시작하기</button>
