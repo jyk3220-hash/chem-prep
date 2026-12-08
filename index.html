@@ -681,12 +681,18 @@ function mdInline(src){
 }
 /* given/find lines are plain text with $…$ formulas but carry money amounts too
    ("자본비 $900,000, CF $400,000/yr"). Two money signs would make KaTeX typeset the
-   prose between them, so each prose pair is split into its own element first (the same
-   trick mdMoneySpans uses) and a lone $ stays literal. */
+   prose between them, so each money pair is split into its own element first (the same
+   trick mdMoneySpans uses) and a lone $ stays literal.
+   A pair is money, not a formula, when it opens right on a digit, spans a space and holds
+   no LaTeX structure — "$900,000, CF $", "$36,000/effect, n = 10 yr, S = $" (its "=" is
+   prose, so the operator test alone misses it) or "$1.00 − $". Formulas keep their signs:
+   $n=10$, $1000$, $\Delta t=0.5$, $37.2\%\pm3.4\%$, $A=1{,}250\ \text{mm}^2$. */
+const gfMoneyPair = inner => /^\d/.test(inner) && /\s/.test(inner) && !/[\\^_{}<>]/.test(inner);
 function gfHTML(src){
   const s = String(src ?? '');
   if (!s) return '';
   return s.replace(/(?<![\\$])\$([^$\n]{1,400}?)\$(?!\$)/g, (m, inner) => {
+    if (gfMoneyPair(inner)) return MD_MNY + inner + MD_MNY;
     if (mdIsMath(inner)) return m;
     const prose = /\s/.test(inner) && (/[A-Za-z]{3,}/.test(inner) || /[\uac00-\ud7a3]/.test(inner));
     return prose ? (MD_MNY + inner + MD_MNY) : m;
