@@ -653,8 +653,11 @@ function mdProtect(src){
   const keepTable = m => keep(m.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '<strong>$1</strong>'));
   let s = String(src ?? '');
   s = s.replace(/<table[\s\S]*?<\/table>/gi, keepTable);
+  /* pseudocode blocks (C9-1, C9-4): keep <pre style="…white-space:pre">…</pre> whole and
+     verbatim so its line breaks survive and no markdown/bold pass touches the code. */
+  s = s.replace(/<pre\b[\s\S]*?<\/pre>/gi, keep);
   s = s.replace(/<img\b[^>]*>/gi, keep);
-  s = s.replace(/<\/?(?:b|i|em|strong|span|sub|sup|br|div|p|ul|ol|li|h[1-6]|small|code|font)\b[^>]*>/gi, keep);
+  s = s.replace(/<\/?(?:b|i|em|strong|span|sub|sup|br|div|p|ul|ol|li|h[1-6]|small|code|font|pre)\b[^>]*>/gi, keep);
   s = s.replace(/\$\$[\s\S]*?\$\$/g, keepMath);  // display math (before the money pass)
   s = mdMoneySpans(s, keep);                      // prose dollar amounts
   s = s.replace(/\$[^$\n]+?\$/g, keepMath);      // inline math
@@ -705,7 +708,7 @@ function mdHTML(src){
   const {s, store} = mdProtect(src);
   const lines = mdInlineText(s).split(/\r?\n/);
   const out = [];
-  const isBlockTok = t => mdTok(t) && /^<(table|img|div|ul|ol)\b/i.test(mdTokBody(t, store));
+  const isBlockTok = t => mdTok(t) && /^<(table|img|div|ul|ol|pre)\b/i.test(mdTokBody(t, store));
   let i = 0;
   while (i < lines.length){
     const t = lines[i].trim();
