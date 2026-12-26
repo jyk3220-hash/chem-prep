@@ -102,7 +102,7 @@ PE 두 팩 **160문항 모두** `detail`("전체 풀이 자세히 보기")이 �
 * **662문항** = 2020 모의고사 100 + PPI Ch.1~54 562. id 662개 고유, PPI label(`C1-1`~`C54-7`) 562개 고유·중복 0, 장별 번호 1..n 연속.
 * **14개 학습 영역 전부 열림** — Mathematics / Probability and Statistics / Engineering Sciences / Materials Science / Chemistry and Biology / Fluid Mechanics / Thermodynamics / Material and Energy Balances / Heat Transfer / Mass Transfer and Separation / Solids Handling / Chemical Reaction Engineering / Economics+Process Design / Process Control+Safety, Health, and Environment+Ethics.
 * 문항마다 영문 지문 + 4지선다(`mcq` 651 / `multi` 4 / `match` 5 / `numeric` 1 / `plot` 1) + 4파트 해설(접근 전략·풀이 단계·함정 포인트·계산기 팁) + FE Handbook 10.6 참조 + 한글 해석 + 용어 + `detail` 전체 풀이.
-* 도표 **`assets/` 172개**(7.4 MB) — 문항이 참조하는 167개는 모두 존재하고, 나머지 5개는 원문 해설면 크롭입니다.
+* 도표 **`assets/` 239개**(2026-12-26 기준) — 문항이 참조하는 234개는 모두 존재합니다. 참조되지 않던 원문 해설면 크롭 5개(`q14sol`·`q41sol`·`q62sol`·`q78sol`·`q87sol.png`)는 2026-12-26에 정리했습니다.
 * 정답키 대조 **2020 100/100 · PPI 562/562** (PDF SOLUTIONS의 `The answer is (X)`와 1:1).
 * **PE 스크리닝 완료(2026-11-29)**: 80문항 × 3 뷰포트(360×640 / 390×844 / 1280×800) = 240회 렌더에서 KaTeX 오류 0, 콘솔 오류 0, 가로 넘침 0, 이미지 로드 실패 0, 정답 채점 불일치 0.
 * **전수 스크리닝 완료(2026-11-29)**: 데이터 검사(662 id·필수 필드 누락 0·이미지 참조) + 브라우저 렌더 662문항 × 3 뷰포트(360×640 / 390×844 / 1280×800) = **1,986회**에서 KaTeX 오류 0, 마크다운 `**`·표 파이프 잔여 0, 렌더 안 된 `$$` 0, 가로 넘침 0, 이미지 로드 실패 0, 콘솔 오류 0. 이 과정에서 Q19 채점 불가 정답 표기, 수식으로 먹히던 금액 표시, HTML 표 안에 남은 `**` 등을 고쳤습니다.
