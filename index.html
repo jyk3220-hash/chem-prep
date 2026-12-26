@@ -19,7 +19,7 @@
   --ok:#15803d; --ok-soft:#dcfce7; --bad:#dc2626; --bad-soft:#fee2e2;
   --warn:#b45309; --warn-soft:#fef3c7; --blue:#2563eb; --blue-soft:#dbeafe;
   --radius:16px; --sh:0 1px 2px rgba(15,23,42,.06),0 8px 24px -14px rgba(15,23,42,.22);
-  --nav-h:62px; --rate-h:0px;
+  --nav-h:62px;
 }
 @media (prefers-color-scheme:dark){
   :root{
@@ -67,9 +67,7 @@ main{max-width:1080px;margin:0 auto;padding:12px 12px calc(var(--nav-h) + 28px +
 @media(min-width:900px){
   main{max-width:840px;padding-left:16px;padding-right:16px}
   .hrow,.examsw,nav{max-width:840px}
-  #ratebar{max-width:840px;border-radius:14px 14px 0 0}
 }
-main.hasrate{padding-bottom:calc(var(--nav-h) + var(--rate-h) + 28px + env(safe-area-inset-bottom))}
 /* during a timed exam the FE/PE switcher is not usable (a track switch mid-exam only
    offers to resume) — hiding it returns ~44px of the top to the timer bar */
 body.examrun .examsw{display:none}
@@ -95,20 +93,9 @@ nav button.on{color:var(--pri-ink);background:var(--pri-soft)}
 .pill{background:var(--bad);color:#fff;border-radius:999px;font-size:10px;font-weight:800;padding:1px 5px;line-height:1.4}
 @media (prefers-color-scheme:dark){ .pill{color:#3f0d0d} }
 
-/* ---------- rating bar (review) ---------- */
-#ratebar{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));z-index:44;display:none;
-  background:var(--card);border-top:1px solid var(--line);padding:9px 12px;max-width:1080px;margin:0 auto}
-#ratebar.on{display:grid;grid-template-columns:1fr 1fr;gap:9px;row-gap:8px}
-#rateTags{grid-column:1/-1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-#rateTags .chip{min-height:44px}
-#rateTags .lbl{flex:0 0 100%;text-align:center;font-size:11.5px;font-weight:800;color:var(--mut);margin-bottom:1px}
-#ratebar button{padding:13px;border-radius:13px;border:1px solid var(--line);font-weight:800;font-size:15px;background:var(--card)}
-#ratebar .no{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
-#ratebar .ok{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
-
 /* ---------- snackbar (undo) ---------- */
 #snack{position:fixed;left:50%;transform:translateX(-50%) translateY(12px);
-  bottom:calc(var(--nav-h) + var(--rate-h) + 12px + env(safe-area-inset-bottom));
+  bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom));
   background:#0f172a;color:#f8fafc;border-radius:13px;padding:11px 12px;display:flex;gap:12px;align-items:center;
   box-shadow:0 10px 30px -10px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.22s;z-index:60;
   max-width:min(94vw,520px);font-size:13px;font-weight:700}
@@ -293,7 +280,6 @@ footer{color:var(--mut);font-size:11px;text-align:center;padding:6px 0 2px}
 
 /* ---------- keyboard avoidance ---------- */
 body.kb nav{display:none!important}
-body.kb #ratebar{display:none!important}
 body.kb #snack{display:none!important}
 body.kb main{padding-bottom:20px}
 
@@ -478,11 +464,6 @@ body.kb main{padding-bottom:20px}
   <button data-tab="ref"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M3.9 14.6l10.7-10.7 5.5 5.5-10.7 10.7z"/><path d="M7.4 11.1l1.8 1.8M10.3 8.2l1.8 1.8M13.2 5.3l1.8 1.8"/></svg></span>공식·단위</button>
 </nav>
 
-<div id="ratebar">
-  <button class="no" data-rate="1"><svg class="svgi" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M9 9l6 6M15 9l-6 6"/></svg> 모름</button>
-  <button class="ok" data-rate="4"><svg class="svgi" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M8.1 12.3l2.9 2.9 5.1-6"/></svg> 앎</button>
-  <div id="rateTags" class="row wrap"></div>
-</div>
 <div id="snack"><span id="snackMsg"></span><button id="snackUndo">되돌리기 <svg class="svgi" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M4.2 9.2h10.9a4.6 4.6 0 0 1 0 9.2H8.6"/><path d="M4.2 9.2l4-3.6M4.2 9.2l4 3.6"/></svg></button></div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="box" id="modalBox"></div></div>
@@ -964,8 +945,6 @@ function showTab(name){
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   currentTab = name;
   if (name === 'review') renderReview();
-  else { $('#ratebar').classList.remove('on'); document.body.classList.remove('hasrate');
-         document.documentElement.style.setProperty('--rate-h', '0px'); }
   if (name === 'exam') renderExamHome();
   updateBadges();
   window.scrollTo(0, 0);
@@ -1252,9 +1231,20 @@ function renderStudyHome(){
       ${EXAM === 'PE' ? `<p class="tiny muted" style="margin:8px 0 0">NCEES 출제기준(2020)은 영역별 6~23문항으로 배분합니다(예: Plant Design 15–23, Mass/Energy 12–18). 이 공식 모의고사는 80문항을 그대로 담았기 때문에 영역별 문항 수는 실제 시험 비율과 조금 다를 수 있어요.</p>` : ''}
     </div>`;
   $$('#studyHome [data-pack]').forEach(b => b.onclick = () => setPack(b.dataset.pack));
-  $$('#studyHome [data-chapter]').forEach(b => b.onclick = () => startStudy('ch:' + b.dataset.chapter, 0));
-  $$('#studyHome [data-filter]').forEach(b => b.onclick = () => startStudy(b.dataset.filter, 0));
-  $('#btnResume').onclick = () => startStudy(resumeFilter, (S.pos && (S.pos.pack || BASE_PACK) === packId) ? (S.pos.idx || 0) : 0);
+  $$('#studyHome [data-chapter]').forEach(b => b.onclick = () => startStudy('ch:' + b.dataset.chapter));
+  $$('#studyHome [data-filter]').forEach(b => b.onclick = () => startStudy(b.dataset.filter));
+  $('#btnResume').onclick = () => {
+    /* '이어서 풀기' keeps the saved seat only while that question is still unanswered;
+       otherwise startStudy() opens the first unanswered question of the filter. */
+    const saved = (S.pos && (S.pos.pack || BASE_PACK) === packId && S.pos.filter) ? S.pos : null;
+    let idx = null;
+    if (saved){
+      const list = questionsOf(resumeFilter);
+      const at = Math.max(0, Math.min(saved.idx || 0, list.length - 1));
+      if (list[at] && !S.answers[list[at].id]) idx = at;
+    }
+    startStudy(resumeFilter, idx);
+  };
   $('#btnWrong').onclick = () => { showTab('review'); };
   const hs = $('#homeSync'); if (hs) hs.onclick = openSyncModal;
 }
@@ -1262,6 +1252,13 @@ function renderStudyHome(){
 function startStudy(filterId, idx){
   const list = questionsOf(filterId);
   if (!list.length){ snack('이 팩에는 아직 이 영역 문제가 없어요'); return; }
+  /* idx == null → open at the first unanswered question of this filter (과목별 풀기 used to
+     restart from an already-solved Q1). Every question answered → 0 so the topic can be
+     reviewed from the top. Explicit idx (palette jump, #q= link, resume) is left as given. */
+  if (idx == null){
+    const first = list.findIndex(x => !S.answers[x.id]);
+    idx = first >= 0 ? first : 0;
+  }
   study = {filterId, idx: Math.max(0, Math.min(idx, list.length - 1))};
   S.pos = {pack: packId, filter: filterId, idx: study.idx}; save();
   $('#studyHome').classList.add('hidden');
@@ -1527,7 +1524,7 @@ function renderExamQ(){
   $('#exPal').onclick = () => openPaletteSheet();
   $('#exFlag').onclick = () => { M.flags[q.id] ? delete M.flags[q.id] : M.flags[q.id] = true; save(); renderExamQ(); };
   $('#exPause').onclick = () => pauseExam();
-  $('#exQuit').onclick = () => confirmModal('모의고사를 끝낼까요? 지금까지의 답으로 채점합니다.', () => finishExam(true));
+  $('#exQuit').onclick = () => openExamQuitModal();
   $('#exPrev').onclick = () => { M.cur = M.ids.indexOf(ids[idxInSession - 2]); save(); renderExamQ(); window.scrollTo(0, 0); };
   const nx = $('#exNext');
   if (nx) nx.onclick = () => { M.cur = M.ids.indexOf(ids[idxInSession]); save(); renderExamQ(); window.scrollTo(0, 0); };
@@ -1635,14 +1632,54 @@ function showPauseScreen(){
     renderExamQ();
   };
 }
+/* 끝내기 modal — three choices. Only '기록 없이 나가기' throws the running exam away;
+   it never touches S.answers / S.flags / S.exams (finishExam is the only writer). */
+function abandonExam(){
+  closeModal();
+  clearInterval(examTimer);
+  S.exam = null; save(); updateBadges();
+  document.body.classList.remove('examrun'); setHeaderH();
+  $('#examRun').classList.add('hidden'); $('#examBreak').classList.add('hidden'); $('#examResult').classList.add('hidden');
+  renderExamHome();
+  window.scrollTo(0, 0);
+}
+function openExamQuitModal(){
+  const M = S.exam; if (!M) return;
+  const done = answeredCount(M), total = M.ids.length, left = total - done;
+  const gradeNote = left
+    ? `지금까지 푼 답만 채점해요. 안 푼 ${left}문항은 오답·복습에 넣지 않아요.`
+    : '모든 문항에 답했어요. 지금 답으로 채점합니다.';
+  openModal(`<h3>모의고사를 끝낼까요?</h3>
+    <p class="small muted" style="margin:0 0 10px">답한 문항 ${done}/${total}${left ? ` · 안 푼 문항 ${left}개` : ''}</p>
+    <div style="display:grid;gap:7px">
+      <button class="topic" id="exQuitGrade" style="align-items:flex-start;flex-direction:column;gap:2px;text-align:left">
+        <span class="nm">채점하고 끝내기</span>
+        <span class="tiny muted" style="white-space:normal">${gradeNote}</span>
+      </button>
+      <button class="topic" id="exQuitDrop" style="align-items:flex-start;flex-direction:column;gap:2px;text-align:left">
+        <span class="nm">기록 없이 나가기</span>
+        <span class="tiny muted" style="white-space:normal">답안·오답·복습 기록 없이 모의고사 홈으로 돌아가요.</span>
+      </button>
+      <button class="btn wide" id="exQuitCancel">취소</button>
+    </div>`,
+    () => {
+      $('#exQuitGrade').onclick = () => { closeModal(); finishExam(true); };
+      $('#exQuitDrop').onclick = abandonExam;
+      $('#exQuitCancel').onclick = closeModal;
+    });
+}
+let lastExamUndo = [];   // [{id, prev, next}] flag writes made by the last finishExam, for its Undo button
 function finishExam(quit, timeUp){
   clearInterval(examTimer);
   const M = S.exam; if (!M) return;
-  const per = {}; let score = 0, queued = 0, reviewCnt = 0;
+  const earlyQuit = !!quit && !timeUp;              // 끝내기 → 채점하고 끝내기 (time-up is a full submission)
+  const per = {}, addedFlags = [];
+  let score = 0, reviewCnt = 0, answered = 0;
   M.ids.forEach(id => {
     const q = BYID[id], resp = M.answers[id];
     const ok = resp != null && grade(q, resp);
     if (ok) score++;
+    if (resp != null) answered++;
     const f = FILTERS.find(F => F.topics.includes(q.topic)) || {id: 'other', name: q.topic};
     per[f.id] = per[f.id] || {name: f.name, ok: 0, n: 0};
     per[f.id].n++; if (ok) per[f.id].ok++;
@@ -1652,21 +1689,31 @@ function finishExam(quit, timeUp){
     }
     /* 오답 · 미응답 · 표시 — all three land in the permanent flags store, which is what
        the 오답·복습 queue, the nav badge and the backup JSON read. save() below also
-       hands them to the Gist sync (flags is one of SYNC_MAPS). */
-    const toReview = resp == null || !ok || !!M.flags[id];
+       hands them to the Gist sync (flags is one of SYNC_MAPS).
+       끝내기(earlyQuit) leaves unanswered questions out unless the student flagged them. */
+    const toReview = earlyQuit
+      ? ((resp != null && !ok) || !!M.flags[id])
+      : (resp == null || !ok || !!M.flags[id]);
     if (toReview) reviewCnt++;
-    if (toReview && !S.flags[id]) queued++;
-    /* a flag the student set by hand stays 'true'; one the exam queued for them is 'auto' */
     if (toReview){
-      if (M.flags[id]) S.flags[id] = true;
-      else if (S.flags[id] !== true) S.flags[id] = 'auto';
+      /* a flag the student set by hand stays 'true'; one the exam queued for them is 'auto'.
+         Record only values this call actually changes so Undo can put them back. */
+      const prevFlag = S.flags[id];
+      const nextFlag = M.flags[id] ? true : (prevFlag === true ? true : 'auto');
+      if (nextFlag !== prevFlag){
+        addedFlags.push({id: id, prev: prevFlag, next: nextFlag});
+        S.flags[id] = nextFlag;
+      }
     }
   });
+  const queued = addedFlags.filter(a => a.prev == null).length;
+  lastExamUndo = addedFlags;
   const rec = {at: M.startedAt, plan: M.planName, exam: M.exam, total: M.ids.length, score,
                minutes: Math.round((now() - M.startedAt) / 60000), per};
   S.exams = (S.exams || []).concat(rec).slice(-30);
   S.exam = null; save(); updateBadges();
 
+  const unanswered = M.ids.length - answered;
   const pct = Math.round(score / M.ids.length * 100);
   document.body.classList.remove('examrun'); setHeaderH();
   $('#examRun').classList.add('hidden'); $('#examBreak').classList.add('hidden');
@@ -1677,7 +1724,7 @@ function finishExam(quit, timeUp){
       <div class="scorering" style="--p:${pct}"><b>${pct}%</b></div>
       <div class="sp"></div>
       <div><b style="font-size:17px">${score}</b> <span class="muted">/ ${M.ids.length} 정답</span></div>
-      <div class="small muted">${esc(M.planName)} · ${rec.minutes}분</div>
+      <div class="small muted">${esc(M.planName)} · ${rec.minutes}분${earlyQuit ? ` · 답한 ${answered}/${M.ids.length}문항` : ''}</div>
       <div class="sp"></div>
       <button class="btn wide" id="exHome">모의고사 홈</button>
     </div>
@@ -1691,12 +1738,32 @@ function finishExam(quit, timeUp){
       }).join('')}
     </div>
     <div class="card">
-      <h3 style="font-size:13.5px;margin-bottom:6px">틀린 문항 · 미응답 · 표시 문항</h3>
-      <p class="small muted" style="margin:0 0 10px">오답·미응답·표시한 ${reviewCnt}문항을 ${esc(EXAM_LABEL[M.exam] || '')} 오답·복습 대기열에 담았어요 (새로 추가 ${queued}개).</p>
+      <h3 style="font-size:13.5px;margin-bottom:6px">${earlyQuit ? '틀린 문항 · 표시 문항' : '틀린 문항 · 미응답 · 표시 문항'}</h3>
+      <p class="small muted" style="margin:0 0 10px">${earlyQuit
+        ? `틀리거나 표시한 ${reviewCnt}문항을 ${esc(EXAM_LABEL[M.exam] || '')} 오답·복습 대기열에 담았어요 <span id="exQueueNote">(새로 추가 ${queued}개)</span>. 미응답 ${unanswered}문항은 채점하지 않아 넣지 않았어요.`
+        : `오답·미응답·표시한 ${reviewCnt}문항을 ${esc(EXAM_LABEL[M.exam] || '')} 오답·복습 대기열에 담았어요 <span id="exQueueNote">(새로 추가 ${queued}개)</span>.`}</p>
+      ${addedFlags.length ? `<button class="btn wide" id="exUndo" style="margin-bottom:8px">${ico('undo', 14)} 방금 추가된 ${addedFlags.length}건 되돌리기</button>` : ''}
       <button class="btn pri wide" id="exReview">오답·복습 열기</button>
     </div>`;
   $('#exHome').onclick = () => { renderExamHome(); };
   $('#exReview').onclick = () => showTab('review');
+  if (addedFlags.length){
+    $('#exUndo').onclick = () => {
+      let removed = 0, restored = 0;
+      addedFlags.forEach(a => {
+        if (S.flags[a.id] !== a.next) return;        // the student changed it again — leave it alone
+        if (a.prev === undefined){ delete S.flags[a.id]; removed++; }
+        else { S.flags[a.id] = a.prev; restored++; }
+      });
+      addedFlags.length = 0; lastExamUndo = [];
+      save(); updateBadges();
+      const b = $('#exUndo');
+      b.disabled = true;
+      b.textContent = restored ? `되돌림 완료 (${removed + restored}건 복원)` : `되돌림 완료 (${removed}건 제거됨)`;
+      const note = $('#exQueueNote'); if (note) note.textContent = '(되돌림 완료)';
+      snack(restored ? `${removed + restored}건을 되돌렸어요` : `방금 추가된 ${removed}건을 오답·복습에서 뺐어요`);
+    };
+  }
 }
 
 /* ============================================================== REVIEW
@@ -1704,9 +1771,9 @@ function finishExam(quit, timeUp){
    the throw-away answer of the card on screen. A review card therefore always starts blank
    and can be answered again — the stored answer is never re-rendered as a locked option.
    rv.queue is this session's work list and only ever holds the active exam track. */
-let rv = {queue: [], idx: 0, revealed: false, pick: null, track: null, skip: null};
+let rv = {queue: [], idx: 0, revealed: false, pick: null, track: null, skip: null, rated: null};
 function rvReset(){
-  rv = {queue: [], idx: 0, revealed: false, pick: null, track: EXAM, skip: null};
+  rv = {queue: [], idx: 0, revealed: false, pick: null, track: EXAM, skip: null, rated: null};
 }
 function rvBuild(){
   if (rv.track !== EXAM) rvReset();
@@ -1718,17 +1785,12 @@ function rvBuild(){
   if (rv.idx >= rv.queue.length) rv.idx = 0;
   return due;
 }
-/* The 틀린 이유 tags now live inside the rating bar and are drawn for the card on screen
-   (M-02): a panel attached to the card that just left kept showing Q1's tags above Q2's
-   question. */
+/* The 틀린 이유 tags now live inside the revealed solution (there is no rating bar any
+   more) and are drawn for the card on screen — cache nothing across cards. */
 function renderReview(){
   const all = reviewItems();
   const due = rvBuild();
   const el = $('#tab-review');
-  document.body.classList.remove('hasrate');
-  $('#ratebar').classList.remove('on');
-  document.documentElement.style.setProperty('--rate-h', '0px');
-
   if (!all.length){
     el.innerHTML = `<div class="card center" style="padding:26px 16px">
       <div style="color:var(--pri)">${ico('trophy', 32)}</div>
@@ -1746,7 +1808,7 @@ function renderReview(){
     el.innerHTML = `<div class="card center" style="padding:24px 16px">
       <div style="color:var(--ok)">${ico('check', 30)}</div>
       <h2 style="font-size:15.5px;margin:8px 0 6px">오늘 복습은 다 했어요</h2>
-      <p class="small muted">'모름'으로 남긴 카드는 10분 뒤, '앎'으로 넘긴 카드는 내일 다시 나옵니다.<br>${esc(EXAM_LABEL[EXAM])} 대기 중인 카드 ${all.length}개</p>
+      <p class="small muted">'모름'으로 기록된 카드는 10분 뒤, '앎'으로 기록된 카드는 다음 간격 뒤에 다시 나옵니다.<br>${esc(EXAM_LABEL[EXAM])} 대기 중인 카드 ${all.length}개</p>
       <div class="sp"></div><button class="btn pri" id="rvStudy">과목별 풀기</button></div>`;
     $('#rvStudy').onclick = () => showTab('study');
     updateBadges();
@@ -1813,80 +1875,74 @@ function lockReviewOptions(q){
     b.disabled = true;
   });
 }
+/* 오답·복습: the modal 모름/앎 bar is gone. Revealing the answer grades the card and the
+   grade itself sets the SM-2 rating (wrong → 1 모름, 10분 뒤 / right → 4 앎, 1→6→×EF); the
+   inline 다음 › button then moves on. rv.rated keeps a re-render (tab switch) from rating
+   the same card twice. */
 function revealReview(q){
   const sol = $('#rvSol'); if (!sol) return;
   if (sol.dataset.for === String(q.id)) return;      // already revealed
   sol.dataset.for = q.id;
   const answered = rv.pick != null && collect(rv.pick, q) != null;
   const ok = answered && grade(q, collect(rv.pick, q));
-  sol.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><div class="hd">
-      ${ok ? ico('checkc', 14) + ' 정답' : ico('cross', 14) + ' ' + (answered ? '오답' : '답을 고르지 않았어요')}
-      <span class="small muted">정답: ${esc(answerLabel(q))}</span></div>
-      ${explainHTML(q)}</div>`;
+  if (!rv.rated) rv.rated = autoRateReview(q, ok);
+  const tags = S.tags[q.id] || [];
+  sol.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><div class="hd" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span>${ok ? ico('checkc', 14) + ' 정답' : ico('cross', 14) + ' ' + (answered ? '오답' : '답을 고르지 않았어요')}</span>
+      <span class="small muted" style="font-weight:600">정답: ${esc(answerLabel(q))}</span>
+      <span class="grow"></span>
+      <button class="btn sm pri rvNext" data-rvnext>다음 ›</button></div>
+      <div class="tiny muted" id="rvRatedNote" style="margin:0 0 8px">${esc(rv.rated.note)}</div>
+      ${!ok ? `<div id="rvReason" class="row wrap" style="gap:6px;margin:2px 0 8px">
+        <span class="tiny" style="font-weight:800;flex:0 0 100%;margin-bottom:-2px">틀린 이유(선택)</span>
+        ${TAGS.map(t => `<button class="chip${tags.includes(t) ? ' on' : ''}" data-rtag="${esc(t)}">${esc(t)}</button>`).join('')}
+      </div>` : ''}
+      ${explainHTML(q)}</div>
+      <div class="row" style="margin-top:12px"><button class="btn pri wide rvNext" data-rvnext>다음 ›</button></div>`;
   tex(sol);
   lockReviewOptions(q);
   if (q.type === 'plot') markPlot(q, ok);
   const show = $('#rvShow'); if (show) show.remove();   // 답·해설 보기 버튼은 한 번만
-  showRatingBar(q);
+  $$('#rvSol [data-rvnext]').forEach(b => b.onclick = () => nextReview());
+  $$('#rvReason [data-rtag]').forEach(b => b.onclick = () => {
+    const t = b.dataset.rtag, arr = (S.tags[q.id] || []).slice();
+    const i = arr.indexOf(t); i >= 0 ? arr.splice(i, 1) : arr.push(t);
+    S.tags[q.id] = arr; save(); b.classList.toggle('on', arr.includes(t));
+  });
   setTimeout(() => sol.scrollIntoView({behavior: 'smooth', block: 'start'}), 80);
 }
-function showRatingBar(q){
-  const bar = $('#ratebar');
-  bar.classList.add('on');
-  document.body.classList.add('hasrate');
-  document.documentElement.style.setProperty('--rate-h', '124px');
-  $$('#ratebar button[data-rate]').forEach(b => b.onclick = () => rate(q.id, +b.dataset.rate));
-  /* the tags belong to the card on screen right now — no panel left behind from the card
-     that was just rated */
-  const host = $('#rateTags'), cur = S.tags[q.id] || [];
-  if (host){
-    host.innerHTML = `<span class="lbl">틀린 이유(선택)</span>` +
-      TAGS.map(t => `<button class="chip${cur.includes(t) ? ' on' : ''}" data-rtag="${t}">${t}</button>`).join('');
-    $$('#rateTags [data-rtag]').forEach(b => b.onclick = () => {
-      const t = b.dataset.rtag, arr = S.tags[q.id] || [];
-      const i = arr.indexOf(t); i >= 0 ? arr.splice(i, 1) : arr.push(t);
-      S.tags[q.id] = arr; save(); b.classList.toggle('on', arr.includes(t));
-    });
-  }
-  /* the bar grew with the tag row: publish its real height so the content and the snackbar
-     keep clearing it */
-  requestAnimationFrame(() => {
-    const on = $('#ratebar');
-    if (on && on.classList.contains('on'))
-      document.documentElement.style.setProperty('--rate-h', Math.max(64, on.offsetHeight) + 'px');
-  });
-}
-function rate(qid, quality){
+function autoRateReview(q, ok){
+  const qid = q.id;
+  const quality = ok ? 4 : 1;           // sm2(): <3 = 모름(10분 뒤), 4 = 앎 (1→6→×EF)
   const prev = S.sm2[qid] ? JSON.parse(JSON.stringify(S.sm2[qid])) : null;
   const prevFlag = S.flags[qid];
   const prevQueue = rv.queue.slice(), prevIdx = rv.idx;
-  sm2(qid, quality);
-  if (quality < 3){ S.flags[qid] = 'auto'; } else { delete S.flags[qid]; }
-  save();
-  snack(quality < 3 ? '다시 10분 뒤에 볼게요' : '기억 완료로 표시했어요', () => {   // single undo snackbar
+  const c = sm2(qid, quality);
+  if (!ok){ S.flags[qid] = 'auto'; } else { delete S.flags[qid]; }
+  save(); updateBadges();
+  snack(ok ? '기억 완료로 표시했어요' : '다시 10분 뒤에 볼게요', () => {   // single undo snackbar
     if (prev) S.sm2[qid] = prev; else delete S.sm2[qid];
     if (prevFlag) S.flags[qid] = prevFlag; else delete S.flags[qid];
     rv.queue = prevQueue; rv.idx = prevIdx; rv.revealed = false; rv.pick = null;
-    rv.skip = null;
+    rv.skip = null; rv.rated = null;
     save(); renderReview();
     snack('되돌렸어요', null, 2000);
   });
-  $('#ratebar').classList.remove('on');
-  document.body.classList.remove('hasrate');
-  document.documentElement.style.setProperty('--rate-h', '0px');
-  /* Leave the seat: the next card is a different question. rvBuild() puts a '모름' card
-     back at the end of today's queue (its SM-2 due time is 10 min out) and drops an '앎'
-     card entirely. rv.skip keeps the same card from coming straight back when it is the
-     only one left. */
+  return {ok, quality, note: ok ? `앎으로 자동 기록 · ${c.interval}일 뒤 다시` : '모름으로 자동 기록 · 10분 뒤 다시'};
+}
+function nextReview(){
+  const qid = rv.queue[rv.idx];
+  const lapse = !!(rv.rated && !rv.rated.ok);
+  /* Leave the seat: rvBuild() puts a '모름' card back at the end of today's queue (its
+     SM-2 due time is 10 min out) and drops an '앎' card entirely. rv.skip keeps the same
+     card from coming straight back when it is the only one left. */
   rv.queue = rv.queue.filter(x => x !== qid);
   if (rv.idx >= rv.queue.length) rv.idx = 0;
-  rv.skip = quality < 3 ? qid : null;
-  rv.revealed = false; rv.pick = null;
+  rv.skip = lapse ? qid : null;
+  rv.revealed = false; rv.pick = null; rv.rated = null;
   renderReview();
   updateBadges();
-}
-function askReasonReview(qid){
-  renderReview();
+  window.scrollTo(0, 0);
 }
 
 /* ============================================================== QUICK REF */
@@ -2486,9 +2542,9 @@ $('#btnHelp').onclick = () => {
   openModal(`<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
       <h3 style="margin:0">사용법</h3>
       <button class="iconbtn" id="hX" aria-label="닫기">${ico('close', 15)}</button></div>
-    <p class="small"><b>${ico('book', 13)} 과목별 풀기</b> — ${FILTERS.length}개 필터. 답을 고르고 채점하면 ①접근 전략 ②핸드북 참조 ③풀이 단계 ④함정 포인트(+계산기 팁)가 열립니다. ${ico('bulb', 13)} 핸드북 힌트는 채점 전에 섹션·키워드만 보여줘요.</p>
-    <p class="small"><b>${ico('clock', 13)} 모의고사</b> — ${plans().map(p => p.n).join('/')}문항. 풀세트는 1부·2부로 나뉘고 휴식 상태가 저장됩니다. 시험 중에는 힌트가 나오지 않아요. 오답·미응답·표시 문항은 채점과 함께 오답·복습 대기열로 들어갑니다.</p>
-    <p class="small"><b>${ico('repeat', 13)} 오답·복습</b> — 틀리거나 ${ico('flag', 12)}·${ico('star', 12)} 표시한 문항이 자동으로 모입니다. 여기서는 이전 답안이 미리 선택되지 않아 다시 풀 수 있어요. ${ico('cross', 12)} 모름(10분 뒤) / ${ico('checkc', 12)} 앎(1→6→×EF) 간격반복, 되돌리기는 스낵바에서 한 번.</p>
+    <p class="small"><b>${ico('book', 13)} 과목별 풀기</b> — ${FILTERS.length}개 필터. 답을 고르고 채점하면 ①접근 전략 ②핸드북 참조 ③풀이 단계 ④함정 포인트(+계산기 팁)가 열립니다. ${ico('bulb', 13)} 핸드북 힌트는 채점 전에 섹션·키워드만 보여줘요. 과목을 고르면 아직 안 푼 첫 문항부터 열리고, ‹로 앞의 푼 문항도 다시 볼 수 있어요.</p>
+    <p class="small"><b>${ico('clock', 13)} 모의고사</b> — ${plans().map(p => p.n).join('/')}문항. 풀세트는 1부·2부로 나뉘고 휴식 상태가 저장됩니다. 시험 중에는 힌트가 나오지 않아요. 오답·미응답·표시 문항은 채점과 함께 오답·복습 대기열로 들어갑니다. 끝내기는 채점하고 끝내기 / 기록 없이 나가기 / 취소 중에 고를 수 있고, 중간에 끝내면 안 푼 문항은 복습에 넣지 않아요.</p>
+    <p class="small"><b>${ico('repeat', 13)} 오답·복습</b> — 틀리거나 ${ico('flag', 12)}·${ico('star', 12)} 표시한 문항이 자동으로 모입니다. 여기서는 이전 답안이 미리 선택되지 않아 다시 풀 수 있어요. 답·해설 보기를 누르면 채점 결과대로 간격반복이 자동 기록돼요 — 오답은 모름(10분 뒤), 정답은 앎(1→6→×EF) — 그리고 다음 › 로 다음 문항으로 넘어가요. 되돌리기는 스낵바에서 한 번.</p>
     <p class="small"><b>${ico('ruler', 13)} 공식·단위</b> — psia/psig 포함 압력, Btu/kJ/kcal, 유량·점도·온도 변환과 핸드북 섹션별 공식 카드.</p>
     <p class="small"><b>${ico('cloud', 13)} 동기화</b> — 상단 ${ico('cloud', 12)} 버튼에서 Gist 전용 토큰을 넣으면 비공개 Gist에 진도가 자동 저장되고, 다른 기기에서 같은 Gist ID로 이어서 풀 수 있어요.</p>
     <p class="small muted" style="margin-top:8px">자료: NCEES FE Chemical Practice Exam (2020) 100문항 + FE Reference Handbook 10.6 · PE Chemical 160문항</p>
