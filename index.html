@@ -142,9 +142,16 @@ nav button.on{color:var(--pri-ink);background:var(--pri-soft)}
 .badge.w{background:var(--warn-soft);color:var(--warn)}
 .qtext{font-size:15px;line-height:1.65;overflow-wrap:anywhere}
 .qtext img{display:block;margin:10px auto;border:1px solid var(--line);border-radius:10px;background:#fff;max-width:100%}
-.qtext table.tbl,.sol table.tbl{width:100%;max-width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px;display:block;overflow-x:auto;white-space:nowrap}
-.qtext table.tbl td,.qtext table.tbl th,.sol table.tbl td,.sol table.tbl th{border:1px solid var(--line);padding:5px 8px;text-align:left}
-.qtext table.tbl th,.sol table.tbl th{background:var(--bg);font-weight:800}
+/* table.tbl lives in stems (.qtext), explanation steps (.step .nm), the detail sheet (.sol) and
+   the 한글 해석 panel (.aidbox). Keep the base rule unscoped: scoping it to .qtext/.sol left the
+   step-note tables (Q9 step 2 …) unstyled — borderless 1px-padded table that read as collapsed text. */
+table.tbl{width:100%;max-width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px;display:block;overflow-x:auto;white-space:nowrap}
+table.tbl td,table.tbl th{border:1px solid var(--line);padding:5px 8px;text-align:left}
+table.tbl th{background:var(--bg);font-weight:800}
+/* inside an explanation the column is ~256px wide on a 390px phone: wrap cells so the table fills
+   the card instead of forcing a sideways scroll (still scrolls if a cell cannot break). */
+.explain table.tbl,.aidbox table.tbl{white-space:normal;table-layout:auto}
+.explain table.tbl td,.explain table.tbl th,.aidbox table.tbl td,.aidbox table.tbl th{white-space:normal;vertical-align:top;overflow-wrap:break-word;padding:4px 6px}
 .qtext .hint{display:block;font-size:11.5px;color:var(--mut);margin-top:6px}
 .qtext p{margin:7px 0}
 .qtext ul,.qtext ol{padding-left:20px;margin:7px 0}
