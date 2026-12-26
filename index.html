@@ -256,10 +256,52 @@ details.more .sol code{font-size:12px;background:var(--bg);border:1px solid var(
   background:conic-gradient(var(--pri) calc(var(--p)*1%),var(--line) 0);position:relative}
 .scorering::after{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--card)}
 .scorering b{position:relative;z-index:1;font-size:28px;letter-spacing:-.03em}
-.topicbar{display:flex;align-items:center;gap:7px;font-size:12px;margin:5px 0}
-.topicbar .nm{flex:0 0 42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topicbar{display:flex;align-items:center;gap:7px;font-size:12px;margin:6px 0}
+/* topic names wrap instead of truncating: 2-line English name + its Korean label underneath */
+.topicbar .nm{flex:0 0 46%;min-width:0;white-space:normal;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+.topicbar .nm .ko{display:block;color:var(--mut);font-weight:600;font-size:11px}
 .topicbar .bar{flex:1;margin:0}
-.topicbar .n{flex:0 0 44px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-weight:800}
+.topicbar .n{flex:0 0 44px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-weight:800;white-space:nowrap}
+
+/* ---------- UX batch 2: readiness · onboarding · study done · exam history · exam banner ---------- */
+.badge.done{background:var(--ok-soft);color:var(--ok)}
+.kosub{font-size:11px;font-weight:700;color:var(--mut);margin-left:4px}
+.ready .rhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ready .dday{font-size:20px;letter-spacing:-.02em;font-weight:900;line-height:1.25}
+.ready .dsub{font-size:11.5px;color:var(--mut);font-weight:700}
+.reclabel{font-size:11px;font-weight:800;color:var(--mut);margin:0 0 4px}
+.exres{display:flex;align-items:center;gap:8px;width:100%;border:0;border-top:1px solid var(--line);background:transparent;padding:10px 2px;text-align:left}
+.exres:first-of-type{border-top:0}
+.exres .chev{flex:0 0 auto;color:var(--mut);font-size:19px;line-height:1}
+.exres:active{background:var(--bg)}
+.trendwrap{padding-top:16px}
+.trendplot{position:relative;height:86px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--line)}
+.tcol{position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.tcol i{display:block;width:100%;max-width:30px;border-radius:5px 5px 0 0;background:var(--pri);opacity:.42}
+.tcol.cur i{opacity:1;background:var(--pri-solid)}
+.tcol .tv{position:absolute;left:0;right:0;text-align:center;font-size:10px;font-weight:800;color:var(--mut);line-height:1.2}
+.tcol.cur .tv{color:var(--ink)}
+.trendref{position:absolute;left:0;right:0;bottom:70%;border-top:1.5px dashed var(--warn);z-index:2;pointer-events:none}
+.trendref span{position:absolute;right:0;top:-15px;font-size:10px;font-weight:800;color:var(--warn);background:var(--card);padding:0 3px;line-height:1.2}
+.trendx{display:flex;gap:6px;margin-top:4px}
+.trendx span{flex:1;min-width:0;text-align:center;font-size:10px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trendx span.cur{color:var(--ink);font-weight:900}
+.donehead{text-align:center;padding:4px 0 2px}
+.donehead .okico{color:var(--ok)}
+.stats.four{grid-template-columns:repeat(4,1fr)}
+.stats.four .stat b{font-size:16px}
+/* timed exam running while the student browses another tab */
+.exbanner{position:sticky;top:calc(var(--header-h) + 6px);z-index:24;display:flex;align-items:center;gap:7px;
+  background:#0f172a;color:#f8fafc;border-radius:13px;padding:7px 8px 7px 11px;margin-bottom:10px;
+  box-shadow:0 8px 24px -14px rgba(15,23,42,.55);font-size:12.5px;font-weight:800}
+@media (prefers-color-scheme:dark){
+  .exbanner{background:#e6edf7;color:#0f172a}
+  .exbanner button{background:rgba(15,23,42,.1)}
+  .exbanner .bdot{background:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.2)}
+}
+.exbanner .bdot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.25)}
+.exbanner .btxt{flex:1;min-width:0;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exbanner button{flex:0 0 auto;border:0;border-radius:10px;min-height:40px;padding:8px 11px;background:rgba(255,255,255,.14);color:inherit;font-size:12.5px;font-weight:900;white-space:nowrap}
 
 /* ---------- ref ---------- */
 .sel,.inp{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:9px;min-height:44px;font:inherit;font-size:13.5px;width:100%;min-width:0}
@@ -401,10 +443,14 @@ body.kb main{padding-bottom:20px}
 </header>
 
 <main id="main">
+  <!-- timed mock exam still ticking while another tab is open (#10) -->
+  <div id="examBanner" class="exbanner hidden" role="status"></div>
+
   <!-- ================= STUDY ================= -->
   <section class="panel on" id="tab-study">
     <div id="studyHome"></div>
     <div id="studyRun" class="hidden"></div>
+    <div id="studyDone" class="hidden"></div>
   </section>
 
   <!-- ================= EXAM ================= -->
@@ -526,6 +572,23 @@ function qBadges(q){
   let h = `<span class="badge">${esc(qLabel(q))}</span><span class="badge t">${esc(q.topic)}</span>`;
   if (packOf(q) === PP_PACK && q.ch) h += `<span class="badge">Ch.${q.ch} ${esc((q.chTitle || '').slice(0, 18))}</span>`;
   return h;
+}
+/* short Korean labels shown next to the English NCEES knowledge-area names (never replace them) */
+const FILTER_KO = {
+  'Mathematics': '수학', 'Probability and Statistics': '확률·통계', 'Engineering Sciences': '공학 기초',
+  'Materials Science': '재료과학', 'Chemistry and Biology': '화학·생물', 'Fluid Mechanics': '유체역학',
+  'Thermodynamics': '열역학', 'Material and Energy Balances': '물질·에너지 수지', 'Heat Transfer': '열전달',
+  'Mass Transfer and Separation': '물질전달·분리', 'Solids Handling': '고체 처리',
+  'Chemical Reaction Engineering': '반응공학', 'Economics': '경제성', 'Process Design': '공정 설계',
+  'Economics and Process Design': '경제성·공정 설계',
+  'Process Control, Safety and Ethics': '공정제어·안전·윤리',
+  'Mass/Energy Balances': '물질·에너지 수지', 'Fluids': '유체역학', 'Mass Transfer': '물질전달',
+  'Plant Design and Operation': '플랜트 설계·운전'
+};
+const koOfFilterName = name => FILTER_KO[name] || '';
+function koOfFilterId(id){
+  const f = FILTERS.find(x => x.id === id) || (DATA.filters || []).find(x => x.id === id);
+  return f ? (FILTER_KO[f.name] || '') : '';
 }
 
 /* ------------------------------------------------------------------ utils */
@@ -781,7 +844,7 @@ function mdHTML(src){
 /* ---------------------------------------------------------------- storage */
 const KEY = 'chemp-v2';
 const fresh = () => ({answers: {}, memo: {}, flags: {}, bookmarks: {}, sm2: {}, tags: {},
-                      exams: [], exam: null, pos: {filter: null, idx: 0}});
+                      exams: [], exam: null, pos: {filter: null, idx: 0}, goal: null});
 let S = load();
 
 /* cloud-sync config: its own localStorage key, never stored in S / described in exports */
@@ -819,8 +882,8 @@ function setPack(pid){
   EQ = examPoolOf(ex, pid);
   S.pos = {pack: pid, filter: 'all', idx: 0};
   save();
-  study = {filterId: null, idx: 0};
-  $('#studyRun').classList.add('hidden');
+  study = {filterId: null, idx: 0}; retakeDone.clear();
+  $('#studyRun').classList.add('hidden'); $('#studyDone').classList.add('hidden');
   showTab('study');
   $('#studyHome').classList.remove('hidden');
   renderStudyHome();
@@ -968,6 +1031,9 @@ function showTab(name){
   currentTab = name;
   if (name === 'review') renderReview();
   if (name === 'exam') renderExamHome();
+  /* coming back to 과목별 풀기 refreshes the readiness card / 오늘의 추천 (due count and today's
+     answers may have changed on another tab) — only while the topic list itself is showing */
+  if (name === 'study' && !$('#studyHome').classList.contains('hidden')) renderStudyHome();
   updateBadges();
   window.scrollTo(0, 0);
 }
@@ -986,8 +1052,8 @@ function switchExam(ex){
   applyExam(next);
   packId = defaultPackOf(next); S.pack = packId; QS = qsOfPack(packId); EQ = examPoolOf(next, packId);
   S.pos = {pack: packId, filter: 'all', idx: 0}; save();
-  study = {filterId: null, idx: 0};
-  $('#studyRun').classList.add('hidden');
+  study = {filterId: null, idx: 0}; retakeDone.clear();
+  $('#studyRun').classList.add('hidden'); $('#studyDone').classList.add('hidden');
   $('#studyHome').classList.remove('hidden');
   rvReset();                                  // the review queue belongs to one track
   renderTab(currentTab);                      // 공식·단위 / 오답·복습 / 모의고사 stay put
@@ -1015,6 +1081,7 @@ function updateBadges(){
   const hw = $('#homeWrong'); if (hw) hw.textContent = c.wrong;
   const hm = $('#homeMarked'); if (hm) hm.textContent = c.marked;
   const hb = $('#homeBook'); if (hb) hb.textContent = c.book;
+  updateExamBanner();
   return {due, all};
 }
 
@@ -1151,6 +1218,48 @@ function markPlot(q, ok){
 /* ============================================================== STUDY */
 let study = {filterId: null, idx: 0};
 let draft = null;
+/* retakeDone = ids already re-answered in this retake / drill pass (#1 weak drill, #2 틀린 문항
+   다시 풀기). A retake pass shows those questions blank again even though S.answers holds the
+   earlier attempt; the new attempt is written back to S.answers when it is graded. */
+let retakeDone = new Set();
+/* studyList() is the single source for "what is on screen" — a normal filter (filterId) or a
+   custom id list (weak-area drill / 틀린 문항 다시 풀기). */
+function studyList(){
+  return study.ids ? study.ids.map(id => BYID[id]).filter(Boolean) : questionsOf(study.filterId);
+}
+function studyName(){
+  if (study.label) return study.label;
+  return study.filterId ? filterById(study.filterId).name : '문항';
+}
+function startCustomStudy(label, ids, opts){
+  opts = opts || {};
+  const list = (ids || []).map(id => BYID[id]).filter(Boolean);
+  if (!list.length){ snack('다시 풀 문항이 없어요'); return; }
+  study = {filterId: opts.filterId || null, idx: 0, ids: list.map(q => q.id), label: label || '맞춤 풀기', retake: !!opts.retake};
+  retakeDone.clear();
+  $('#studyHome').classList.add('hidden'); $('#studyDone').classList.add('hidden');
+  $('#studyRun').classList.remove('hidden');
+  renderStudyQ(); window.scrollTo(0, 0);
+}
+/* next topic (NCEES knowledge area) or next open chapter of the current pack, if any */
+function nextStudyTarget(){
+  const fid = study.filterId;
+  if (!fid) return null;
+  if (typeof fid === 'string' && fid.startsWith('ch:')){
+    const ch = +fid.slice(3);
+    const chs = (packInfo(packId).chapters || []).filter(c => c.open);
+    const nx = chs.find(c => c.ch > ch);
+    if (!nx) return null;
+    return {id: 'ch:' + nx.ch, name: `Ch.${nx.ch} ${nx.title}`, ko: koOfFilterId(nx.filter)};
+  }
+  const i = FILTERS.findIndex(f => f.id === fid);
+  if (i < 0) return null;
+  for (let j = i + 1; j < FILTERS.length; j++){
+    const f = FILTERS[j];
+    if (questionsOf(f.id).length) return {id: f.id, name: f.name, ko: koOfFilterName(f.name)};
+  }
+  return null;
+}
 
 function filterById(id){
   if (typeof id === 'string' && id.startsWith('ch:')){
@@ -1173,6 +1282,142 @@ function statsOf(list){
   return {solved, ok, total: list.length};
 }
 
+/* ---------- readiness card + 1-time goal onboarding (#5) ---------- */
+function readyStats(){
+  const g = S.goal || {};
+  const target = Math.max(1, +g.dailyTarget || 10);
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const dayStart = t0.getTime();
+  const live = new Set(packsFor(EXAM).map(p => p.id));
+  let todayN = 0, solved = 0, total = 0;
+  const recent = [];
+  QS_ALL.forEach(q => {
+    if (!live.has(packOf(q))) return;
+    total++;
+    const a = S.answers[q.id];
+    if (!a) return;
+    solved++;
+    if ((+a.ts || 0) >= dayStart) todayN++;
+    recent.push(a);
+  });
+  recent.sort((a, b) => (+b.ts || 0) - (+a.ts || 0));
+  const r20 = recent.slice(0, 20);
+  const acc = r20.length ? Math.round(r20.filter(a => a.ok).length / r20.length * 100) : null;
+  const prog = total ? Math.round(solved / total * 100) : 0;
+  let dday = null;
+  if (g.examDate && /^\d{4}-\d{2}-\d{2}$/.test(g.examDate)){
+    const p = g.examDate.split('-').map(Number);
+    dday = Math.round((new Date(p[0], p[1] - 1, p[2]).getTime() - dayStart) / DAY);
+  }
+  return {target, todayN, solved, total, prog, acc, dday};
+}
+/* weakest subject in the active pack: lowest accuracy among topics with at least one wrong answer */
+function weakestTopicInPack(){
+  let best = null;
+  FILTERS.forEach(f => {
+    const list = questionsOf(f.id);
+    if (!list.length) return;
+    const s = statsOf(list);
+    const wrong = s.solved - s.ok;
+    if (!s.solved || wrong <= 0) return;
+    const ratio = s.ok / s.solved;
+    if (!best || ratio < best.ratio || (ratio === best.ratio && wrong > best.wrong))
+      best = {id: f.id, name: f.name, ko: koOfFilterName(f.name), ratio, wrong, ok: s.ok, solved: s.solved};
+  });
+  return best;
+}
+/* one crisp action for today: due reviews first → weakest topic → first unanswered topic */
+function recommendToday(){
+  const dueNow = dueItems().length;
+  if (dueNow > 0) return {kind: 'review', text: `오답·복습 ${dueNow}문항 먼저`, why: '지금 바로 볼 수 있는 복습 카드부터 먼저 처리해요.', run: () => showTab('review')};
+  const w = weakestTopicInPack();
+  if (w) return {kind: 'weak', text: `${w.ko || w.name} 이어서 풀기`, why: `지금까지 푼 문항 중 정답률이 가장 낮은 영역이에요 (${w.ok}/${w.solved}).`, run: () => startStudy(w.id)};
+  const f = FILTERS.find(F => questionsOf(F.id).some(q => !S.answers[q.id]));
+  if (f) return {kind: 'next', text: '첫 미응답 단원 시작하기', why: `${koOfFilterName(f.name) || f.name} · ${f.name}부터 시작해요.`, run: () => startStudy(f.id)};
+  return {kind: 'all', text: '전체 문제 복습하기', why: '모든 문제를 풀었어요. 복습으로 다져요.', run: () => startStudy('all')};
+}
+function studyOnboardingHTML(){
+  return `<div class="card onboard" id="onboardCard">
+    <h2 style="font-size:15px">반가워요! 목표를 정해 두면 매일 뭘 풀지 골라 드려요.</h2>
+    <p class="small muted" style="margin:4px 0 10px">시험일과 하루 목표 문항 수를 고르세요. 나중에 <b>목표 설정</b>에서 언제든 바꿀 수 있어요.</p>
+    <label class="tiny muted" for="obDate" style="font-weight:800;display:block;margin-bottom:4px">시험일 (선택)</label>
+    <input class="inp" type="date" id="obDate" style="margin-bottom:10px">
+    <div class="tiny muted" style="font-weight:800;margin-bottom:4px">하루 목표 문항 수</div>
+    <div class="chiprow" id="obTarget" style="margin-bottom:11px">
+      ${[5, 10, 20].map(n => `<button type="button" class="chip${n === 10 ? ' on' : ''}" data-target="${n}">${n}문항</button>`).join('')}
+    </div>
+    <div class="row"><button class="btn grow" id="obSkip">건너뛰기</button><button class="btn pri grow" id="obStart">시작하기</button></div>
+  </div>`;
+}
+function studyReadyHTML(){
+  const r = readyStats();
+  const ddayTxt = r.dday == null ? '–' : r.dday === 0 ? 'D-DAY' : r.dday > 0 ? 'D-' + r.dday : 'D+' + (-r.dday);
+  const sub = r.dday == null ? '시험일 미설정' : r.dday === 0 ? '시험일이 오늘이에요' : r.dday > 0 ? '시험일까지' : '시험일이 지났어요';
+  const rec = recommendToday();
+  return `<div class="card ready" id="readyCard">
+    <div class="rhead">
+      <div style="min-width:0">
+        <div class="tiny muted" style="font-weight:800">준비도 · ${esc(EXAM_LABEL[EXAM])}</div>
+        <div class="dday" id="readyDday">${esc(ddayTxt)}</div>
+        <div class="dsub">${esc(sub)} · 하루 ${r.target}문항 목표</div>
+      </div>
+      <button type="button" class="btn sm ghost" id="goalEdit">목표 설정</button>
+    </div>
+    <div class="sp"></div>
+    <div class="stats">
+      <div class="stat"><b id="readyToday">${r.todayN} / ${r.target}</b><span>오늘 풀이(문항)</span></div>
+      <div class="stat"><b id="readyProg">${r.prog}%</b><span>전체 진도</span></div>
+      <div class="stat"><b id="readyAcc">${r.acc == null ? '–' : r.acc + '%'}</b><span>최근 정답률</span></div>
+    </div>
+    <div class="sp"></div>
+    <div class="reclabel">오늘의 추천</div>
+    <button type="button" class="btn pri wide" id="recBtn" data-kind="${rec.kind}">${esc(rec.text)}</button>
+    <div class="tiny muted" id="recWhy" style="margin-top:6px">${esc(rec.why)}</div>
+  </div>`;
+}
+function openGoalModal(){
+  const g = S.goal || {};
+  const cur = +g.dailyTarget || 10;
+  openModal(`<h3>목표 설정</h3>
+    <p class="small muted" style="margin:0 0 9px">시험일과 하루 목표 문항 수를 정해 두면 준비도 카드와 오늘의 추천에 반영됩니다.</p>
+    <label class="tiny muted" for="gmDate" style="font-weight:800;display:block;margin-bottom:4px">시험일 (선택)</label>
+    <input class="inp" type="date" id="gmDate" value="${esc(g.examDate || '')}" style="margin-bottom:10px">
+    <div class="tiny muted" style="font-weight:800;margin-bottom:4px">하루 목표 문항 수</div>
+    <div class="chiprow" id="gmTarget" style="margin-bottom:12px">
+      ${[5, 10, 20].map(n => `<button type="button" class="chip${cur === n ? ' on' : ''}" data-gm="${n}">${n}문항</button>`).join('')}
+    </div>
+    <div class="row"><button class="btn grow" id="gmCancel">취소</button><button class="btn pri grow" id="gmSave">저장</button></div>`,
+    () => {
+      let pick = cur;
+      $$('#gmTarget [data-gm]').forEach(b => b.onclick = () => { pick = +b.dataset.gm; $$('#gmTarget [data-gm]').forEach(x => x.classList.toggle('on', x === b)); });
+      $('#gmCancel').onclick = closeModal;
+      $('#gmSave').onclick = () => {
+        const dv = ($('#gmDate').value || '').trim();
+        S.goal = Object.assign({}, S.goal || {}, {examDate: /^\d{4}-\d{2}-\d{2}$/.test(dv) ? dv : null, dailyTarget: pick, onboarded: true});
+        save(); closeModal(); renderStudyHome(); window.scrollTo(0, 0);
+        snack('목표를 저장했어요');
+      };
+    });
+}
+function wireGoalUI(){
+  const obT = $('#obTarget');
+  if (obT){
+    let pick = 10;
+    $$('#obTarget [data-target]').forEach(b => b.onclick = () => { pick = +b.dataset.target; $$('#obTarget [data-target]').forEach(x => x.classList.toggle('on', x === b)); });
+    $('#obStart').onclick = () => {
+      const dv = ($('#obDate').value || '').trim();
+      S.goal = {examDate: /^\d{4}-\d{2}-\d{2}$/.test(dv) ? dv : null, dailyTarget: pick, onboarded: true, setAt: now()};
+      save(); renderStudyHome(); window.scrollTo(0, 0);
+      snack('목표를 저장했어요. 매일 오늘의 추천으로 안내할게요');
+    };
+    $('#obSkip').onclick = () => {
+      S.goal = {examDate: null, dailyTarget: 10, onboarded: true, skipped: true};
+      save(); renderStudyHome(); window.scrollTo(0, 0);
+    };
+  }
+  const ge = $('#goalEdit'); if (ge) ge.onclick = openGoalModal;
+  const rb = $('#recBtn'); if (rb) rb.onclick = recommendToday().run;
+}
+
 function renderStudyHome(){
   const st = statsOf(QS);
   const {due, all} = updateBadges();
@@ -1186,7 +1431,8 @@ function renderStudyHome(){
   const ppAllOpen = lastCh > 0 && closedFrom > lastCh;   // Ch.1~lastCh 전권이 열린 상태
   const openTo = ppAllOpen ? lastCh : closedFrom - 1;
   const resumeFilter = (S.pos && (S.pos.pack || BASE_PACK) === packId && S.pos.filter) ? S.pos.filter : 'all';
-  $('#studyHome').innerHTML = `
+  const topCard = (S.goal && S.goal.onboarded) ? studyReadyHTML() : studyOnboardingHTML();
+  $('#studyHome').innerHTML = topCard + `
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <h2 style="font-size:15.5px">과목별 풀기</h2>
@@ -1247,12 +1493,13 @@ function renderStudyHome(){
         ${chs.map(c => {
           const list = questionsOf('ch:' + c.ch), s = statsOf(list);
           const p = s.total ? Math.round(s.solved / s.total * 100) : 0;
+          const ko = koOfFilterId(c.filter);
           return `<button class="topic" data-chapter="${c.ch}">
             <div style="flex:1;min-width:0">
-              <div class="nm">Ch.${c.ch} ${esc(c.title)}</div>
+              <div class="nm">Ch.${c.ch} ${esc(c.title)}${ko ? `<span class="kosub">${esc(ko)}</span>` : ''}</div>
               <div class="meta">${list.length}문항 · ${s.solved} 풀이 · 정답 ${s.solved ? fmtPct(s.ok, s.solved) : '–'}</div>
               <div class="bar"><i style="width:${p}%"></i></div>
-            </div><span style="color:var(--mut);font-size:17px">›</span></button>`;
+            </div><span class="row" style="gap:5px;flex:0 0 auto">${s.total && s.solved >= s.total ? '<span class="badge done">완료</span>' : ''}<span style="color:var(--mut);font-size:17px">›</span></span></button>`;
         }).join('')}
       </div>
     </div>` : ''}
@@ -1264,12 +1511,13 @@ function renderStudyHome(){
         ${FILTERS.map(f => {
           const list = questionsOf(f.id), s = statsOf(list);
           const p = s.total ? Math.round(s.solved / s.total * 100) : 0;
+          const ko = koOfFilterName(f.name);
           return `<button class="topic" data-filter="${f.id}">
             <div style="flex:1;min-width:0">
-              <div class="nm">${esc(f.name)}</div>
+              <div class="nm">${esc(f.name)}${ko ? `<span class="kosub">${esc(ko)}</span>` : ''}</div>
               <div class="meta">${list.length}문항 · ${s.solved} 풀이 · 정답 ${s.solved ? fmtPct(s.ok, s.solved) : '–'}</div>
               <div class="bar"><i style="width:${p}%"></i></div>
-            </div><span style="color:var(--mut);font-size:17px">›</span></button>`;
+            </div><span class="row" style="gap:5px;flex:0 0 auto">${s.total && s.solved >= s.total ? '<span class="badge done">완료</span>' : ''}<span style="color:var(--mut);font-size:17px">›</span></span></button>`;
         }).join('')}
       </div>
       ${EXAM === 'PE' ? `<p class="tiny muted" style="margin:8px 0 0">NCEES 출제기준(2020)은 영역별 6~23문항으로 배분합니다(예: Plant Design 15–23, Mass/Energy 12–18). 이 공식 모의고사는 80문항을 그대로 담았기 때문에 영역별 문항 수는 실제 시험 비율과 조금 다를 수 있어요.</p>` : ''}
@@ -1291,6 +1539,7 @@ function renderStudyHome(){
   };
   $('#btnWrong').onclick = () => { showTab('review'); };
   const hs = $('#homeSync'); if (hs) hs.onclick = openSyncModal;
+  wireGoalUI();
 }
 
 function startStudy(filterId, idx){
@@ -1304,8 +1553,9 @@ function startStudy(filterId, idx){
     idx = first >= 0 ? first : 0;
   }
   study = {filterId, idx: Math.max(0, Math.min(idx, list.length - 1))};
+  retakeDone.clear();
   S.pos = {pack: packId, filter: filterId, idx: study.idx}; save();
-  $('#studyHome').classList.add('hidden');
+  $('#studyHome').classList.add('hidden'); $('#studyDone').classList.add('hidden');
   $('#studyRun').classList.remove('hidden');
   renderStudyQ();
   window.scrollTo(0, 0);
@@ -1316,29 +1566,90 @@ function startStudy(filterId, idx){
    stay in one place. */
 function studyPrev(){
   if (study.idx <= 0) return;
-  study.idx--; S.pos = {filter: study.filterId, idx: study.idx}; save(); renderStudyQ(); window.scrollTo(0, 0);
+  study.idx--; if (!study.ids) S.pos = {filter: study.filterId, idx: study.idx}; save(); renderStudyQ(); window.scrollTo(0, 0);
 }
 function studyNext(){
-  const list = questionsOf(study.filterId);
+  const list = studyList();
   if (study.idx < list.length - 1){
-    study.idx++; S.pos = {filter: study.filterId, idx: study.idx}; save(); renderStudyQ(); window.scrollTo(0, 0);
+    study.idx++; if (!study.ids) S.pos = {filter: study.filterId, idx: study.idx}; save(); renderStudyQ(); window.scrollTo(0, 0);
   }else{
-    snack('이 과목 문제를 모두 봤어요');
-    $('#studyRun').classList.add('hidden'); $('#studyHome').classList.remove('hidden'); renderStudyHome();
+    showStudyDone();           // #2: full completion card instead of a 5s toast
   }
+}
+/* #2 — subject/chapter finished: stats from S.answers for this topic's ids + next steps */
+function showStudyDone(){
+  const list = studyList();
+  const name = studyName();
+  const ids = list.map(q => q.id);
+  let right = 0, wrong = 0, answered = 0;
+  ids.forEach(id => { const a = S.answers[id]; if (a){ answered++; if (a.ok) right++; else wrong++; } });
+  const total = ids.length;
+  const blank = total - answered;
+  const pct = answered ? Math.round(right / answered * 100) : 0;
+  const wrongIds = ids.filter(id => { const a = S.answers[id]; return a && !a.ok; });
+  const next = nextStudyTarget();
+  let ko = '';
+  if (study.filterId){
+    if (typeof study.filterId === 'string' && study.filterId.startsWith('ch:')){
+      const ch = (packInfo(packId).chapters || []).find(c => c.ch === +study.filterId.slice(3)) || {};
+      ko = koOfFilterId(ch.filter);
+    }else if (!study.ids) ko = koOfFilterId(study.filterId);
+  }
+  $('#studyDone').innerHTML = `
+    <div class="card">
+      <div class="donehead">
+        <div class="okico">${ico('trophy', 30)}</div>
+        <h2 style="font-size:17px;margin:6px 0 2px">${esc(name)} 완료!</h2>
+        ${ko ? `<div class="tiny muted">${esc(ko)}</div>` : ''}
+        <p class="small muted" style="margin:4px 0 0">${blank ? `아직 안 푼 ${blank}문항이 있어요. 푼 문항 기준으로 요약했어요.` : '이 단원의 모든 문항을 풀었어요.'}</p>
+      </div>
+      <div class="sp"></div>
+      <div class="stats four">
+        <div class="stat"><b>${answered ? pct + '%' : '–'}</b><span>정답률</span></div>
+        <div class="stat"><b>${right}</b><span>맞힌 수</span></div>
+        <div class="stat"><b>${wrong}</b><span>틀린 수</span></div>
+        <div class="stat"><b>${total}</b><span>전체 수</span></div>
+      </div>
+      <div class="sp"></div>
+      <div style="display:grid;gap:7px">
+        ${wrong > 0 ? `<button class="btn pri wide" id="sdWrong">틀린 ${wrong}문항 다시 풀기</button>` : ''}
+        ${next ? `<button class="btn ${wrong > 0 ? '' : 'pri'} wide" id="sdNext">다음 단원 풀기</button>` : ''}
+        <button class="btn wide" id="sdAgain">처음부터 다시 보기</button>
+        <button class="btn wide" id="sdList">목록으로</button>
+      </div>
+      ${next ? `<p class="tiny muted" style="margin:8px 0 0">다음 단원 · ${esc(next.name)}${next.ko ? ' · ' + esc(next.ko) : ''}</p>` : ''}
+    </div>`;
+  $('#studyRun').classList.add('hidden'); $('#studyHome').classList.add('hidden'); $('#studyDone').classList.remove('hidden');
+  const fid = study.filterId || null;
+  $('#sdList').onclick = () => {
+    study = {filterId: null, idx: 0}; retakeDone.clear();
+    $('#studyDone').classList.add('hidden'); $('#studyHome').classList.remove('hidden');
+    renderStudyHome(); window.scrollTo(0, 0);
+  };
+  const sw = $('#sdWrong');
+  if (sw) sw.onclick = () => startCustomStudy(`${name} · 틀린 문항`, wrongIds, {retake: true, filterId: fid});
+  const sn = $('#sdNext');
+  if (sn) sn.onclick = () => startStudy(next.id);
+  $('#sdAgain').onclick = () => {
+    if (study.ids) startCustomStudy(study.label, study.ids.slice(), {retake: study.retake, filterId: study.filterId});
+    else startStudy(fid, 0);
+  };
+  window.scrollTo(0, 0);
 }
 
 function renderStudyQ(){
-  const list = questionsOf(study.filterId), q = list[study.idx];
+  const list = studyList(), q = list[study.idx];
   if (!q){ $('#studyRun').innerHTML = '<div class="card">문항이 없습니다.</div>'; return; }
-  const rec = S.answers[q.id], solved = !!rec;
+  /* a retake pass shows a question blank until it is answered again in this pass */
+  const rec = study.retake ? (retakeDone.has(q.id) ? S.answers[q.id] : null) : S.answers[q.id];
+  const solved = !!rec;
   draft = solved ? rec.pick : (q.type === 'multi' ? [] : q.type === 'match' ? {} : null);
 
   $('#studyRun').innerHTML = `
     <div class="row" style="margin-bottom:9px">
       <button class="iconbtn" id="sBack">‹</button>
-      <div class="grow"><b style="font-size:13.5px">${esc(filterById(study.filterId).name)}</b>
-        <div class="tiny muted">${study.idx + 1} / ${list.length}</div></div>
+      <div class="grow"><b style="font-size:13.5px">${esc(studyName())}</b>
+        <div class="tiny muted">${study.idx + 1} / ${list.length}${study.retake ? ' · 다시 풀기' : ''}</div></div>
       <button class="iconbtn" id="sStar" title="북마크" aria-label="북마크" aria-pressed="${S.bookmarks[q.id] ? 'true' : 'false'}">${ico(S.bookmarks[q.id] ? 'starOn' : 'star', 17)}</button>
       <button class="iconbtn" id="sFlag" title="복습 표시" aria-label="복습 표시" aria-pressed="${S.flags[q.id] ? 'true' : 'false'}">${ico(S.flags[q.id] ? 'flagOn' : 'flag', 17)}</button>
     </div>
@@ -1401,6 +1712,8 @@ function renderStudyQ(){
     const prev = S.answers[q.id];
     S.answers[q.id] = {pick: resp, ok, ts: now(), n: (prev ? prev.n : 0) + 1};
     if (!ok){ S.flags[q.id] = 'auto'; }        // auto-queued, distinct from a flag the student tapped
+    else if (study.retake && S.flags[q.id] === 'auto'){ delete S.flags[q.id]; }   // retake got it right → leave the review queue
+    if (study.retake) retakeDone.add(q.id);
     save(); updateBadges();
     renderStudyQ();
     /* block:'start' + scroll-margin-top: the verdict is pinned just under the header instead
@@ -1412,7 +1725,7 @@ function renderStudyQ(){
 function showStudyFeedback(q, resp){
   const ok = grade(q, resp);
   const box = $('#sFeedback'); if (!box) return;
-  const list = questionsOf(study.filterId);
+  const list = studyList();
   const last = study.idx >= list.length - 1;
   /* mcq·multi say both sides in the verdict header (내 답 B ✗ · 정답 A ✓) next to the marked
      options; other types keep the 정답: label. The inline ‹ / 다음 › buttons sit in the same
@@ -1493,23 +1806,30 @@ function renderExamHome(){
   }
   $('#examRun').classList.add('hidden'); $('#examBreak').classList.add('hidden'); $('#examResult').classList.add('hidden');
   $('#examHome').classList.remove('hidden');
-  const past = (S.exams || []).slice(-5).reverse();
+  const past = (S.exams || []).map((m, i) => ({m, i})).filter(x => (x.m.exam || 'FE') === EXAM).slice(-5).reverse();
   $('#examHome').innerHTML = `
     <div class="card">
       <h2 style="font-size:15.5px">모의고사</h2>
       <p class="small muted" style="margin:5px 0 11px">실제 ${EXAM === 'PE' ? 'PE' : 'FE'}처럼 타이머·번호판·플래그로 진행합니다. 시험 중에는 핸드북 힌트가 나오지 않아요.</p>
       ${EXAM === 'FE' && packId !== BASE_PACK ? `<p class="tiny muted" style="margin:-4px 0 11px">모의고사는 <b>2020 공식 100문항</b>으로 진행됩니다. (지금 과목별 풀기는 ${esc(packInfo(packId).short || packInfo(packId).name)})</p>` : ''}
-      ${EXAM === 'PE' ? `<p class="tiny muted" style="margin:-4px 0 11px">NCEES PE Chemical 형식: 80문항 · 2개 세션(세션당 4시간, 총 8시간) · 선택 휴식. 시험 중에는 PE Reference Handbook 참조만 볼 수 있어요.</p>` : ''}
+      ${EXAM === 'PE' ? `<p class="tiny muted" style="margin:-4px 0 11px">NCEES PE Chemical 형식: 80문항 · 2개 세션(세션당 4시간, 총 8시간) · 선택 휴식. 시험 중에는 하단 '공식·단위' 탭의 공식 카드를 참고할 수 있어요. (실제 시험용 NCEES PE Handbook PDF는 별도 참고)</p>` : ''}
       ${plans().map(p => `<button class="topic" data-plan="${p.id}" style="margin-bottom:7px">
         <div style="flex:1"><div class="nm">${p.name}</div><div class="meta">${p.desc}</div></div>
         <span class="badge t">${p.n}문항</span></button>`).join('')}
     </div>
-    ${past.length ? `<div class="card"><h3 style="font-size:13.5px;margin-bottom:7px">최근 결과</h3>
-      ${past.map(m => `<div class="row" style="justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)">
-        <div><b>${m.score}</b> <span class="small muted">/ ${m.total}</span>
-        <div class="tiny muted">${new Date(m.at).toLocaleString('ko-KR')}</div></div>
-        <div class="small muted">${m.minutes}분</div></div>`).join('')}</div>` : ''}`;
+    ${past.length ? `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:4px">
+        <h3 style="font-size:13.5px">최근 결과</h3><span class="tiny muted">눌러서 결과 다시 보기 ›</span></div>
+      ${past.map(({m, i}) => {
+        const pct = examPct(m);
+        const ans = m.answered;
+        return `<button type="button" class="exres" data-exi="${i}" aria-label="${m.score}/${m.total} ${pct}% 결과 다시 보기">
+          <div class="grow"><div><b>${m.score}</b> <span class="small muted">/ ${m.total} · ${pct}%</span></div>
+            <div class="tiny muted">${new Date(m.at).toLocaleString('ko-KR')} · ${m.minutes}분${ans != null && ans < m.total ? ` · 답한 ${ans}/${m.total}` : ''}</div>
+            <div class="tiny muted">${esc(m.plan || '')}${Array.isArray(m.wrongIds) ? (m.wrongIds.length ? ` · 틀린 ${m.wrongIds.length}문항` : ' · 틀린 문항 없음') : ''}</div></div>
+          <span class="chev" aria-hidden="true">›</span></button>`;
+      }).join('')}</div>` : ''}`;
   $$('#examHome [data-plan]').forEach(b => b.onclick = () => startExam(b.dataset.plan));
+  $$('#examHome [data-exi]').forEach(b => b.onclick = () => { const rec = S.exams[+b.dataset.exi]; if (rec) openExamResultRecord(rec); });
 }
 
 function pickQuestions(n){
@@ -1636,11 +1956,39 @@ function tickExam(){
   el.classList.toggle('low', left < 5 * 60000);
   const totalMin = Math.floor((now() - M.startedAt) / 60000);
   if (mini) mini.textContent = `전체 ${totalMin}분 경과`;
+  updateExamBanner();
   if (left <= 0){
     clearInterval(examTimer);
     if (M.twoSession && M.session === 1) toBreak();
     else finishExam(false, true);
   }
+}
+/* #10 — a timed exam keeps running while the student looks at another tab: a sticky compact
+   banner under the header shows the countdown and one tap back to #examRun. Its timer text
+   is refreshed by tickExam() (the same 1-second interval that drives the exam bar) — no extra
+   interval is created here, so nothing leaks. */
+function fmtClock(ms){
+  const total = Math.max(0, Math.floor(ms / 1000)), hh = Math.floor(total / 3600);
+  const mm = Math.floor((total % 3600) / 60), ss = total % 60;
+  return hh ? `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+}
+function updateExamBanner(){
+  const el = $('#examBanner');
+  if (!el) return;
+  const M = S.exam;
+  if (!M || M.paused || currentTab === 'exam'){ el.classList.add('hidden'); el.dataset.key = ''; return; }
+  const inBreak = !!M.inBreak;
+  const ex = M.exam || EXAM;
+  const key = ex + (inBreak ? '|b' : '|r');
+  if (el.dataset.key !== key){
+    el.dataset.key = key;
+    el.innerHTML = `<span class="bdot" aria-hidden="true"></span><span class="btxt" id="exBanTxt"></span>
+      <button type="button" id="exBanGo">${inBreak ? '2부 시작하기 ›' : '시험으로 돌아가기 ›'}</button>`;
+    $('#exBanGo', el).onclick = () => { showTab('exam'); };
+  }
+  const t = $('#exBanTxt', el);
+  if (t) t.textContent = inBreak ? `${ex} 모의고사 휴식 중 · 2부 대기` : `${ex} 모의고사 진행 중 · ${fmtClock((+M.endsAt || 0) - now())}`;
+  el.classList.remove('hidden');
 }
 function toBreak(){
   const M = S.exam; if (!M) return;
@@ -1679,6 +2027,7 @@ function showBreakScreen(){
     renderExamQ();
   };
   $('#finishNow').onclick = () => finishExam(false);
+  updateExamBanner();
 }
 function pauseExam(){
   const M = S.exam; if (!M) return;
@@ -1708,6 +2057,7 @@ function showPauseScreen(){
     $('#examRun').classList.remove('hidden');
     renderExamQ();
   };
+  updateExamBanner();
 }
 /* 끝내기 modal — three choices. Only '기록 없이 나가기' throws the running exam away;
    it never touches S.answers / S.flags / S.exams (finishExam is the only writer). */
@@ -1745,21 +2095,183 @@ function openExamQuitModal(){
       $('#exQuitCancel').onclick = closeModal;
     });
 }
+/* ---------- #1 mock exam result: history reopen · trend · next-step CTAs ---------- */
+let curExamRec = null;                      // the record currently shown in #examResult (live or reopened)
+const examPct = rec => Math.round((+rec.score || 0) / Math.max(1, +rec.total || 1) * 100);
+function perEntries(per){
+  return Object.entries(per || {}).map(([id, p]) => ({id, name: (p && p.name) || id, ok: +(p && p.ok) || 0, n: +(p && p.n) || 0,
+    a: (p && p.a != null) ? +p.a : null}));
+}
+/* weakest areas by accuracy on the questions actually ANSWERED in this exam (a = answered count;
+   older records without a fall back to n). An early-quit exam therefore never calls an untouched
+   area "weakest". */
+function weakestPer(rec){
+  return perEntries(rec.per)
+    .map(p => Object.assign(p, {att: p.a != null ? p.a : p.n}))
+    .filter(p => p.att > 0)
+    .sort((a, b) => (a.ok / a.att) - (b.ok / b.att) || b.att - a.att || a.ok - b.ok);
+}
+const fmtMD = ts => { const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()}`; };
+function examTrendHTML(rec){
+  const all = S.exams || [];
+  const track = rec.exam || 'FE';
+  const end = all.indexOf(rec);
+  const list = (end >= 0 ? all.slice(0, end + 1) : all.slice()).filter(x => (x.exam || 'FE') === track).slice(-8);
+  if (!list.length) return '';
+  const pts = list.map(x => ({pct: examPct(x), cur: x === rec, at: +x.at || 0}));
+  return `<div class="trendwrap">
+    <div class="trendplot" role="img" aria-label="최근 모의고사 점수 추이 ${pts.map(p => p.pct + '%').join(', ')}">
+      <div class="trendref"><span>참고선 70%</span></div>
+      ${pts.map(p => { const h = Math.max(4, Math.min(100, p.pct)); return `<div class="tcol${p.cur ? ' cur' : ''}"><i style="height:${h}%"></i><span class="tv" style="bottom:calc(${h}% + 2px)">${p.pct}%</span></div>`; }).join('')}
+    </div>
+    <div class="trendx">${pts.map(p => `<span class="${p.cur ? 'cur' : ''}">${p.cur ? '이번' : fmtMD(p.at)}</span>`).join('')}</div>
+  </div>`;
+}
+/* 최약 영역 집중 풀기 — weakest area(s) of this exam, up to 10 questions, missed ones first */
+function startWeakDrill(rec){
+  const weak = weakestPer(rec);
+  if (!weak.length){ snack('약한 영역을 고르려면 답한 문항이 필요해요'); return; }
+  const wrongSet = new Set(rec.wrongIds || []);
+  const ids = [];
+  for (const w of weak){
+    if (ids.length >= 10) break;
+    const f = FILTERS.find(F => F.id === w.id) || FILTERS.find(F => F.name === w.name) || (DATA.filters || []).find(F => F.name === w.name);
+    if (!f) continue;
+    let pool = EQ.filter(q => f.topics.includes(q.topic));
+    if (!pool.length) pool = QS.filter(q => f.topics.includes(q.topic));
+    const poolIds = pool.map(q => q.id).filter(id => !ids.includes(id));
+    const first = shuffle(poolIds.filter(id => wrongSet.has(id)));
+    const rest = shuffle(poolIds.filter(id => !wrongSet.has(id)));
+    [...first, ...rest].slice(0, 10 - ids.length).forEach(id => ids.push(id));
+  }
+  if (!ids.length){ snack('이 영역에 다시 풀 문항이 없어요'); return; }
+  const w0 = weak[0];
+  const label = `최약 영역 집중 · ${koOfFilterName(w0.name) || w0.name}`;
+  const fid = FILTERS.some(F => F.id === w0.id) ? w0.id : null;
+  showTab('study');
+  startCustomStudy(label, ids, {retake: true, filterId: fid});
+}
+/* 틀린 문제만 다시 풀기 — the exact wrong ids saved with this exam, shown blank again */
+function startWrongRetake(rec){
+  const ids = (rec.wrongIds || []).filter(id => BYID[id]);
+  if (!ids.length){ snack('다시 풀 틀린 문항이 없어요'); return; }
+  showTab('study');
+  startCustomStudy('틀린 문제 다시 풀기', ids, {retake: true, filterId: null});
+}
+function renderExamResult(rec, opts){
+  opts = opts || {};
+  curExamRec = rec;
+  const ex = rec.exam || 'FE';
+  const total = +rec.total || 0, score = +rec.score || 0;
+  const pct = examPct(rec);
+  const answered = rec.answered != null ? +rec.answered : null;
+  const earlyQuit = opts.live ? !!opts.earlyQuit : (rec.earlyQuit != null ? !!rec.earlyQuit : (answered != null && answered < total));
+  const timeUp = !!opts.timeUp;
+  const per = perEntries(rec.per).sort((a, b) => (a.n ? a.ok / a.n : 0) - (b.n ? b.ok / b.n : 0));
+  const weak = weakestPer(rec);
+  const w0 = weak[0];
+  const w0label = w0 ? (koOfFilterName(w0.name) || w0.name) : '';
+  const wrongIds = (rec.wrongIds || []).filter(id => BYID[id]);
+  const queueText = opts.live
+    ? `<p class="small muted" style="margin:0 0 10px">${earlyQuit
+        ? `틀리거나 표시한 ${opts.reviewCnt}문항을 ${esc(EXAM_LABEL[ex] || '')} 오답·복습 대기열에 담았어요 <span id="exQueueNote">(새로 추가 ${opts.queued}개)</span>. 미응답 ${opts.unanswered}문항은 채점하지 않아 넣지 않았어요.`
+        : `오답·미응답·표시한 ${opts.reviewCnt}문항을 ${esc(EXAM_LABEL[ex] || '')} 오답·복습 대기열에 담았어요 <span id="exQueueNote">(새로 추가 ${opts.queued}개)</span>.`}</p>`
+    : `<p class="small muted" style="margin:0 0 10px">이 시험에서 틀리거나 표시한 문항은 ${esc(EXAM_LABEL[ex] || '')} 오답·복습 대기열에 담겨 있어요.</p>`;
+  $('#examResult').innerHTML = `
+    ${opts.history ? `<div class="row" style="margin-bottom:8px"><button type="button" class="btn sm" id="exHistBack">‹ 모의고사 홈</button><span class="tiny muted" style="flex:1;text-align:right">${new Date(rec.at).toLocaleString('ko-KR')} · 다시 보기</span></div>` : ''}
+    <div class="card center">
+      ${timeUp ? '<div class="badge w" style="margin-bottom:6px">시간 종료</div>' : ''}
+      <div class="scorering" style="--p:${pct}"><b>${pct}%</b></div>
+      <div class="sp"></div>
+      <div><b style="font-size:17px">${score}</b> <span class="muted">/ ${total} 정답</span></div>
+      <div class="small muted">${esc(rec.plan || '')} · ${rec.minutes}분${earlyQuit ? ` · 답한 ${answered ?? total}/${total}문항` : ''}</div>
+      ${earlyQuit && answered != null ? `<div class="tiny muted" style="margin-top:4px">답한 ${answered}문항 기준 · 안 푼 ${total - answered}문항은 채점하지 않았어요</div>` : ''}
+    </div>
+    <div class="card">
+      <h3 style="font-size:13.5px;margin-bottom:6px">다음 단계</h3>
+      ${w0 ? `<p class="small muted" style="margin:0 0 9px">가장 약한 영역 <b style="color:var(--ink)">${esc(w0label)}</b> <span class="tiny">${esc(w0.name)} · ${w0.ok}/${w0.att} · ${Math.round(w0.ok / w0.att * 100)}%</span></p>`
+           : `<p class="small muted" style="margin:0 0 9px">답한 문항이 없어 약한 영역을 아직 고르지 못했어요.</p>`}
+      <div style="display:grid;gap:7px">
+        <button type="button" class="btn pri wide" id="exDrillWeak" ${weak.length ? '' : 'disabled'}>최약 영역 집중 풀기${w0 ? ` · ${esc(w0label)}` : ''}</button>
+        ${wrongIds.length ? `<button type="button" class="btn wide" id="exRetakeWrong">틀린 문제만 다시 풀기 · ${wrongIds.length}문항</button>` : ''}
+        <button type="button" class="btn wide" id="exHome">모의고사 홈</button>
+      </div>
+      ${rec.wrongIds === undefined ? `<p class="tiny muted" style="margin:8px 0 0">이 기록에는 틀린 문항 목록이 저장되지 않아 '틀린 문제만 다시 풀기'는 제공되지 않아요.</p>` : ''}
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:2px"><h3 style="font-size:13.5px">점수 추이</h3><span class="tiny muted">${esc(ex)} · 최근 결과부터</span></div>
+      ${examTrendHTML(rec)}
+      <p class="tiny muted" style="margin:6px 0 0">점선은 학습 목표로 삼기 위한 <b>참고선 70%</b>이며, NCEES 공식 합격 컷 스코어가 아니에요.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:13.5px;margin-bottom:8px">${per.length}개 영역별 점수 <span class="tiny muted" style="font-weight:700">· 약한 순</span></h3>
+      ${per.map(p => {
+        const r = p.n ? Math.round(p.ok / p.n * 100) : 0;
+        const ko = koOfFilterName(p.name);
+        return `<div class="topicbar"><span class="nm"><span>${esc(p.name)}</span>${ko ? `<span class="ko">${esc(ko)}</span>` : ''}</span>
+          <span class="bar"><i style="width:${r}%;background:${r >= 70 ? 'var(--ok)' : r >= 40 ? 'var(--warn)' : 'var(--bad)'}"></i></span>
+          <span class="n">${p.ok}/${p.n}</span></div>`;
+      }).join('') || '<p class="small muted" style="margin:0">영역별 기록이 없어요.</p>'}
+    </div>
+    <div class="card">
+      <h3 style="font-size:13.5px;margin-bottom:6px">${earlyQuit ? '틀린 문항 · 표시 문항' : '틀린 문항 · 미응답 · 표시 문항'}</h3>
+      ${queueText}
+      ${opts.live && opts.addedFlags && opts.addedFlags.length ? `<button type="button" class="btn wide" id="exUndo" style="margin-bottom:8px">${ico('undo', 14)} 방금 추가된 ${opts.addedFlags.length}건 되돌리기</button>` : ''}
+      <button type="button" class="btn pri wide" id="exReview">오답·복습 열기</button>
+    </div>`;
+
+  const backHome = () => { renderExamHome(); window.scrollTo(0, 0); };
+  $('#exHome').onclick = backHome;
+  const hb = $('#exHistBack'); if (hb) hb.onclick = backHome;
+  $('#exReview').onclick = () => showTab('review');
+  const dw = $('#exDrillWeak'); if (dw) dw.onclick = () => startWeakDrill(rec);
+  const rw = $('#exRetakeWrong'); if (rw) rw.onclick = () => startWrongRetake(rec);
+  if (opts.live && opts.addedFlags && opts.addedFlags.length){
+    const addedFlags = opts.addedFlags;
+    $('#exUndo').onclick = () => {
+      let removed = 0, restored = 0;
+      addedFlags.forEach(a => {
+        if (S.flags[a.id] !== a.next) return;        // the student changed it again — leave it alone
+        if (a.prev === undefined){ delete S.flags[a.id]; removed++; }
+        else { S.flags[a.id] = a.prev; restored++; }
+      });
+      addedFlags.length = 0; lastExamUndo = [];
+      save(); updateBadges();
+      const b = $('#exUndo');
+      b.disabled = true;
+      b.textContent = restored ? `되돌림 완료 (${removed + restored}건 복원)` : `되돌림 완료 (${removed}건 제거됨)`;
+      const note = $('#exQueueNote'); if (note) note.textContent = '(되돌림 완료)';
+      snack(restored ? `${removed + restored}건을 되돌렸어요` : `방금 추가된 ${removed}건을 오답·복습에서 뺐어요`);
+    };
+  }
+}
+/* reopen a saved result from 모의고사 홈 최근 결과 rows */
+function openExamResultRecord(rec){
+  if (!rec) return;
+  document.body.classList.remove('examrun'); setHeaderH();
+  $('#examHome').classList.add('hidden'); $('#examRun').classList.add('hidden'); $('#examBreak').classList.add('hidden');
+  $('#examResult').classList.remove('hidden');
+  renderExamResult(rec, {live: false, history: true});
+  updateExamBanner();
+  window.scrollTo(0, 0);
+}
+
 let lastExamUndo = [];   // [{id, prev, next}] flag writes made by the last finishExam, for its Undo button
 function finishExam(quit, timeUp){
   clearInterval(examTimer);
   const M = S.exam; if (!M) return;
   const earlyQuit = !!quit && !timeUp;              // 끝내기 → 채점하고 끝내기 (time-up is a full submission)
-  const per = {}, addedFlags = [];
+  const per = {}, addedFlags = [], wrongIds = [];
   let score = 0, reviewCnt = 0, answered = 0;
   M.ids.forEach(id => {
     const q = BYID[id], resp = M.answers[id];
     const ok = resp != null && grade(q, resp);
     if (ok) score++;
     if (resp != null) answered++;
+    if (resp != null && !ok) wrongIds.push(id);
     const f = FILTERS.find(F => F.topics.includes(q.topic)) || {id: 'other', name: q.topic};
-    per[f.id] = per[f.id] || {name: f.name, ok: 0, n: 0};
-    per[f.id].n++; if (ok) per[f.id].ok++;
+    per[f.id] = per[f.id] || {name: f.name, ok: 0, n: 0, a: 0};
+    per[f.id].n++; if (ok) per[f.id].ok++; if (resp != null) per[f.id].a++;
     if (resp != null){
       const prev = S.answers[id];
       S.answers[id] = {pick: resp, ok, ts: now(), n: (prev ? prev.n : 0) + 1};
@@ -1785,62 +2297,21 @@ function finishExam(quit, timeUp){
   });
   const queued = addedFlags.filter(a => a.prev == null).length;
   lastExamUndo = addedFlags;
+  /* #1 — keep the compact breakdown + wrong ids so the result can be reopened later.
+     Older records without wrongIds/answered still render (wrongIds stays undefined). */
   const rec = {at: M.startedAt, plan: M.planName, exam: M.exam, total: M.ids.length, score,
-               minutes: Math.round((now() - M.startedAt) / 60000), per};
+               answered, minutes: Math.round((now() - M.startedAt) / 60000), per,
+               wrongIds: wrongIds.slice(0, 200)};
+  if (earlyQuit) rec.earlyQuit = true;
   S.exams = (S.exams || []).concat(rec).slice(-30);
   S.exam = null; save(); updateBadges();
 
   const unanswered = M.ids.length - answered;
-  const pct = Math.round(score / M.ids.length * 100);
   document.body.classList.remove('examrun'); setHeaderH();
-  $('#examRun').classList.add('hidden'); $('#examBreak').classList.add('hidden');
+  $('#examRun').classList.add('hidden'); $('#examBreak').classList.add('hidden'); $('#examHome').classList.add('hidden');
   $('#examResult').classList.remove('hidden');
-  $('#examResult').innerHTML = `
-    <div class="card center">
-      ${timeUp ? '<div class="badge w" style="margin-bottom:6px">시간 종료</div>' : ''}
-      <div class="scorering" style="--p:${pct}"><b>${pct}%</b></div>
-      <div class="sp"></div>
-      <div><b style="font-size:17px">${score}</b> <span class="muted">/ ${M.ids.length} 정답</span></div>
-      <div class="small muted">${esc(M.planName)} · ${rec.minutes}분${earlyQuit ? ` · 답한 ${answered}/${M.ids.length}문항` : ''}</div>
-      <div class="sp"></div>
-      <button class="btn wide" id="exHome">모의고사 홈</button>
-    </div>
-    <div class="card">
-      <h3 style="font-size:13.5px;margin-bottom:8px">${Object.keys(per).length}개 영역별 점수</h3>
-      ${Object.values(per).sort((a, b) => a.ok / a.n - b.ok / b.n).map(p => {
-        const r = Math.round(p.ok / p.n * 100);
-        return `<div class="topicbar"><span class="nm" title="${esc(p.name)}">${esc(p.name)}</span>
-          <span class="bar"><i style="width:${r}%;background:${r >= 70 ? 'var(--ok)' : r >= 40 ? 'var(--warn)' : 'var(--bad)'}"></i></span>
-          <span class="n">${p.ok}/${p.n}</span></div>`;
-      }).join('')}
-    </div>
-    <div class="card">
-      <h3 style="font-size:13.5px;margin-bottom:6px">${earlyQuit ? '틀린 문항 · 표시 문항' : '틀린 문항 · 미응답 · 표시 문항'}</h3>
-      <p class="small muted" style="margin:0 0 10px">${earlyQuit
-        ? `틀리거나 표시한 ${reviewCnt}문항을 ${esc(EXAM_LABEL[M.exam] || '')} 오답·복습 대기열에 담았어요 <span id="exQueueNote">(새로 추가 ${queued}개)</span>. 미응답 ${unanswered}문항은 채점하지 않아 넣지 않았어요.`
-        : `오답·미응답·표시한 ${reviewCnt}문항을 ${esc(EXAM_LABEL[M.exam] || '')} 오답·복습 대기열에 담았어요 <span id="exQueueNote">(새로 추가 ${queued}개)</span>.`}</p>
-      ${addedFlags.length ? `<button class="btn wide" id="exUndo" style="margin-bottom:8px">${ico('undo', 14)} 방금 추가된 ${addedFlags.length}건 되돌리기</button>` : ''}
-      <button class="btn pri wide" id="exReview">오답·복습 열기</button>
-    </div>`;
-  $('#exHome').onclick = () => { renderExamHome(); };
-  $('#exReview').onclick = () => showTab('review');
-  if (addedFlags.length){
-    $('#exUndo').onclick = () => {
-      let removed = 0, restored = 0;
-      addedFlags.forEach(a => {
-        if (S.flags[a.id] !== a.next) return;        // the student changed it again — leave it alone
-        if (a.prev === undefined){ delete S.flags[a.id]; removed++; }
-        else { S.flags[a.id] = a.prev; restored++; }
-      });
-      addedFlags.length = 0; lastExamUndo = [];
-      save(); updateBadges();
-      const b = $('#exUndo');
-      b.disabled = true;
-      b.textContent = restored ? `되돌림 완료 (${removed + restored}건 복원)` : `되돌림 완료 (${removed}건 제거됨)`;
-      const note = $('#exQueueNote'); if (note) note.textContent = '(되돌림 완료)';
-      snack(restored ? `${removed + restored}건을 되돌렸어요` : `방금 추가된 ${removed}건을 오답·복습에서 뺐어요`);
-    };
-  }
+  renderExamResult(rec, {live: true, addedFlags, earlyQuit, unanswered, reviewCnt, queued, timeUp});
+  window.scrollTo(0, 0);
 }
 
 /* ============================================================== REVIEW
@@ -2665,7 +3136,9 @@ function renderBackupModal(text, askInfo){
       const src = (raw && raw.state && typeof raw.state === 'object') ? raw.state : raw;
       const inN = Object.keys(src.answers || {}).length;
       const snap = JSON.stringify(S);
+      const keepGoal = S.goal;                 // an older backup has no goal — keep today's goal instead of re-showing onboarding
       S = Object.assign(fresh(), src);
+      if (!S.goal && keepGoal) S.goal = keepGoal;
       save(); sigPrev = stateSig();
       closeModal();
       snack(`불러왔어요 — 답안 ${inN}개`, () => {      // 되돌리기
