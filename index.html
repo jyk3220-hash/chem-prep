@@ -185,6 +185,14 @@ nav button.on{color:var(--pri-ink);background:var(--pri-soft)}
 .plotwrap{position:relative;display:block;margin:10px auto;max-width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;touch-action:manipulation}
 .plotwrap img{display:block;width:100%;height:auto;cursor:crosshair}
 .pin{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;border:3px solid var(--blue);background:rgba(37,99,235,.25);pointer-events:none}
+/* solution graph (explainHTML): the same blank plot with the answer dot drawn on it.
+   Distinct from the student's blue pick: teal fill + white ring + teal outline. */
+.plotwrap.solplot{margin:0;cursor:default}
+.plotwrap.solplot img{cursor:default}
+.pin.ans{width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid #fff;background:var(--pri-solid);
+  box-shadow:0 0 0 2px var(--pri-solid),0 2px 8px rgba(15,23,42,.35);z-index:2}
+.sollegend{display:flex;align-items:center;gap:6px;margin-top:6px}
+.sollegend i{flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:var(--pri-solid);box-shadow:0 0 0 2px #fff,0 0 0 3px var(--pri-solid)}
 
 /* ---------- explanation ---------- */
 .explain{margin-top:12px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
@@ -905,7 +913,7 @@ function answerLabel(q){
   if (q.type === 'multi') return q.ans.join(', ');
   if (q.type === 'numeric') return q.ans.display || q.ans.value;
   if (q.type === 'match') return q.match.rows.map(r => `${r} → ${q.ans[r].join(', ')}`).join(' / ');
-  if (q.type === 'plot') return '그래프 위 표시 지점';
+  if (q.type === 'plot') return (q.ans && q.ans.display) ? q.ans.display : '그래프 위 표시 지점';
   return '';
 }
 function collect(chosen, q){
@@ -1091,8 +1099,26 @@ function explainHTML(q){
     ${e.trapNote ? `<div class="part trap"><h4>④ 함정 포인트</h4><div class="small">${mdInline(e.trapNote)}</div></div>` : ''}
     ${e.calcTip ? `<div class="part"><h4>${ico('calc', 13)} 계산기 팁</h4><div class="small">${mdInline(e.calcTip)}</div></div>` : ''}
     ${q.detail ? `<details class="more"><summary>전체 풀이 자세히 보기 ▾</summary><div class="sol">${mdHTML(q.detail)}</div></details>` : ''}
-    ${q.solImg ? `<div class="figwrap" style="margin-top:8px"><img src="${q.solImg}" alt="solution figure" style="max-width:100%;border:1px solid var(--line);border-radius:10px;background:#fff"></div>` : ''}
+    ${q.type === 'plot' ? plotSolutionHTML(q) : (q.solImg ? `<div class="figwrap" style="margin-top:8px"><img src="${q.solImg}" alt="solution figure" style="max-width:100%;border:1px solid var(--line);border-radius:10px;background:#fff"></div>` : '')}
     ${conceptBlockHTML(q)}
+  </div>`;
+}
+/* plot questions: the answer used to show only the blank graph (solImg = the dotless plot)
+   and markPlot() only draws the pick on the question itself — so the explanation gets its
+   own copy of the graph with the exact answer dot at plot.frame/plot.x/plot.y. */
+function plotSolutionHTML(q){
+  if (q.type !== 'plot' || !q.plot) return '';
+  const src = q.solImg || q.plot.img; if (!src) return '';
+  const f = q.plot.frame;
+  const left = ((f[0] + q.plot.x * (f[2] - f[0])) * 100).toFixed(3);
+  const top  = ((f[1] + q.plot.y * (f[3] - f[1])) * 100).toFixed(3);
+  const label = (q.ans && q.ans.display) ? q.ans.display : '그래프 위 표시 지점';
+  return `<div class="figwrap" style="margin-top:8px">
+    <div class="plotwrap solplot">
+      <img src="${src}" alt="정답 위치가 표시된 그래프">
+      <span class="pin ans" data-ans-pin style="left:${left}%;top:${top}%"></span>
+    </div>
+    <div class="tiny muted sollegend"><i></i><span>정답 위치 · ${esc(label)}</span></div>
   </div>`;
 }
 function markPlot(q, ok){
