@@ -176,6 +176,9 @@ nav button.on{color:var(--pri-ink);background:var(--pri-soft)}
 .opt.sel .k{background:var(--pri-solid);color:var(--pri-solid-ink);border-color:var(--pri-solid)}
 .opt.ok{border-color:var(--ok);background:var(--ok-soft)}
 .opt.no{border-color:var(--bad);background:var(--bad-soft)}
+/* graded state (shared by 오답·복습 and 과목별 풀기): ✓ on the correct option, ✕ on the wrong pick */
+.opt.ok::after{content:"✓";flex:0 0 auto;font-weight:900;font-size:15px;line-height:1.25;color:var(--ok)}
+.opt.no::after{content:"✕";flex:0 0 auto;font-weight:900;font-size:15px;line-height:1.25;color:var(--bad)}
 .matchrow{border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:7px}
 .matchrow .lbl{font-weight:800;font-size:12.5px;margin-bottom:7px}
 .labgrid{display:flex;flex-wrap:wrap;gap:5px}
@@ -425,7 +428,7 @@ body.kb main{padding-bottom:20px}
     <div id="refConv">
       <div class="card">
         <h2 style="font-size:15.5px">단위 변환기 · US ↔ SI</h2>
-        <p class="small muted" style="margin:4px 0 10px">압력(psia·psig) · 에너지(Btu·kJ·kcal) · 유량 · 점도 · 온도</p>
+        <p class="small muted" style="margin:4px 0 10px">압력(psia·psig·psi Δ) · 에너지(Btu·kJ·kcal) · 유량 · 점도 · 온도</p>
         <div class="convrow">
           <select class="sel" id="convCat"></select>
           <select class="sel" id="convUnit"></select>
@@ -846,9 +849,18 @@ function reviewItems(){
   Object.keys(S.bookmarks).forEach(id => ids.add(+id));
   return [...ids].filter(id => inTrack(BYID[id])).map(id => ({q: BYID[id], due: (S.sm2[id] && S.sm2[id].due) || 0}));
 }
+/* dueItems() = cards the review pass can show RIGHT NOW (due <= now). A card rated 모름 gets
+   due = now + 10 min, so during its cooldown it leaves dueItems() and waits in
+   waitingSoonItems() (now < due <= endOfToday) instead of looping straight back into the
+   same pass. */
 function dueItems(){
-  const today = endOfToday();                 // one timestamp basis for the whole app
-  return reviewItems().filter(it => it.due <= today)
+  const t = now();
+  return reviewItems().filter(it => it.due <= t)
+                      .sort((a, b) => a.due - b.due || a.q.id - b.q.id);
+}
+function waitingSoonItems(){
+  const t = now(), today = endOfToday();
+  return reviewItems().filter(it => it.due > t && it.due <= today)
                       .sort((a, b) => a.due - b.due || a.q.id - b.q.id);
 }
 /* The queue is a union (wrong ∪ marked ∪ bookmarked); these three counts keep the
@@ -951,6 +963,8 @@ function showTab(name){
   const panel = $('#tab-' + name);
   if (panel) panel.classList.add('on');
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  /* a fresh visit to 오답·복습 starts a fresh pass: cards only peeked at last time are back */
+  if (name === 'review' && currentTab !== 'review') rv.passed.clear();
   currentTab = name;
   if (name === 'review') renderReview();
   if (name === 'exam') renderExamHome();
@@ -986,9 +1000,13 @@ $('#examsw').onclick = e => {
   switchExam(ex);
 };
 
-/* every badge / counter comes from dueItems() / reviewItems() */
+/* every badge / counter comes from dueItems() / waitingSoonItems() / reviewItems().
+   '오늘 복습' counts today's remaining cards: due-now + the 모름 cards waiting out their
+   10-minute cooldown (now < due <= endOfToday). The review pass itself only loops through
+   dueItems() (due <= now); the pause card explains how many wait for the cooldown. */
 function updateBadges(){
-  const due = dueItems().length, all = reviewItems().length;
+  const dueNow = dueItems().length, wait = waitingSoonItems().length;
+  const due = dueNow + wait, all = reviewItems().length;
   const nav = $('#navDue');
   if (nav){ nav.textContent = due > 99 ? '99+' : due; nav.classList.toggle('hidden', due === 0); }
   const homeDue = $('#homeDue'); if (homeDue) homeDue.textContent = due;
@@ -1293,6 +1311,23 @@ function startStudy(filterId, idx){
   window.scrollTo(0, 0);
 }
 
+/* 과목별 풀기 이전/다음 — the bottom row and the inline ‹ / 다음 › buttons in the verdict
+   header (#sFeedback .fb .hd) both call these, so the bounds and the 과목 끝내기 handler
+   stay in one place. */
+function studyPrev(){
+  if (study.idx <= 0) return;
+  study.idx--; S.pos = {filter: study.filterId, idx: study.idx}; save(); renderStudyQ(); window.scrollTo(0, 0);
+}
+function studyNext(){
+  const list = questionsOf(study.filterId);
+  if (study.idx < list.length - 1){
+    study.idx++; S.pos = {filter: study.filterId, idx: study.idx}; save(); renderStudyQ(); window.scrollTo(0, 0);
+  }else{
+    snack('이 과목 문제를 모두 봤어요');
+    $('#studyRun').classList.add('hidden'); $('#studyHome').classList.remove('hidden'); renderStudyHome();
+  }
+}
+
 function renderStudyQ(){
   const list = questionsOf(study.filterId), q = list[study.idx];
   if (!q){ $('#studyRun').innerHTML = '<div class="card">문항이 없습니다.</div>'; return; }
@@ -1339,15 +1374,16 @@ function renderStudyQ(){
   $('#sBack').onclick = () => { $('#studyRun').classList.add('hidden'); $('#studyHome').classList.remove('hidden'); renderStudyHome(); };
   $('#sStar').onclick = () => { S.bookmarks[q.id] ? delete S.bookmarks[q.id] : S.bookmarks[q.id] = true; save(); renderStudyQ(); };
   $('#sFlag').onclick = () => { S.flags[q.id] ? delete S.flags[q.id] : S.flags[q.id] = true; save(); renderStudyQ(); };
-  $('#sPrev').onclick = () => { study.idx--; S.pos = {filter: study.filterId, idx: study.idx}; save(); renderStudyQ(); window.scrollTo(0, 0); };
-  $('#sNext').onclick = () => {
-    if (study.idx < list.length - 1){ study.idx++; S.pos = {filter: study.filterId, idx: study.idx}; save(); renderStudyQ(); window.scrollTo(0, 0); }
-    else { snack('이 과목 문제를 모두 봤어요'); $('#studyRun').classList.add('hidden'); $('#studyHome').classList.remove('hidden'); renderStudyHome(); }
-  };
+  $('#sPrev').onclick = studyPrev;
+  $('#sNext').onclick = studyNext;
   bindAid($('#studyRun'), q);
   const mi = $('#sMemo'); mi.oninput = () => { S.memo[q.id] = mi.value; save(); };
 
-  if (solved){ showStudyFeedback(q, rec.pick); return; }
+  if (solved){
+    markGradedOptions($('#studyRun'), q, rec.pick);   // 정답 ✓ green · 내 오답 ✕ red (same as 오답·복습)
+    showStudyFeedback(q, rec.pick);
+    return;
+  }
 
   bindAnswer($('#studyRun'), q, draft, v => { draft = v; }, false);
 
@@ -1376,10 +1412,25 @@ function renderStudyQ(){
 function showStudyFeedback(q, resp){
   const ok = grade(q, resp);
   const box = $('#sFeedback'); if (!box) return;
-  box.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><div class="hd">
-      ${ok ? ico('checkc', 14) + ' 정답' : ico('cross', 14) + ' 오답'} <span class="small muted">정답: ${esc(answerLabel(q))}</span></div>
+  const list = questionsOf(study.filterId);
+  const last = study.idx >= list.length - 1;
+  /* mcq·multi say both sides in the verdict header (내 답 B ✗ · 정답 A ✓) next to the marked
+     options; other types keep the 정답: label. The inline ‹ / 다음 › buttons sit in the same
+     header so the student can move on without scrolling past the whole explanation. */
+  const detail = (q.type === 'mcq' || q.type === 'multi')
+    ? `내 답 <b>${esc(Array.isArray(resp) ? resp.join(', ') : resp)}</b> <span style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${ok ? '✓' : '✗'}</span> · 정답 <b>${esc(answerLabel(q))}</b> <span style="color:var(--ok)">✓</span>`
+    : `정답: ${esc(answerLabel(q))}`;
+  box.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><div class="hd" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span>${ok ? ico('checkc', 14) + ' 정답' : ico('cross', 14) + ' 오답'}</span>
+      <span class="small" style="font-weight:700">${detail}</span>
+      <span style="margin-left:auto;display:flex;gap:6px;flex:0 0 auto">
+        <button class="btn sm" id="fbPrev" aria-label="이전 문항" ${study.idx === 0 ? 'disabled' : ''}>‹</button>
+        <button class="btn sm pri" id="fbNext" ${last ? 'title="과목 끝내기"' : ''}>${last ? '완료' : '다음 ›'}</button>
+      </span></div>
       ${explainHTML(q)}</div>`;
   tex(box);
+  const bp = $('#fbPrev'); if (bp) bp.onclick = studyPrev;
+  const bn = $('#fbNext'); if (bn) bn.onclick = studyNext;
   if (q.type === 'plot') markPlot(q, ok);
 }
 
@@ -1797,25 +1848,40 @@ function finishExam(quit, timeUp){
    the throw-away answer of the card on screen. A review card therefore always starts blank
    and can be answered again — the stored answer is never re-rendered as a locked option.
    rv.queue is this session's work list and only ever holds the active exam track. */
-let rv = {queue: [], idx: 0, revealed: false, pick: null, track: null, skip: null, rated: null};
+let rv = {queue: [], idx: 0, revealed: false, pick: null, track: null, rated: null, passed: new Set(), earlyIds: new Set()};
 function rvReset(){
-  rv = {queue: [], idx: 0, revealed: false, pick: null, track: EXAM, skip: null, rated: null};
+  rv = {queue: [], idx: 0, revealed: false, pick: null, track: EXAM, rated: null, passed: new Set(), earlyIds: new Set()};
 }
 function rvBuild(){
   if (rv.track !== EXAM) rvReset();
-  const due = dueItems();                                   // already track-filtered
-  const ids = due.map(it => it.q.id).filter(id => id !== rv.skip);
+  const dueNow = dueItems();                                 // due <= now, already track-filtered
+  /* A 모름 card (due = now + 10 min) is not in dueNow during its cooldown, so the pass ends
+     instead of looping 1→2→3→1 forever. rv.passed holds cards the student only peeked at
+     (revealed without answering, no rating) so they do not come straight back either.
+     rv.earlyIds holds the waiting cards the student chose to retry now (지금 바로 다시 보기). */
+  const ids = dueNow.map(it => it.q.id).filter(id => !rv.passed.has(id));
+  if (rv.earlyIds.size){
+    const today = new Map(reviewItems().map(it => [it.q.id, it]));
+    rv.earlyIds.forEach(id => {
+      const it = today.get(id);
+      if (!it){ rv.earlyIds.delete(id); return; }
+      const current = rv.queue[rv.idx] === id;               // keep the card on screen until 다음 ›
+      if (it.due <= endOfToday() || current){
+        if (!rv.passed.has(id) && !ids.includes(id)) ids.push(id);
+      }else rv.earlyIds.delete(id);
+    });
+  }
   rv.queue = rv.queue.filter(id => ids.includes(id));       // keep this session's order
   ids.forEach(id => { if (!rv.queue.includes(id)) rv.queue.push(id); });
-  if (rv.queue.length) rv.skip = null;                      // the skipped card is not on screen
   if (rv.idx >= rv.queue.length) rv.idx = 0;
-  return due;
+  return dueNow;
 }
 /* The 틀린 이유 tags now live inside the revealed solution (there is no rating bar any
    more) and are drawn for the card on screen — cache nothing across cards. */
 function renderReview(){
   const all = reviewItems();
   const due = rvBuild();
+  const waitSoon = waitingSoonItems();
   const el = $('#tab-review');
   if (!all.length){
     el.innerHTML = `<div class="card center" style="padding:26px 16px">
@@ -1831,6 +1897,33 @@ function renderReview(){
   const q = qid ? BYID[qid] : null;
 
   if (!q){
+    /* The due-now pass is over. 모름 cards sit out a 10-minute cooldown (waitingSoon) and
+       peeked cards were not rated (passed) — either way say so and offer to retry now. */
+    const passed = due.filter(it => rv.passed.has(it.q.id)).length;
+    if (waitSoon.length || passed){
+      el.innerHTML = `<div class="card center" style="padding:24px 16px">
+        <div style="color:var(--ok)">${ico('check', 30)}</div>
+        <h2 style="font-size:15.5px;margin:8px 0 6px">지금 볼 복습은 다 봤어요</h2>
+        <p class="small muted" id="rvPauseNote">
+          ${waitSoon.length ? `<b>10분 뒤 다시 볼 ${waitSoon.length}문항</b> 대기 중` : ''}${waitSoon.length && passed ? '<br>' : ''}${passed ? `답을 고르지 않고 넘긴 ${passed}문항은 기록을 바꾸지 않았어요` : ''}
+          ${waitSoon.length ? `<br>'모름'으로 기록된 카드는 10분 뒤, '앎'으로 기록된 카드는 다음 간격 뒤에 다시 나와요.` : ''}
+        </p>
+        <div class="sp"></div>
+        <div class="row" style="gap:7px">
+          <button class="btn pri grow" id="rvRetrySoon">${waitSoon.length ? '지금 바로 다시 보기' : '건너뛴 문항 다시 보기'}</button>
+          <button class="btn grow" id="rvStudy">과목별 풀기로 가기</button>
+        </div>
+        <div class="tiny muted" style="margin-top:8px">${esc(EXAM_LABEL[EXAM])} 오늘 남은 카드 ${waitSoon.length + passed} · 전체 대기 ${all.length}</div></div>`;
+      $('#rvRetrySoon').onclick = () => {
+        rv.passed.clear();
+        rv.earlyIds = new Set(waitingSoonItems().map(it => it.q.id));
+        rv.queue = []; rv.idx = 0; rv.revealed = false; rv.pick = null; rv.rated = null;
+        renderReview(); updateBadges(); window.scrollTo(0, 0);
+      };
+      $('#rvStudy').onclick = () => showTab('study');
+      updateBadges();
+      return;
+    }
     el.innerHTML = `<div class="card center" style="padding:24px 16px">
       <div style="color:var(--ok)">${ico('check', 30)}</div>
       <h2 style="font-size:15.5px;margin:8px 0 6px">오늘 복습은 다 했어요</h2>
@@ -1843,11 +1936,12 @@ function renderReview(){
 
   const c = S.sm2[q.id], rec = S.answers[q.id];
   const tags = S.tags[q.id] || [];
+  const todayDue = due.length + waitSoon.length;            // due-now + 모름 cards in 10-min cooldown
   el.innerHTML = `
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <div><h2 style="font-size:15.5px">오답·복습</h2>
-          <div class="tiny muted">${esc(EXAM_LABEL[EXAM])} · 오늘 대상 ${due.length} · 전체 대기 ${all.length}</div></div>
+          <div class="tiny muted">${esc(EXAM_LABEL[EXAM])} · 오늘 대상 ${todayDue}${waitSoon.length ? ` (10분 뒤 ${waitSoon.length})` : ''} · 전체 대기 ${all.length}</div></div>
         <div class="center"><b style="font-size:17px">${rv.idx + 1}</b><div class="tiny muted">/ ${rv.queue.length}</div></div>
       </div>
       <div class="progressline" style="margin-top:8px"><i style="width:${(rv.idx + 1) / rv.queue.length * 100}%"></i></div>
@@ -1888,10 +1982,13 @@ function renderReview(){
   }
   updateBadges();
 }
-function lockReviewOptions(q){
-  const wrap = $('#tab-review .opts');
+/* Shared graded-state option marking (오답·복습 and 과목별 풀기): correct option(s) green
+   (.ok ✓), the student's wrong pick(s) red (.no ✕), everything locked. */
+function markGradedOptions(root, q, pick){
+  if (q.type !== 'mcq' && q.type !== 'multi') return;
+  const wrap = $('.opts', root);
   if (!wrap) return;
-  const ans = q.ans, pick = rv.pick;
+  const ans = q.ans;
   const has = (v, L) => Array.isArray(v) ? v.includes(L) : v === L;
   $$('.opt', wrap).forEach(b => {
     const L = b.dataset.opt;
@@ -1901,6 +1998,7 @@ function lockReviewOptions(q){
     b.disabled = true;
   });
 }
+function lockReviewOptions(q){ markGradedOptions($('#tab-review'), q, rv.pick); }
 /* 오답·복습: the modal 모름/앎 bar is gone. Revealing the answer grades the card and the
    grade itself sets the SM-2 rating (wrong → 1 모름, 10분 뒤 / right → 4 앎, 1→6→×EF); the
    inline 다음 › button then moves on. rv.rated keeps a re-render (tab switch) from rating
@@ -1911,15 +2009,24 @@ function revealReview(q){
   sol.dataset.for = q.id;
   const answered = rv.pick != null && collect(rv.pick, q) != null;
   const ok = answered && grade(q, collect(rv.pick, q));
-  if (!rv.rated) rv.rated = autoRateReview(q, ok);
+  /* Peeking at the solution without picking an answer is NOT a wrong answer: no SM-2
+     rating and no flag change — only an answered card is auto-rated (모름 10분 / 앎 1→6→×EF). */
+  if (!answered){
+    if (!rv.rated) rv.rated = {ok: false, answered: false, quality: null, note: '간격반복 기록과 복습 표시는 그대로 유지돼요'};
+  }else if (!rv.rated){
+    rv.rated = autoRateReview(q, ok);
+  }
   const tags = S.tags[q.id] || [];
-  sol.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><div class="hd" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <span>${ok ? ico('checkc', 14) + ' 정답' : ico('cross', 14) + ' ' + (answered ? '오답' : '답을 고르지 않았어요')}</span>
+  const head = !answered
+    ? `<span>${ico('book', 14)} 답을 고르지 않고 해설을 열었어요 (기록 안 함)</span>`
+    : `<span>${ok ? ico('checkc', 14) + ' 정답' : ico('cross', 14) + ' 오답'}</span>`;
+  sol.innerHTML = `<div class="fb${!answered ? '' : ok ? ' ok' : ' no'}"><div class="hd" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      ${head}
       <span class="small muted" style="font-weight:600">정답: ${esc(answerLabel(q))}</span>
       <span class="grow"></span>
       <button class="btn sm pri rvNext" data-rvnext>다음 ›</button></div>
       <div class="tiny muted" id="rvRatedNote" style="margin:0 0 8px">${esc(rv.rated.note)}</div>
-      ${!ok ? `<div id="rvReason" class="row wrap" style="gap:6px;margin:2px 0 8px">
+      ${answered && !ok ? `<div id="rvReason" class="row wrap" style="gap:6px;margin:2px 0 8px">
         <span class="tiny" style="font-weight:800;flex:0 0 100%;margin-bottom:-2px">틀린 이유(선택)</span>
         ${TAGS.map(t => `<button class="chip${tags.includes(t) ? ' on' : ''}" data-rtag="${esc(t)}">${esc(t)}</button>`).join('')}
       </div>` : ''}
@@ -1950,7 +2057,7 @@ function autoRateReview(q, ok){
     if (prev) S.sm2[qid] = prev; else delete S.sm2[qid];
     if (prevFlag) S.flags[qid] = prevFlag; else delete S.flags[qid];
     rv.queue = prevQueue; rv.idx = prevIdx; rv.revealed = false; rv.pick = null;
-    rv.skip = null; rv.rated = null;
+    rv.rated = null; rv.passed.delete(qid);
     save(); renderReview();
     snack('되돌렸어요', null, 2000);
   });
@@ -1958,13 +2065,14 @@ function autoRateReview(q, ok){
 }
 function nextReview(){
   const qid = rv.queue[rv.idx];
-  const lapse = !!(rv.rated && !rv.rated.ok);
-  /* Leave the seat: rvBuild() puts a '모름' card back at the end of today's queue (its
-     SM-2 due time is 10 min out) and drops an '앎' card entirely. rv.skip keeps the same
-     card from coming straight back when it is the only one left. */
+  const peeked = !!(rv.rated && rv.rated.answered === false);   // revealed without answering — no rating
+  /* A rated card leaves the pass by itself: 모름 moves its due 10 min out (not due-now any
+     more) and 앎 moves it to a later day. A peeked card is still due-now, so rv.passed keeps
+     it out of this pass and it waits on the pause card instead of looping straight back. */
   rv.queue = rv.queue.filter(x => x !== qid);
+  rv.earlyIds.delete(qid);
+  if (peeked) rv.passed.add(qid);
   if (rv.idx >= rv.queue.length) rv.idx = 0;
-  rv.skip = lapse ? qid : null;
   rv.revealed = false; rv.pick = null; rv.rated = null;
   renderReview();
   updateBadges();
@@ -1976,7 +2084,7 @@ const UNITS = {
   '압력 (Pressure)': {base: 'Pa', units: {
     'Pa': 1, 'kPa': 1e3, 'MPa': 1e6, 'bar': 1e5, 'atm': 101325, 'psia': 6894.757, 'psig': 6894.757, 'psi (Δ)': 6894.757,
     'kgf/cm²': 98066.5, 'inHg': 3386.39, 'mmHg (torr)': 133.322, 'ft H₂O': 2989.07},
-    note: '<b>psia는 절대압</b>(진공 기준), <b>psig·psi (Δ)는 계기압</b>(대기압 기준)이에요. <b>psia = psig + 14.696</b>이고, 나머지 항목은 절대압으로 환산됩니다.'},
+    note: '<b>psia는 절대압</b>(진공 기준), <b>psig는 계기압</b>(대기압 기준)이에요. <b>psia = psig + 14.696</b>이고, <b>psi (Δ)는 차압</b>(펌프 양정·마찰 손실처럼 두 압력의 차 — 대기압 offset 없음)이라 1 atm = 14.696 psi (Δ)예요. 나머지 항목은 절대압으로 환산됩니다.'},
   '에너지 (Energy)': {base: 'J', units: {
     'J': 1, 'kJ': 1e3, 'cal': 4.184, 'kcal': 4184, 'Btu': 1055.06, 'kWh': 3.6e6,
     'ft·lbf': 1.3558, 'therm': 1.05506e8, 'hp·hr': 2.6845e6}},
@@ -2000,17 +2108,23 @@ const UNITS = {
 };
 const TEMP = ['°C', 'K', '°F', '°R'];
 const PSI_PA = 6894.757, ATM_PSI = 101325 / 6894.757;   // 1 std atm expressed in psi → 0 psig exactly
-const GAUGE_UNITS = new Set(['psig', 'psi (Δ)']);        // read from atmospheric, not from vacuum
+const GAUGE_UNITS = new Set(['psig']);                   // read from atmospheric, not from vacuum; psi (Δ) is a pressure DIFFERENCE (no 1-atm offset)
 const toC = (v, u) => u === '°C' ? v : u === 'K' ? v - 273.15 : u === '°F' ? (v - 32) * 5 / 9 : (v - 491.67) * 5 / 9;
 const fromC = (v, u) => u === '°C' ? v : u === 'K' ? v + 273.15 : u === '°F' ? v * 9 / 5 + 32 : (v + 273.15) * 9 / 5;
 
 function initConverter(){
   const cat = $('#convCat'), unit = $('#convUnit');
   cat.innerHTML = [...Object.keys(UNITS), '온도 (Temperature)'].map(c => `<option>${c}</option>`).join('');
+  let first = true;
   const fill = () => {
     const c = cat.value;
     const list = c.startsWith('온도') ? TEMP : Object.keys(UNITS[c].units);
     unit.innerHTML = list.map(u => `<option>${u}</option>`).join('');
+    /* First paint opens at a practical chemical-engineering pressure (1 atm → 0 psig ·
+       101.325 kPa · 14.696 psia · 1.013 bar) instead of 1 Pa, which showed a huge negative
+       gauge reading (-14.696 psig) on the very first screen. */
+    if (first && c.startsWith('압력') && list.includes('atm')){ unit.value = 'atm'; $('#convVal').value = '1'; }
+    first = false;
     convert();
   };
   function convert(){
@@ -2025,9 +2139,10 @@ function initConverter(){
     }else{
       const f = UNITS[c].units;
       const pressure = c.startsWith('압력');
-      /* psia carries absolute pressure; psig and psi (Δ) are measured from one standard
-         atmosphere, so they are the same number one gauge reading above 0 psig.
-         100 psig therefore reads as 114.696 psia · 7.8 atm · 100 psig. */
+      /* psia carries absolute pressure; psig is measured from one standard atmosphere,
+         so 100 psig reads as 114.696 psia · 7.8 atm · 100 psig.
+         psi (Δ) is a pressure DIFFERENCE (pump head, friction loss): 1 Pa → 1.4504e-4 psi (Δ),
+         1 atm → 14.696 psi (Δ) — it is NOT offset by 1 atm like psig. */
       let base = v * f[u];
       if (pressure && GAUGE_UNITS.has(u)) base = (v + ATM_PSI) * PSI_PA;
       out.innerHTML = Object.keys(f).map(k => {
@@ -2570,7 +2685,7 @@ $('#btnHelp').onclick = () => {
       <button class="iconbtn" id="hX" aria-label="닫기">${ico('close', 15)}</button></div>
     <p class="small"><b>${ico('book', 13)} 과목별 풀기</b> — ${FILTERS.length}개 필터. 답을 고르고 채점하면 ①접근 전략 ②핸드북 참조 ③풀이 단계 ④함정 포인트(+계산기 팁)가 열립니다. ${ico('bulb', 13)} 핸드북 힌트는 채점 전에 섹션·키워드만 보여줘요. 과목을 고르면 아직 안 푼 첫 문항부터 열리고, ‹로 앞의 푼 문항도 다시 볼 수 있어요.</p>
     <p class="small"><b>${ico('clock', 13)} 모의고사</b> — ${plans().map(p => p.n).join('/')}문항. 풀세트는 1부·2부로 나뉘고 휴식 상태가 저장됩니다. 시험 중에는 힌트가 나오지 않아요. 오답·미응답·표시 문항은 채점과 함께 오답·복습 대기열로 들어갑니다. 끝내기는 채점하고 끝내기 / 기록 없이 나가기 / 취소 중에 고를 수 있고, 중간에 끝내면 안 푼 문항은 복습에 넣지 않아요.</p>
-    <p class="small"><b>${ico('repeat', 13)} 오답·복습</b> — 틀리거나 ${ico('flag', 12)}·${ico('star', 12)} 표시한 문항이 자동으로 모입니다. 여기서는 이전 답안이 미리 선택되지 않아 다시 풀 수 있어요. 답·해설 보기를 누르면 채점 결과대로 간격반복이 자동 기록돼요 — 오답은 모름(10분 뒤), 정답은 앎(1→6→×EF) — 그리고 다음 › 로 다음 문항으로 넘어가요. 되돌리기는 스낵바에서 한 번.</p>
+    <p class="small"><b>${ico('repeat', 13)} 오답·복습</b> — 틀리거나 ${ico('flag', 12)}·${ico('star', 12)} 표시한 문항이 자동으로 모입니다. 여기서는 이전 답안이 미리 선택되지 않아 다시 풀 수 있어요. 답을 고르고 답·해설 보기를 누르면 채점 결과대로 간격반복이 자동 기록돼요 — 오답은 모름(10분 뒤), 정답은 앎(1→6→×EF) — 그리고 다음 › 로 다음 문항으로 넘어가요. 답을 고르지 않고 해설만 보면 기록하지 않고 넘어갑니다. 되돌리기는 스낵바에서 한 번.</p>
     <p class="small"><b>${ico('ruler', 13)} 공식·단위</b> — psia/psig 포함 압력, Btu/kJ/kcal, 유량·점도·온도 변환과 핸드북 섹션별 공식 카드.</p>
     <p class="small"><b>${ico('cloud', 13)} 동기화</b> — 상단 ${ico('cloud', 12)} 버튼에서 Gist 전용 토큰을 넣으면 비공개 Gist에 진도가 자동 저장되고, 다른 기기에서 같은 Gist ID로 이어서 풀 수 있어요.</p>
     <p class="small muted" style="margin-top:8px">자료: NCEES FE Chemical Practice Exam (2020) 100문항 + FE Reference Handbook 10.6 · PE Chemical 160문항</p>
