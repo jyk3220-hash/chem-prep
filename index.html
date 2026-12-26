@@ -20,6 +20,8 @@
   --warn:#b45309; --warn-soft:#fef3c7; --blue:#2563eb; --blue-soft:#dbeafe;
   --radius:16px; --sh:0 1px 2px rgba(15,23,42,.06),0 8px 24px -14px rgba(15,23,42,.22);
   --nav-h:62px;
+  /* height of the snackbar band while a snackbar is on screen (set in snack(); 0 when hidden) */
+  --snack-h:0px;
 }
 @media (prefers-color-scheme:dark){
   :root{
@@ -63,7 +65,7 @@ header{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px
 .examsw button{flex:1;border:0;background:transparent;border-radius:9px;padding:8px 6px;font-size:12.5px;font-weight:800;color:var(--mut);white-space:nowrap}
 .examsw button.on{background:var(--pri-solid);color:var(--pri-solid-ink)}
 
-main{max-width:1080px;margin:0 auto;padding:12px 12px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
+main{max-width:1080px;margin:0 auto;padding:12px 12px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom) + var(--snack-h))}
 @media(min-width:900px){
   main{max-width:840px;padding-left:16px;padding-right:16px}
   .hrow,.examsw,nav{max-width:840px}
@@ -98,8 +100,13 @@ nav button.on{color:var(--pri-ink);background:var(--pri-soft)}
   bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom));
   background:#0f172a;color:#f8fafc;border-radius:13px;padding:11px 12px;display:flex;gap:12px;align-items:center;
   box-shadow:0 10px 30px -10px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.22s;z-index:60;
-  max-width:min(94vw,520px);font-size:13px;font-weight:700}
+  width:max-content;max-width:min(92vw,460px);font-size:13px;font-weight:700;line-height:1.4}
+/* while a snackbar is on screen its own height (--snack-h, set in snack()) is added to the
+   bottom padding of <main>, so a bottom action row (다음 › / 완료) scrolled to the end of the
+   page rests ABOVE the snackbar instead of behind it. The snackbar sits 12px above the bottom
+   nav, so it never covers the nav itself. */
 #snack.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+#snackMsg{min-width:0}
 #snack button{border:0;background:transparent;color:#5eead4;font-weight:900;font-size:13px;white-space:nowrap;padding:2px 4px}
 
 /* ---------- buttons / chips ---------- */
@@ -380,6 +387,9 @@ body.kb main{padding-bottom:20px}
 #refTabs button{padding:13px 6px}
 .cpt{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:7px;overflow:hidden}
 .cpt summary{list-style:none;cursor:pointer;padding:11px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:800;font-size:13.5px}
+/* the label (SVG icon + text) is one flex item that takes the free space, so the +/− stays at
+   the right edge and the icon sits right next to its text */
+.cpt summary .cptlb{flex:1;min-width:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .cpt summary::-webkit-details-marker{display:none}
 .cpt summary::after{content:"+";color:var(--mut);font-weight:900}
 .cpt[open] summary::after{content:"–"}
@@ -499,7 +509,7 @@ body.kb main{padding-bottom:20px}
       </div>
       <div class="card">
         <h2 style="font-size:15.5px" id="refSecTitle">핸드북 10.6 섹션별 공식 카드</h2>
-        <p class="small muted" style="margin:4px 0 10px">문제의 📘 참조와 같은 섹션 이름으로 묶었습니다.</p>
+        <p class="small muted" style="margin:4px 0 10px">문제의 <svg class="svgi" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M4.5 5.6A2.6 2.6 0 0 1 7.1 3H19.5v15.4H7.1A2.6 2.6 0 0 0 4.5 21z"/><path d="M4.5 18.4a2.6 2.6 0 0 1 2.6-2.6h12.4"/></svg> 참조와 같은 섹션 이름으로 묶었습니다.</p>
         <div id="formulas"></div>
       </div>
       <div class="card">
@@ -602,13 +612,17 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
    icon the interface shows is drawn from these 24×24 paths with currentColor. */
 const ICONS = {
   flask:    '<path d="M9.5 3h5M10.5 3v5.6L6.1 17.9A2.4 2.4 0 0 0 8.3 21h7.4a2.4 2.4 0 0 0 2.2-3.1L13.5 8.6V3"/><path d="M8.4 14h7.2"/>',
-  flag:     '<path d="M6.2 21.4V3.2"/><path d="M6.2 4.4h10.6v7.6H6.2z"/>',
-  flagOn:   '<path d="M6.2 21.4V3.2"/><path d="M6.2 4.4h10.6v7.6H6.2z" fill="currentColor"/>',
+  /* notched (swallowtail) flag on a slanted pole — the old straight rectangle read as the
+     letter P at 11–13px; the slanted staff and the V-notch make the flag unmistakable */
+  flag:     '<path d="M7.4 21.4L5.4 2.8"/><path d="M5.5 3.8h12.7l-3.5 4.3 3.5 4.3H6.4z"/>',
+  flagOn:   '<path d="M7.4 21.4L5.4 2.8"/><path d="M5.5 3.8h12.7l-3.5 4.3 3.5 4.3H6.4z" fill="currentColor"/>',
   star:     '<path d="M12 3.9l2.55 5.2 5.7.83-4.13 4.02.98 5.68L12 16.96l-5.1 2.67.98-5.68L3.75 9.93l5.7-.83z"/>',
   starOn:   '<path d="M12 3.9l2.55 5.2 5.7.83-4.13 4.02.98 5.68L12 16.96l-5.1 2.67.98-5.68L3.75 9.93l5.7-.83z" fill="currentColor"/>',
   close:    '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   cloud:    '<path d="M7 18.5h10.2a3.6 3.6 0 0 0 .4-7.2 5.1 5.1 0 0 0-9.9-1.1A4.1 4.1 0 0 0 7 18.5z"/>',
   book:     '<path d="M4.5 5.6A2.6 2.6 0 0 1 7.1 3H19.5v15.4H7.1A2.6 2.6 0 0 0 4.5 21z"/><path d="M4.5 18.4a2.6 2.6 0 0 1 2.6-2.6h12.4"/>',
+  globe:    '<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.6 2.4 2.6 14.8 0 17.2M12 3.4c-2.6 2.4-2.6 14.8 0 17.2"/>',
+  key:      '<circle cx="7.6" cy="15.8" r="4.1"/><path d="M10.6 12.8L20 3.4M16.3 7.1l2.8 2.8M13.4 10l2.4 2.4"/>',
   clock:    '<circle cx="12" cy="12" r="8.4"/><path d="M12 7.3V12l3.1 2"/>',
   repeat:   '<path d="M4.2 9.4h12.3l-2.8-2.8M19.8 14.6H7.5l2.8 2.8"/>',
   ruler:    '<path d="M3.9 14.6l10.7-10.7 5.5 5.5-10.7 10.7z"/><path d="M7.4 11.1l1.8 1.8M10.3 8.2l1.8 1.8M13.2 5.3l1.8 1.8"/>',
@@ -914,16 +928,21 @@ function reviewItems(){
 }
 /* dueItems() = cards the review pass can show RIGHT NOW (due <= now). A card rated 모름 gets
    due = now + 10 min, so during its cooldown it leaves dueItems() and waits in
-   waitingSoonItems() (now < due <= endOfToday) instead of looping straight back into the
+   waitingSoonItems() (now < due <= waitingUntil()) instead of looping straight back into the
    same pass. */
 function dueItems(){
   const t = now();
   return reviewItems().filter(it => it.due <= t)
                       .sort((a, b) => a.due - b.due || a.q.id - b.q.id);
 }
+/* waiting-soon window: up to the end of today, and always at least the next hour. A card
+   rated 모름 at 23:55 is due at 00:05 tomorrow — comparing with endOfToday() alone dropped
+   it from both dueItems() (due > now) and waitingSoonItems() (due > endOfToday()) across
+   midnight, so its cooldown card vanished right as it was about to come back. */
+function waitingUntil(){ return Math.max(endOfToday(), now() + 60 * 60 * 1000); }
 function waitingSoonItems(){
-  const t = now(), today = endOfToday();
-  return reviewItems().filter(it => it.due > t && it.due <= today)
+  const t = now(), until = waitingUntil();
+  return reviewItems().filter(it => it.due > t && it.due <= until)
                       .sort((a, b) => a.due - b.due || a.q.id - b.q.id);
 }
 /* The queue is a union (wrong ∪ marked ∪ bookmarked); these three counts keep the
@@ -945,13 +964,20 @@ function snack(msg, undo, ms = 5200){
   snackUndo = undo || null;
   $('#snackUndo').classList.toggle('hidden', !undo);
   el.classList.add('on');
+  /* reserve the snackbar's own height at the bottom of <main> (see #snack CSS) so a bottom
+     action row (다음 › / 완료) scrolled to the end of the page stays above the snackbar */
+  document.documentElement.style.setProperty('--snack-h', (el.offsetHeight + 14) + 'px');
   clearTimeout(snackTimer);
-  snackTimer = setTimeout(() => el.classList.remove('on'), ms);
+  snackTimer = setTimeout(hideSnack, ms);
+}
+function hideSnack(){
+  $('#snack').classList.remove('on');
+  document.documentElement.style.setProperty('--snack-h', '0px');
 }
 $('#snackUndo').onclick = () => {
   if (snackUndo){ try{ snackUndo(); }catch(e){ console.warn(e); } }
   snackUndo = null;
-  $('#snack').classList.remove('on');
+  hideSnack();
 };
 
 /* --------------------------------------------------------------- grading */
@@ -1068,8 +1094,9 @@ $('#examsw').onclick = e => {
 
 /* every badge / counter comes from dueItems() / waitingSoonItems() / reviewItems().
    '오늘 복습' counts today's remaining cards: due-now + the 모름 cards waiting out their
-   10-minute cooldown (now < due <= endOfToday). The review pass itself only loops through
-   dueItems() (due <= now); the pause card explains how many wait for the cooldown. */
+   10-minute cooldown (now < due <= waitingUntil(), which reaches past midnight).
+   The review pass itself only loops through dueItems() (due <= now); the pause card
+   explains how many wait for the cooldown. */
 function updateBadges(){
   const dueNow = dueItems().length, wait = waitingSoonItems().length;
   const due = dueNow + wait, all = reviewItems().length;
@@ -2337,7 +2364,7 @@ function rvBuild(){
       const it = today.get(id);
       if (!it){ rv.earlyIds.delete(id); return; }
       const current = rv.queue[rv.idx] === id;               // keep the card on screen until 다음 ›
-      if (it.due <= endOfToday() || current){
+      if (it.due <= waitingUntil() || current){
         if (!rv.passed.has(id) && !ids.includes(id)) ids.push(id);
       }else rv.earlyIds.delete(id);
     });
@@ -2831,9 +2858,9 @@ function conceptCardHTML(fid, opts, dict){
   const C = dict || CONCEPTS;
   const c = C[fid]; if (!c) return '';
   const o = opts || {};
-  const label = o.label ? o.label : `📘 ${esc(c.name)} · 1분 요약`;
+  const label = o.label ? o.label : `${ico('book', 14)} ${esc(c.name)} · 1분 요약`;
   return `<details class="cpt"${o.open ? ' open' : ''}>
-    <summary>${label}</summary>
+    <summary><span class="cptlb">${label}</span></summary>
     <div class="body">
       <h6>핵심 원리·가정</h6><ul>${c.principles.map(x => `<li>${x}</li>`).join('')}</ul>
       <h6>필수 공식</h6>${c.formulas.map(x => `<div>${x}</div>`).join('')}
@@ -2848,12 +2875,12 @@ function conceptBlockHTML(q){
   const C = isPe ? ((DATA.meta || {}).peConcepts || {}) : (DATA.concepts || {});
   const f = F.find(x => x.topics.includes(q.topic)) || F[0];
   if (!f || !C[f.id]) return '';
-  return `<div style="margin-top:9px">${conceptCardHTML(f.id, {open: false, label: `📘 관련 개념 요약 보기 — ${esc(f.name)}`}, C)}</div>`;
+  return `<div style="margin-top:9px">${conceptCardHTML(f.id, {open: false, label: `${ico('book', 14)} 관련 개념 요약 보기 — ${esc(f.name)}`}, C)}</div>`;
 }
 function aidRowHTML(q){
   const btns = [];
-  if (q.stemKo) btns.push('<button class="aidbtn" data-aid="ko">🌐 한글 번역</button>');
-  if (q.keyTerms && q.keyTerms.length) btns.push('<button class="aidbtn" data-aid="term">🔑 핵심 용어</button>');
+  if (q.stemKo) btns.push(`<button class="aidbtn" data-aid="ko">${ico('globe', 14)} 한글 번역</button>`);
+  if (q.keyTerms && q.keyTerms.length) btns.push(`<button class="aidbtn" data-aid="term">${ico('key', 14)} 핵심 용어</button>`);
   if (!btns.length) return '';
   return `<div class="aidrow" data-aidrow>${btns.join('')}</div><div data-aidpanels></div>`;
 }
@@ -3161,7 +3188,7 @@ $('#btnHelp').onclick = () => {
     <p class="small"><b>${ico('repeat', 13)} 오답·복습</b> — 틀리거나 ${ico('flag', 12)}·${ico('star', 12)} 표시한 문항이 자동으로 모입니다. 여기서는 이전 답안이 미리 선택되지 않아 다시 풀 수 있어요. 답을 고르고 답·해설 보기를 누르면 채점 결과대로 간격반복이 자동 기록돼요 — 오답은 모름(10분 뒤), 정답은 앎(1→6→×EF) — 그리고 다음 › 로 다음 문항으로 넘어가요. 답을 고르지 않고 해설만 보면 기록하지 않고 넘어갑니다. 되돌리기는 스낵바에서 한 번.</p>
     <p class="small"><b>${ico('ruler', 13)} 공식·단위</b> — psia/psig 포함 압력, Btu/kJ/kcal, 유량·점도·온도 변환과 핸드북 섹션별 공식 카드.</p>
     <p class="small"><b>${ico('cloud', 13)} 동기화</b> — 상단 ${ico('cloud', 12)} 버튼에서 Gist 전용 토큰을 넣으면 비공개 Gist에 진도가 자동 저장되고, 다른 기기에서 같은 Gist ID로 이어서 풀 수 있어요.</p>
-    <p class="small muted" style="margin-top:8px">자료: NCEES FE Chemical Practice Exam (2020) 100문항 + FE Reference Handbook 10.6 · PE Chemical 160문항</p>
+    <p class="small muted" style="margin-top:8px">자료: NCEES FE Chemical Practice Exam (2020) 100문항 + PPI FE Chemical 562문항 + PE Chemical 160문항 (총 822문항) · FE Reference Handbook 10.6</p>
     <div class="row" style="margin-top:12px"><button class="btn pri wide" id="hClose">닫기</button></div>`,
     () => { $('#hClose').onclick = closeModal; $('#hX').onclick = closeModal; });
 };
@@ -3216,10 +3243,15 @@ function fmtAgo(ts){
   return new Date(ts).toLocaleDateString('ko-KR', {month: 'numeric', day: 'numeric'}) + '';
 }
 function syncStatText(){
-  if (!syncOn()) return '⚪ 연결 안 됨';
-  if (syncState === 'busy') return '🔄 저장 중...';
-  if (syncState === 'err') return '⚠️ 동기화 오류';
-  return '☁️ 동기화됨 (' + fmtAgo(SC.lastSync) + ')';
+  if (!syncOn()) return '연결 안 됨';
+  if (syncState === 'busy') return '저장 중...';
+  if (syncState === 'err') return '동기화 오류';
+  return '동기화됨 (' + fmtAgo(SC.lastSync) + ')';
+}
+/* status pill text with the same inline SVG icon set as the rest of the UI */
+function syncStatHTML(){
+  const ic = syncState === 'err' ? 'warn' : syncState === 'busy' ? 'repeat' : 'cloud';
+  return ico(ic, 13) + ' ' + esc(syncStatText());
 }
 function setSyncState(state, msg){
   syncState = state; syncMsg = msg || '';
@@ -3236,11 +3268,11 @@ function renderSyncUI(){
     line.classList.toggle('busy', syncOn() && syncState === 'busy');
     line.classList.toggle('err', syncOn() && syncState === 'err');
     line.title = syncOn() ? (syncStatText() + (syncState === 'err' && syncMsg ? ' · ' + syncMsg : '') + ' — 눌러서 설정') : '';
-    if (txt) txt.textContent = syncStatText();
+    if (txt) txt.innerHTML = syncStatHTML();
   }
   const st = $('#syncStat');
   if (st){
-    st.textContent = syncStatText();
+    st.innerHTML = syncStatHTML();
     st.className = 'syncstat' + (syncState === 'busy' ? ' busy' : syncState === 'err' ? ' err' : '');
     if (syncState === 'err' && syncMsg) st.title = syncMsg;
   }
@@ -3256,7 +3288,7 @@ function syncPanelHTML(){
   return `<div class="syncbox" id="syncBox">
     <div class="row" style="justify-content:space-between;gap:8px">
       <h3 style="margin:0">${ico('cloud', 15)} 기기 간 진도 동기화</h3>
-      <span class="syncstat" id="syncStat">${esc(syncStatText())}</span>
+      <span class="syncstat" id="syncStat">${syncStatHTML()}</span>
     </div>
     <p class="small muted" style="margin:6px 0 0">학습 기록을 <b>비공개(Secret) GitHub Gist</b> 한 곳에 저장해, 폰과 PC에서 같은 진도로 이어서 풀 수 있어요.</p>
     <a class="btn sm toklink" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=ChemPrep-Sync" target="_blank" rel="noopener">Gist 전용 토큰 바로 발급하기 ↗</a>
@@ -3505,7 +3537,7 @@ async function runPush(){
     SC.lastSync = Date.now(); syncSaveCfg(); setSyncState('ok');
   }catch(e){
     setSyncState('err', syncErrMsg(e));
-    snack('⚠️ 동기화 오류 — ' + syncErrMsg(e));
+    snack('동기화 오류 — ' + syncErrMsg(e));
   }finally{
     syncBusy = false;
     if (syncDirty){ syncDirty = false; queueSync(); }
@@ -3538,7 +3570,7 @@ async function syncConnect(){
     renderSyncUI();
   }catch(e){
     setSyncState('err', syncErrMsg(e));
-    snack('⚠️ ' + syncErrMsg(e));
+    snack('동기화 오류 — ' + syncErrMsg(e));
   }finally{
     if (btn){ btn.disabled = false; btn.textContent = label || '연결 및 동기화'; }
   }
@@ -3557,7 +3589,7 @@ async function syncNowManual(){
     snack(changed ? '원격 진도와 병합했어요' : '최신 상태예요');
   }catch(e){
     setSyncState('err', syncErrMsg(e));
-    snack('⚠️ ' + syncErrMsg(e));
+    snack('동기화 오류 — ' + syncErrMsg(e));
   }finally{
     syncBusy = false;
     if (syncDirty){ syncDirty = false; queueSync(); }
