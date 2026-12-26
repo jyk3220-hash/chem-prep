@@ -17,6 +17,7 @@
   --pri-solid:#0f766e; --pri-solid-ink:#ffffff;
   --header-h:99px;
   --ok:#15803d; --ok-soft:#dcfce7; --bad:#dc2626; --bad-soft:#fee2e2;
+  --bad-solid:#b91c1c; --bad-solid-ink:#ffffff;
   --warn:#b45309; --warn-soft:#fef3c7; --blue:#2563eb; --blue-soft:#dbeafe;
   --radius:16px; --sh:0 1px 2px rgba(15,23,42,.06),0 8px 24px -14px rgba(15,23,42,.22);
   --nav-h:62px;
@@ -30,6 +31,7 @@
     /* white on #2dd4bf is 1.86:1 — ink on mint keeps the same button readable at night */
     --pri-solid:#2dd4bf; --pri-solid-ink:#06231f;
     --ok:#4ade80; --ok-soft:#12301e; --bad:#f87171; --bad-soft:#3a1616;
+    --bad-solid:#f87171; --bad-solid-ink:#2a0b0b;
     --warn:#fbbf24; --warn-soft:#3a2a0a; --blue:#7dd3fc; --blue-soft:#12293f;
     --sh:0 1px 2px rgba(0,0,0,.45),0 10px 30px -18px rgba(0,0,0,.75);
   }
@@ -439,6 +441,20 @@ body.kb main{padding-bottom:20px}
 .syncbox > .row:first-child{flex-wrap:wrap;gap:6px}
 .syncbox > .row:first-child h3{white-space:nowrap;font-size:14px;line-height:1.5;margin:0}
 @media(min-width:900px){.syncline{max-width:840px}}
+
+/* ---------- full reset (danger zone) ---------- */
+.dangerbox{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.dangerbox .dngh{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:13.5px;font-weight:800;color:var(--bad)}
+.btn.danger{border-color:var(--bad);color:var(--bad);background:var(--card)}
+.btn.danger.solid{background:var(--bad-solid);border-color:var(--bad-solid);color:var(--bad-solid-ink)}
+.btn.danger:active{background:var(--bad-soft)}
+.btn.danger.solid:active{background:var(--bad-solid);filter:brightness(.94)}
+.resetlist{margin:0 0 10px;background:var(--bad-soft);border-color:var(--bad)}
+.resetlist ul{margin:0;padding-left:17px;font-size:12.5px;line-height:1.65}
+.resetlist li{margin:2px 0}
+.rscheck{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
+.rscheck input{flex:0 0 auto;width:18px;height:18px;margin:2px 0 0;accent-color:var(--bad)}
+.rscheck span{flex:1;min-width:0;font-size:12.5px;line-height:1.5}
 
 </style>
 </head>
@@ -872,6 +888,9 @@ let S = load();
 const SYNC_KEY = 'chemp-sync-v1';
 let SC = syncLoad();
 let sigPrev = null, syncTimer = null, syncBusy = false, syncDirty = false, syncState = 'off', syncMsg = '';
+/* bumped whenever a sync connection is dropped or the records are wiped, so a GitHub request
+   that was already in flight can't merge the old records back after the fact */
+let syncEpoch = 0;
 
 /* active exam + pack: remembered across sessions */
 function applyExam(ex){
@@ -3135,7 +3154,8 @@ function renderBackupModal(text, askInfo){
       <button class="btn grow" id="bkLoad">불러오기</button>
     </div>
     ${ask}
-    ${syncPanelHTML()}`, () => {
+    ${syncPanelHTML()}
+    ${resetSectionHTML()}`, () => {
     $('#bkCopy').onclick = async () => {
       try{ await navigator.clipboard.writeText($('#bkText').value); snack('복사했어요'); }
       catch(e){ $('#bkText').select(); }
@@ -3182,6 +3202,7 @@ function renderBackupModal(text, askInfo){
       renderAll();
     };
     bindSyncPanel($('#modalBox'));
+    bindResetBox(() => renderBackupModal());
   });
 }
 $('#btnSync').onclick = openSyncModal;
@@ -3333,7 +3354,12 @@ function bindSyncPanel(root){
   on('#syncOff', () => syncDisconnect());
   renderSyncUI();
 }
-function openSyncModal(){ openModal(syncPanelHTML(), () => bindSyncPanel($('#modalBox'))); }
+function openSyncModal(){
+  openModal(syncPanelHTML() + resetSectionHTML(), () => {
+    bindSyncPanel($('#modalBox'));
+    bindResetBox(() => openSyncModal());
+  });
+}
 
 /* ------------------------------------------------------------ conflict-free merge */
 function mtPick(lmt, rmt, k){
@@ -3538,16 +3564,21 @@ function queueSync(){
 async function runPush(){
   if (!syncOn()) return;
   if (syncBusy){ syncDirty = true; return; }
+  const ep = syncEpoch;
   syncBusy = true; setSyncState('busy');
   try{
     await ghPush(SC.token, SC.gistId, syncPayload());
+    if (ep !== syncEpoch) return;
     SC.lastSync = Date.now(); syncSaveCfg(); setSyncState('ok');
   }catch(e){
+    if (ep !== syncEpoch) return;
     setSyncState('err', syncErrMsg(e));
     snack('동기화 오류 — ' + syncErrMsg(e));
   }finally{
-    syncBusy = false;
-    if (syncDirty){ syncDirty = false; queueSync(); }
+    if (ep === syncEpoch){
+      syncBusy = false;
+      if (syncDirty){ syncDirty = false; queueSync(); }
+    }
   }
 }
 async function syncConnect(){
@@ -3557,25 +3588,30 @@ async function syncConnect(){
   if (!token){ snack('GitHub 토큰을 입력해 주세요'); if (tokEl) tokEl.focus(); return; }
   const label = btn ? btn.textContent : '';
   if (btn){ btn.disabled = true; btn.textContent = '연결 중...'; }
+  const ep = syncEpoch;
   setSyncState('busy');
   try{
     if (!gid){
       const id = await ghCreate(token, syncPayload());          // Secret gist, current progress
+      if (ep !== syncEpoch) return;
       SC.token = token; SC.gistId = id; SC.lastSync = Date.now();
       syncSaveCfg(); sigPrev = stateSig();
       setSyncState('ok');
       snack('비공개 Gist를 만들고 진도를 올렸어요');
     }else{
       const remote = await ghPull(token, gid);                  // validate before committing
+      if (ep !== syncEpoch) return;
       SC.token = token; SC.gistId = gid;
       const changed = mergeRemote(remote);
       saveLocal(); renderAll();
       await ghPush(token, gid, syncPayload());                  // push the merged record
+      if (ep !== syncEpoch) return;
       SC.lastSync = Date.now(); syncSaveCfg(); setSyncState('ok');
       snack(changed ? '원격 진도와 병합해 저장했어요' : '연결하고 최신 상태로 맞췄어요');
     }
     renderSyncUI();
   }catch(e){
+    if (ep !== syncEpoch) return;
     setSyncState('err', syncErrMsg(e));
     snack('동기화 오류 — ' + syncErrMsg(e));
   }finally{
@@ -3586,37 +3622,49 @@ async function syncNowManual(){
   if (!syncOn()){ snack('먼저 GitHub 토큰과 Gist를 연결해 주세요'); return; }
   if (syncBusy){ snack('동기화 중이에요'); return; }
   clearTimeout(syncTimer); syncTimer = null;
+  const ep = syncEpoch;
   syncBusy = true; setSyncState('busy');
   try{
     const remote = await ghPull(SC.token, SC.gistId);
+    if (ep !== syncEpoch) return;
     const changed = mergeRemote(remote);
     if (changed){ saveLocal(); renderAll(); }
     await ghPush(SC.token, SC.gistId, syncPayload());
+    if (ep !== syncEpoch) return;
     SC.lastSync = Date.now(); syncSaveCfg(); setSyncState('ok');
     snack(changed ? '원격 진도와 병합했어요' : '최신 상태예요');
   }catch(e){
+    if (ep !== syncEpoch) return;
     setSyncState('err', syncErrMsg(e));
     snack('동기화 오류 — ' + syncErrMsg(e));
   }finally{
-    syncBusy = false;
-    if (syncDirty){ syncDirty = false; queueSync(); }
+    if (ep === syncEpoch){
+      syncBusy = false;
+      if (syncDirty){ syncDirty = false; queueSync(); }
+    }
   }
 }
 async function syncAutoStart(){
   if (!syncOn()){ renderSyncUI(); return; }
   if (syncBusy) return;
+  const ep = syncEpoch;
   syncBusy = true; setSyncState('busy');
   try{
     const remote = await ghPull(SC.token, SC.gistId);
+    if (ep !== syncEpoch) return;
     const changed = mergeRemote(remote);
     if (changed){ saveLocal(); renderAll(); }
     if (changed || !remote) await ghPush(SC.token, SC.gistId, syncPayload());
+    if (ep !== syncEpoch) return;
     SC.lastSync = Date.now(); syncSaveCfg(); setSyncState('ok');
   }catch(e){
+    if (ep !== syncEpoch) return;
     setSyncState('err', syncErrMsg(e));
   }finally{
-    syncBusy = false;
-    if (syncDirty){ syncDirty = false; queueSync(); }
+    if (ep === syncEpoch){
+      syncBusy = false;
+      if (syncDirty){ syncDirty = false; queueSync(); }
+    }
   }
 }
 async function syncCopyId(){
@@ -3632,6 +3680,7 @@ function syncDisconnect(){
   if (!SC.token && !SC.gistId){ snack('연결된 동기화가 없어요'); return; }
   confirmModal('동기화 연결을 해제할까요?', () => {
     clearTimeout(syncTimer); syncTimer = null;
+    syncEpoch++; syncBusy = false; syncDirty = false;
     SC = {token: '', gistId: '', mt: {}, lastSync: 0};
     syncSaveCfg();
     sigPrev = stateSig();
@@ -3641,6 +3690,125 @@ function syncDisconnect(){
     setSyncState('off');
     snack('연결을 해제했어요. 학습 기록은 이 기기에 그대로 있어요');
   });
+}
+
+/* ============================================================ FULL RESET (danger zone)
+   Wipes every study record (S = fresh()) after a dedicated confirmation step. When Gist sync
+   is connected, the default is to also disconnect on this device: the existing Gist file is
+   left untouched as a safety copy and can never merge the old records back. If the student
+   unchecks that box the wiped state is pushed to the Gist instead (deletions stamped in mt). */
+function resetCounts(){
+  const n = o => Object.keys(o || {}).length;
+  return {answers: n(S.answers), memo: n(S.memo), flags: n(S.flags), bookmarks: n(S.bookmarks),
+          sm2: n(S.sm2), tags: n(S.tags), exams: (S.exams || []).length, exam: !!S.exam, goal: !!S.goal};
+}
+function resetSectionHTML(){
+  return `<div class="dangerbox" id="resetBox">
+    <div class="dngh">${ico('warn', 14)} 전체 기록 초기화</div>
+    <p class="small muted" style="margin:0 0 9px">답안·메모·오답·복습 일정·모의고사·목표를 모두 지우고 처음 상태로 되돌립니다. 확인 창을 거쳐야 실행돼요.</p>
+    <button type="button" class="btn danger wide" id="resetOpen">전체 기록 초기화</button>
+  </div>`;
+}
+function bindResetBox(back){
+  const b = $('#resetOpen');
+  if (b) b.onclick = () => openResetConfirmModal(back);
+}
+const RESET_SYNC_NOTE_ON  = 'GitHub Gist에 저장된 기존 기록 파일은 <b>지워지지 않고 그대로 남아요</b>(안전 백업). 이 기기에서만 연결을 끊습니다.';
+const RESET_SYNC_NOTE_OFF = '연결을 유지하면 초기화한 상태가 Gist에 덮어써지고, 다른 기기의 기록도 함께 비워져요.';
+function openResetConfirmModal(back){
+  const c = resetCounts();
+  const conn = syncOn();
+  const items = [
+    `과목별 풀기 답안·채점 결과 <b>${c.answers}개</b>`,
+    `메모 <b>${c.memo}개</b> · 복습 표시 <b>${c.flags}개</b> · 북마크 <b>${c.bookmarks}개</b>`,
+    `오답·복습 일정 <b>${c.sm2}개</b> · 틀린 이유 태그 <b>${c.tags}개</b>`,
+    `모의고사 기록 <b>${c.exams}회</b>${c.exam ? ' · 진행 중인 모의고사 <b>1개</b>' : ''}`,
+    `목표(시험일·하루 목표 문항 수) — 첫 화면의 목표 온보딩이 다시 나타나요`
+  ];
+  const syncPart = conn ? `
+    <label class="rscheck" for="rsUnsync">
+      <input type="checkbox" id="rsUnsync" checked>
+      <span><b>동기화 연결도 함께 끊기</b><br><span class="tiny muted">원격 기록이 다시 합쳐지지 않게 해요 (기본 켜짐)</span></span>
+    </label>
+    <p class="tiny muted" id="rsSyncNote" style="margin:6px 0 0">${RESET_SYNC_NOTE_ON}</p>` : '';
+  openModal(`<h3>전체 기록을 초기화할까요?</h3>
+    <div class="card resetlist">
+      <p class="small" style="margin:0 0 5px;font-weight:800;color:var(--bad)">되돌릴 수 없어요. 아래 기록이 모두 지워져요.</p>
+      <ul>${items.map(t => `<li>${t}</li>`).join('')}</ul>
+    </div>
+    <p class="tiny muted" style="margin:0 0 8px">동기화 토큰·Gist ID와 백업 JSON 파일은 지워지지 않아요. 먼저 백업을 받아 두면 나중에 <b>백업 / 복원</b>에서 불러올 수 있어요.</p>
+    <button type="button" class="btn wide" id="rsBackup">먼저 JSON 백업 받기</button>
+    ${syncPart}
+    <div class="row" style="margin-top:12px;gap:7px">
+      <button type="button" class="btn grow" id="rsCancel">취소</button>
+      <button type="button" class="btn danger solid grow" id="rsGo">초기화 실행</button>
+    </div>`, () => {
+    $('#rsBackup').onclick = () => {
+      try{
+        const blob = new Blob([JSON.stringify(S)], {type: 'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'chemp-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click(); URL.revokeObjectURL(a.href);
+        const b = $('#rsBackup'); if (b) b.textContent = '✓ 백업 파일을 저장했어요';
+      }catch(e){ snack('백업 파일을 저장하지 못했어요'); }
+    };
+    const un = $('#rsUnsync'), note = $('#rsSyncNote');
+    if (un && note) un.onchange = () => { note.innerHTML = un.checked ? RESET_SYNC_NOTE_ON : RESET_SYNC_NOTE_OFF; };
+    $('#rsCancel').onclick = () => { if (typeof back === 'function') back(); else closeModal(); };
+    $('#rsGo').onclick = () => {
+      const disconnect = !!(un && un.checked);
+      executeFullReset(disconnect);
+    };
+  });
+}
+/* reset to the exact state of a first visit: FE track, default pack, study tab home, onboarding */
+function executeFullReset(disconnectSync){
+  const oldSig = stateSig();                       // keys that exist now (deletion stamps if sync stays on)
+  const keepSync = syncOn() && !disconnectSync;
+  clearInterval(examTimer); examTimer = null;
+  clearTimeout(syncTimer); syncTimer = null;
+  syncEpoch++;                                     // an in-flight GitHub pull must not merge old records back
+  syncBusy = false; syncDirty = false;
+  lastExamUndo = []; curExamRec = null; draft = null; retakeDone = new Set();
+  /* wipe the record */
+  S = fresh();
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  if (disconnectSync){
+    SC = {token: '', gistId: '', mt: {}, lastSync: 0};
+    try{ localStorage.removeItem(SYNC_KEY); }catch(e){}
+    syncState = 'off'; syncMsg = '';
+    const t = $('#syncToken'), g = $('#syncGist');
+    if (t) t.value = ''; if (g) g.value = '';
+  }else if (keepSync){
+    const ts = Date.now();
+    Object.keys(oldSig).forEach(k => { SC.mt[k] = ts; });   // mark every old record deleted at this moment
+    syncSaveCfg();
+  }
+  /* in-memory UI state → boot defaults */
+  document.body.classList.remove('examrun');
+  study = {filterId: null, idx: 0};
+  packId = defaultPackOf('FE');
+  applyExam('FE');
+  QS = qsOfPack(packId);
+  EQ = examPoolOf('FE', packId);
+  rvReset();
+  $('#studyRun').classList.add('hidden'); $('#studyDone').classList.add('hidden'); $('#studyHome').classList.remove('hidden');
+  $('#examRun').classList.add('hidden'); $('#examBreak').classList.add('hidden'); $('#examResult').classList.add('hidden');
+  $('#examRun').innerHTML = ''; $('#examBreak').innerHTML = ''; $('#examResult').innerHTML = '';
+  const ban = $('#examBanner');
+  if (ban){ ban.classList.add('hidden'); ban.dataset.key = ''; ban.innerHTML = ''; }
+  if (/^#q=/.test(location.hash || '')){
+    try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  }
+  closeModal();
+  sigPrev = stateSig();
+  renderAll();
+  renderSyncUI();                                  // header sync line / home card follow the disconnect
+  showTab('study');
+  setHeaderH();
+  if (keepSync) queueSync();                       // overwrite the Gist with the wiped state + deletion stamps
+  snack('전체 기록을 초기화했어요');
 }
 
 /* ============================================================== BOOT */
