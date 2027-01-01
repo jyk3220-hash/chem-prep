@@ -1079,7 +1079,12 @@ function showTab(name){
   if (panel) panel.classList.add('on');
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   /* a fresh visit to 오답·복습 starts a fresh pass: cards only peeked at last time are back */
-  if (name === 'review' && currentTab !== 'review') rv.passed.clear();
+  if (name === 'review'){
+    if (currentTab !== 'review') rv.passed.clear();
+    /* entering (or re-tapping) 오답·복습 always lands on an unanswered card — never on the
+       answer / explanation left open from the last visit */
+    rvResetCard();
+  }
   currentTab = name;
   if (name === 'review') renderReview();
   if (name === 'exam') renderExamHome();
@@ -2372,9 +2377,15 @@ function finishExam(quit, timeUp){
    the throw-away answer of the card on screen. A review card therefore always starts blank
    and can be answered again — the stored answer is never re-rendered as a locked option.
    rv.queue is this session's work list and only ever holds the active exam track. */
-let rv = {queue: [], idx: 0, revealed: false, pick: null, track: null, rated: null, passed: new Set(), earlyIds: new Set()};
+let rv = {queue: [], idx: 0, revealed: false, pick: null, track: null, rated: null, card: null, passed: new Set(), earlyIds: new Set()};
 function rvReset(){
-  rv = {queue: [], idx: 0, revealed: false, pick: null, track: EXAM, rated: null, passed: new Set(), earlyIds: new Set()};
+  rv = {queue: [], idx: 0, revealed: false, pick: null, track: EXAM, rated: null, card: null, passed: new Set(), earlyIds: new Set()};
+}
+/* The card on screen starts blank again whenever the student comes back to 오답·복습 or a
+   different card appears: the previous card's pick / reveal / rated state must never leak
+   into the next question (it used to stay revealed and auto-show the next card's answer). */
+function rvResetCard(){
+  rv.revealed = false; rv.pick = null; rv.rated = null; rv.card = null;
 }
 function rvBuild(){
   if (rv.track !== EXAM) rvReset();
@@ -2421,6 +2432,7 @@ function renderReview(){
   const q = qid ? BYID[qid] : null;
 
   if (!q){
+    rvResetCard();
     /* The due-now pass is over. 모름 cards sit out a 10-minute cooldown (waitingSoon) and
        peeked cards were not rated (passed) — either way say so and offer to retry now. */
     const passed = due.filter(it => rv.passed.has(it.q.id)).length;
@@ -2441,7 +2453,7 @@ function renderReview(){
       $('#rvRetrySoon').onclick = () => {
         rv.passed.clear();
         rv.earlyIds = new Set(waitingSoonItems().map(it => it.q.id));
-        rv.queue = []; rv.idx = 0; rv.revealed = false; rv.pick = null; rv.rated = null;
+        rv.queue = []; rv.idx = 0; rvResetCard();
         renderReview(); updateBadges(); window.scrollTo(0, 0);
       };
       $('#rvStudy').onclick = () => showTab('study');
@@ -2458,6 +2470,9 @@ function renderReview(){
     return;
   }
 
+  /* a different card never inherits the previous card's pick / reveal / rated state
+     (queue shifts after a rating, a sync merge, or due times passing) */
+  if (rv.card !== q.id){ rvResetCard(); rv.card = q.id; }
   const c = S.sm2[q.id], rec = S.answers[q.id];
   const tags = S.tags[q.id] || [];
   const todayDue = due.length + waitSoon.length;            // due-now + 모름 cards in 10-min cooldown
@@ -2580,8 +2595,8 @@ function autoRateReview(q, ok){
   snack(ok ? '기억 완료로 표시했어요' : '다시 10분 뒤에 볼게요', () => {   // single undo snackbar
     if (prev) S.sm2[qid] = prev; else delete S.sm2[qid];
     if (prevFlag) S.flags[qid] = prevFlag; else delete S.flags[qid];
-    rv.queue = prevQueue; rv.idx = prevIdx; rv.revealed = false; rv.pick = null;
-    rv.rated = null; rv.passed.delete(qid);
+    rv.queue = prevQueue; rv.idx = prevIdx; rvResetCard();
+    rv.passed.delete(qid);
     save(); renderReview();
     snack('되돌렸어요', null, 2000);
   });
@@ -2597,7 +2612,7 @@ function nextReview(){
   rv.earlyIds.delete(qid);
   if (peeked) rv.passed.add(qid);
   if (rv.idx >= rv.queue.length) rv.idx = 0;
-  rv.revealed = false; rv.pick = null; rv.rated = null;
+  rvResetCard();
   renderReview();
   updateBadges();
   window.scrollTo(0, 0);
